@@ -1,0 +1,66 @@
+{
+  "generated_at": "2026-11-24T20:18:34.615309+00:00",
+  "model": "qwen3:4b",
+  "results": [
+    {
+      "check": "health_ai_reports_ollama",
+      "passed": true,
+      "detail": "{\"provider\":\"ollama\",\"available\":true,\"detail\":\"Ollama reachable; model qwen3:4b is present.\",\"model\":\"qwen3:4b\"}"
+    },
+    {
+      "check": "unavailable_model_reports_error",
+      "passed": true,
+      "detail": "HTTP 404: {\"error\":\"model 'definitely-not-a-model:latest' not found\"}"
+    },
+    {
+      "check": "registration",
+      "passed": true,
+      "detail": "HTTP 201; token_present=True"
+    },
+    {
+      "check": "basic_question_uses_real_model",
+      "passed": true,
+      "detail": "HTTP 200: NAI LOCAL INFERENCE OK"
+    },
+    {
+      "check": "multi_turn_context",
+      "passed": true,
+      "detail": "follow-up HTTP 200, context HTTP 200"
+    },
+    {
+      "check": "context_answer_mentions_blue",
+      "passed": true,
+      "detail": "blue"
+    },
+    {
+      "check": "long_response",
+      "passed": true,
+      "detail": "HTTP 200, 987 chars"
+    },
+    {
+      "check": "conversation_history",
+      "passed": true,
+      "detail": "HTTP 200, 8 messages"
+    },
+    {
+      "check": "invalid_empty_message",
+      "passed": true,
+      "detail": "HTTP 422"
+    },
+    {
+      "check": "unauthorized_rejected",
+      "passed": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "check": "unknown_conversation",
+      "passed": true,
+      "detail": "HTTP 404"
+    },
+    {
+      "check": "websocket_streaming",
+      "passed": true,
+      "detail": "{\"event_count\": 20, \"token_events\": 19, \"final_type\": \"done\", \"final_content\": \"Hello! I'm here to help with anything you need. How can I assist you today?\"}"
+    }
+  ]
+}

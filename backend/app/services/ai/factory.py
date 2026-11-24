@@ -16,5 +16,6 @@ def create_ai_service(settings: Settings) -> AIService:
             base_url=settings.ollama_base_url,
             model=settings.ollama_model,
             timeout_seconds=settings.ollama_timeout_seconds,
+            max_tokens=settings.ollama_max_tokens,
         )
     raise ValueError(f"Unsupported AI provider: {settings.ai_provider}")

@@ -60,16 +60,30 @@ silentcipher @ git+https://github.com/SesameAILabs/silentcipher@master
 - Context/voice conditioning uses `Segment` objects with prior text, speaker ID, and audio. Any voice adaptation requires rights and explicit consent.
 - Official FAQ warns that non-English performance is likely poor. This directly affects the Nigerian language roadmap: Sesame must not be assumed to support Yoruba, Hausa, Igbo, or Pidgin.
 
+## Sprint 2 investigation — alternative execution environments (2026-11-24)
+
+The official repository README and Hugging Face documentation were re-checked. No CUDA-dependent package was installed into the NAI backend environment.
+
+- **Native Transformers support:** CSM has been available in Hugging Face Transformers since `4.52.1`. The documented path uses `AutoProcessor` + `CsmForConditionalGeneration.from_pretrained("sesame/csm-1b", device_map="auto")`, `output_audio=True`, and `processor.save_audio(...)`. This is an alternative to the pinned `generator.py` runtime and does not follow the repository's `requirements.txt` pin of `transformers==4.49.0`.
+- **Model card:** `https://huggingface.co/sesame/csm-1b` displays `License: apache-2.0` and a `pipeline("text-to-speech", model="sesame/csm-1b")` example. It is marked as a Transformers/Safetensors/English text-to-audio model. Authentication was not attempted, so weight-download availability remains unverified.
+- **Gated dependency avoidance:** The pinned repository example requires `meta-llama/Llama-3.2-1B` (gated). The Transformers integration loads `sesame/csm-1b` directly and documents Mimi as the codec, so it may avoid a separate Llama download. This is a hypothesis to verify during SESAME-02, not a confirmed fact.
+- **Other documented environment:** Sesame hosts a public Hugging Face Space (`sesame/csm-1b`) for testing generation. It is hosted, not local, so it cannot satisfy NAI's local-inference requirement; it is useful only as a reference for expected output.
+- **Performance features:** The Transformers docs show CUDA graphs / compilation for speed and batched inference. These are CUDA-oriented and therefore unavailable on this host.
+- **Windows note retained:** The pinned repository still requires `triton-windows` in place of `triton`, and `ffmpeg` may be needed. Neither has been installed.
+
+Decision: keep the same isolation boundary. Any Sesame experiment must use a separate Python 3.10 environment outside `.venv`, and the NAI adapter stays non-generating until SESAME-03 passes.
+
 ## Local status
 
 | Check | Result |
 | --- | --- |
 | Repository cloned | Yes, pinned commit above |
 | Requirements reviewed | Yes |
-| Licence reviewed | Apache-2.0 code; model card licence still to verify |
+| Licence reviewed | Apache-2.0 code; `sesame/csm-1b` model card displays Apache-2.0 |
 | Model weights downloaded | No |
 | Hugging Face access configured | No |
 | Isolated environment installed | No |
+| Alternative Transformers path documented | Yes (Transformers >= 4.52.1; untested here) |
 | Official `python run_csm.py` executed | **No** |
 | Sample speech generated | No |
 | Latency/resource measurements | No |

@@ -24,6 +24,7 @@ out/
 *.key
 
 # Logs / runtime output
+data/
 logs/
 *.log
 generate_audio/

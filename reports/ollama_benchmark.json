@@ -1,0 +1,86 @@
+{
+  "generated_at": "2026-11-24T20:18:35.358031+00:00",
+  "ollama_cli_version": "ollama version is 0.40.18",
+  "ollama_cli_path": "C:\\Users\\CYBER LAB\\AppData\\Local\\Programs\\Ollama\\ollama.exe",
+  "base_url": "http://127.0.0.1:11434",
+  "model": {
+    "requested_tag": "qwen3:4b",
+    "family": "qwen3",
+    "parameter_size": "4.0B",
+    "quantization_level": "Q4_K_M",
+    "format": "gguf",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen3",
+      "families": [
+        "qwen3"
+      ],
+      "parameter_size": "4.0B",
+      "quantization_level": "Q4_K_M"
+    }
+  },
+  "locally_available_models": [
+    "qwen3:4b"
+  ],
+  "gpu": {
+    "available": false,
+    "reason": "nvidia-smi not found; no NVIDIA/CUDA GPU reported on this host"
+  },
+  "scenarios": [
+    {
+      "scenario": "basic_qa",
+      "prompt": "In two sentences, explain why local AI can protect privacy.",
+      "response": "Local AI processes data directly on your device, ensuring sensitive information never leaves your machine. This eliminates the need to send personal data to remote servers, preventing interception, unauthorized access, and potential breaches that occur during network transmission.",
+      "response_chars": 281,
+      "response_words": 38,
+      "thinking_chars": 1247,
+      "ttft_seconds": 28.466,
+      "total_seconds": 33.855,
+      "eval_count": 289,
+      "eval_duration_ns": 33303121000,
+      "tokens_per_second": 8.68,
+      "tokens_per_second_method": "Ollama eval_count / eval_duration",
+      "peak_ollama_rss_mb": 71.67,
+      "peak_ollama_cpu_percent": 2.0,
+      "peak_system_cpu_percent": 84.5,
+      "resource_samples": 22
+    },
+    {
+      "scenario": "multi_turn_context",
+      "prompt": "What did I just tell you is my favourite colour?",
+      "response": "Blue.",
+      "response_chars": 5,
+      "response_words": 1,
+      "thinking_chars": 776,
+      "ttft_seconds": 20.628,
+      "total_seconds": 21.389,
+      "eval_count": 178,
+      "eval_duration_ns": 20634905000,
+      "tokens_per_second": 8.63,
+      "tokens_per_second_method": "Ollama eval_count / eval_duration",
+      "peak_ollama_rss_mb": 71.88,
+      "peak_ollama_cpu_percent": 3.3,
+      "peak_system_cpu_percent": 81.5,
+      "resource_samples": 14
+    },
+    {
+      "scenario": "long_response",
+      "prompt": "Write a detailed 250-word explanation of modular software architecture. Use complete paragraphs.",
+      "response": "Modular software architecture is a design approach that structures a software system into distinct, independent, and interchangeable components called modules. Each module encapsulates specific functionality, data, and behavior while maintaining clear boundaries with other parts of the system. This separation of concerns ensures that changes to one module rarely impact others, significantly enhancing maintainability and scalability. Modules communicate through well-defined interfaces\u2014such as APIs, events, or data exchanges\u2014rather than direct internal references, promoting loose coupling and reducing dependencies. This design allows teams to develop, test, and deploy modules in parallel, accelerating development cycles without compromising system integrity.  \n\nThe core benefits of modularity include improved reusability, as modules can be reused across different projects or features, reducing redundant code. It also simplifies debugging and testing, as issues are contained within specific modules, enabling targeted troubleshooting. Scalability is another key advantage; systems can be expanded by adding or optimizing modules without overhauling the entire application. For example, a web application might have separate modules for user authentication, payment processing, and content delivery, each capable of being scaled independently based on demand. Additionally, modularity supports evolutionary development, where new features can be integrated incrementally without disrupting existing functionality. By minimizing interdependencies, modular architecture makes software more resilient to change, easier to evolve, and adaptable to shifting business needs while maintaining robustness and performance. This structured approach is foundational for modern systems like microservices and component-based frameworks, ensuring long-term viability and efficient resource management. (249 words)",
+      "response_chars": 1911,
+      "response_words": 241,
+      "thinking_chars": 1962,
+      "ttft_seconds": 46.731,
+      "total_seconds": 84.462,
+      "eval_count": 716,
+      "eval_duration_ns": 83505546000,
+      "tokens_per_second": 8.57,
+      "tokens_per_second_method": "Ollama eval_count / eval_duration",
+      "peak_ollama_rss_mb": 72.08,
+      "peak_ollama_cpu_percent": 3.6,
+      "peak_system_cpu_percent": 81.0,
+      "resource_samples": 62
+    }
+  ]
+}

@@ -41,15 +41,16 @@ The mock provider is deterministic and exists only for development/tests. Never 
 
 ### Real local LLM
 
+Follow [`OLLAMA.md`](OLLAMA.md) for Windows installation, model pull, verification, benchmarking, and troubleshooting. In short:
+
 ```powershell
-# Install Ollama from https://ollama.com, then:
-ollama pull qwen3:4b
 $env:NAI_AI_PROVIDER = "ollama"
 $env:NAI_OLLAMA_MODEL = "qwen3:4b"
+$env:NAI_OLLAMA_TIMEOUT_SECONDS = "600"
 .\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --reload --port 8000
 ```
 
-Keep Ollama bound to localhost. Record latency and RAM in `TEST_REPORT.md`.
+Keep Ollama bound to localhost. Record measured latency and RAM in `TEST_REPORT.md`.
 
 ## 3. Frontend
 

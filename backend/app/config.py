@@ -31,7 +31,10 @@ class Settings(BaseSettings):
     ai_provider: Literal["ollama", "mock"] = "mock"
     ollama_base_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "qwen3:4b"
-    ollama_timeout_seconds: float = 120.0
+    ollama_timeout_seconds: float = 600.0
+    # Thinking-capable models can generate long hidden reasoning. Cap total
+    # generation so a single request cannot occupy the CPU indefinitely.
+    ollama_max_tokens: int = 1024
 
     session_cookie_name: str = "nai_session"
     session_ttl_hours: int = 24
@@ -49,8 +52,12 @@ class Settings(BaseSettings):
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
 
     def require_production_secrets(self) -> None:
-        if self.env.lower() == "production" and self.secret_key.startswith("dev-only"):
+        if self.env.lower() != "production":
+            return
+        if self.secret_key.startswith("dev-only"):
             raise RuntimeError("NAI_SECRET_KEY must be overridden in production")
+        if self.ai_provider == "mock":
+            raise RuntimeError("NAI_AI_PROVIDER=mock is not allowed in production")
 
     def public_dict(self) -> dict[str, object]:
         """Values safe to expose on a status endpoint."""

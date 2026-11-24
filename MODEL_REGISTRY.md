@@ -26,14 +26,18 @@
 | --- | --- |
 | Name | Qwen3 4B (initial benchmark) |
 | Runtime | Ollama |
-| Model tag | `qwen3:4b` (verify tag with `ollama list` after pull) |
+| Model tag | `qwen3:4b` (verified with `ollama list`) |
+| Model ID | `359d7dd4bcda` |
 | Source | Ollama model library / Qwen project |
-| Licence | Verify the specific model card before deployment |
-| Download status | NOT DOWNLOADED |
-| Installation status | Ollama not installed |
-| Hardware requirement | Unknown for this host; measure with 15.5 GB RAM and no CUDA GPU |
-| Benchmark results | None |
-| Deployment status | Planned for Sprint 1 acceptance |
+| Licence | Apache License 2.0 (reported by `ollama show qwen3:4b`) |
+| Download status | DOWNLOADED; 2.5 GB model blob verified by Ollama during pull |
+| Installation status | INSTALLED with Ollama v0.40.18; acceptance passed |
+| Exact model details | architecture `qwen3`, 4.0B parameters, context length 262144, embedding length 2560, quantization `Q4_K_M` |
+| Capabilities | completion, tools, thinking (`default true`, `levels true`) |
+| Hardware requirement | Running on CPU only; no NVIDIA/CUDA device on this host |
+| Ollama endpoint | `http://127.0.0.1:11434` (loopback only, server-side) |
+| Benchmark results | Measured CPU run: 8.57–8.68 tokens/s, TTFT 20.6–46.7s; see `TEST_REPORT.md` and `reports/ollama_benchmark.json` |
+| Deployment status | Sprint 2 accepted with the real provider; mock is tests-only |
 | Alternatives | Evaluate smaller/larger Qwen variants after measuring latency and quality |
 
 ## Speech recognition (future)
