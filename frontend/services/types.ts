@@ -1,0 +1,43 @@
+export interface User {
+  id: string;
+  email: string;
+  display_name: string;
+  role: string;
+  created_at: string;
+}
+
+export interface AuthResponse extends User {
+  access_token: string;
+}
+
+export interface HealthResponse {
+  status: string;
+  checks: Record<string, string>;
+  configuration: Record<string, unknown>;
+}
+
+export interface AIHealthResponse {
+  provider: string;
+  available: boolean;
+  detail: string;
+  model: string | null;
+}
+
+export interface ConversationSummary {
+  id: string;
+  title: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MessageRecord {
+  id: string;
+  role: "user" | "assistant" | "system";
+  content: string;
+  created_at: string;
+}
+
+export type ChatEvent =
+  | { type: "token"; content: string }
+  | { type: "done"; conversation_id: string; message_id: string; content: string }
+  | { type: "error"; message: string };

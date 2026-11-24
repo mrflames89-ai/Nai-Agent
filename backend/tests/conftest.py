@@ -1,0 +1,30 @@
+"""Test bootstrap: isolated SQLite database and deterministic AI provider."""
+
+from __future__ import annotations
+
+import os
+import tempfile
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+
+_TEST_DIR = Path(tempfile.mkdtemp(prefix="nai-backend-tests-"))
+os.environ["NAI_DATABASE_URL"] = (
+    "sqlite+aiosqlite:///" + (_TEST_DIR / "nai-test.db").as_posix()
+)
+os.environ["NAI_AI_PROVIDER"] = "mock"
+os.environ["NAI_SECRET_KEY"] = "test-only-secret-key-1234567890"
+os.environ["NAI_COOKIE_SECURE"] = "false"
+
+
+@pytest.fixture
+def client() -> Iterator:
+    from fastapi.testclient import TestClient
+
+    from backend.app.api.auth import _limiter
+    from backend.app.main import app
+
+    _limiter.reset()
+    with TestClient(app) as test_client:
+        yield test_client

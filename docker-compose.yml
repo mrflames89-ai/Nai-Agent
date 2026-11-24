@@ -1,0 +1,38 @@
+# NAI deployment template.
+# Docker is not installed on the development host; this file is unverified here.
+# Do not expose Ollama or the future Sesame service to untrusted networks.
+
+services:
+  backend:
+    build: ./backend
+    command: uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+    environment:
+      NAI_ENV: production
+      NAI_DATABASE_URL: postgresql+asyncpg://nai:${POSTGRES_PASSWORD}@db:5432/nai
+      NAI_AI_PROVIDER: ollama
+      NAI_OLLAMA_BASE_URL: http://ollama:11434
+      NAI_SECRET_KEY: ${NAI_SECRET_KEY}
+      NAI_COOKIE_SECURE: "true"
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      - db
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: nai
+      POSTGRES_USER: nai
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - nai_db:/var/lib/postgresql/data
+
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - nai_models:/root/.ollama
+    # No published port: only the backend reaches this service.
+
+volumes:
+  nai_db:
+  nai_models:

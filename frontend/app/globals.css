@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --surface: 248 250 252;
+  --panel: 255 255 255;
+  --ink: 15 23 42;
+  --muted: 100 116 139;
+  --accent: 79 70 229;
+}
+
+.dark {
+  --surface: 15 23 42;
+  --panel: 30 41 59;
+  --ink: 241 245 249;
+  --muted: 148 163 184;
+  --accent: 129 140 248;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  background-color: rgb(var(--surface));
+  color: rgb(var(--ink));
+}
+
+* {
+  border-color: rgb(var(--muted) / 0.2);
+}

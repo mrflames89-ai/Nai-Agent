@@ -1,0 +1,124 @@
+import type {
+  AIHealthResponse,
+  AuthResponse,
+  ConversationSummary,
+  HealthResponse,
+  MessageRecord,
+  User,
+} from "./types";
+
+const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8000").replace(
+  /\/$/,
+  "",
+);
+
+export const TOKEN_STORAGE_KEY = "nai_session_token";
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      ...init,
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        ...(init.headers ?? {}),
+      },
+    });
+  } catch {
+    throw new ApiError("Cannot reach the NAI backend. Check that it is running.", 0);
+  }
+  if (!response.ok) {
+    let detail = `Request failed (${response.status})`;
+    try {
+      const body = (await response.json()) as { detail?: string };
+      if (body.detail) detail = body.detail;
+    } catch {
+      // Keep the generic message when the error body is not JSON.
+    }
+    throw new ApiError(detail, response.status);
+  }
+  if (response.status === 204) return undefined as T;
+  return (await response.json()) as T;
+}
+
+function authHeaders(token: string): HeadersInit {
+  return { Authorization: `Bearer ${token}` };
+}
+
+export function storedToken(): string | null {
+  if (typeof window === "undefined") return null;
+  return window.sessionStorage.getItem(TOKEN_STORAGE_KEY);
+}
+
+export function saveToken(token: string): void {
+  window.sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
+}
+
+export function clearToken(): void {
+  window.sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+}
+
+export async function register(input: {
+  email: string;
+  password: string;
+  display_name: string;
+}): Promise<AuthResponse> {
+  return apiFetch<AuthResponse>("/api/v1/auth/register", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function login(input: { email: string; password: string }): Promise<AuthResponse> {
+  return apiFetch<AuthResponse>("/api/v1/auth/login", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function logout(token: string): Promise<void> {
+  await apiFetch<void>("/api/v1/auth/logout", {
+    method: "POST",
+    headers: authHeaders(token),
+  });
+}
+
+export async function currentUser(token: string): Promise<User> {
+  return apiFetch<User>("/api/v1/auth/me", { headers: authHeaders(token) });
+}
+
+export async function health(): Promise<HealthResponse> {
+  return apiFetch<HealthResponse>("/api/v1/health");
+}
+
+export async function aiHealth(): Promise<AIHealthResponse> {
+  return apiFetch<AIHealthResponse>("/api/v1/health/ai");
+}
+
+export async function conversations(token: string): Promise<ConversationSummary[]> {
+  return apiFetch<ConversationSummary[]>("/api/v1/conversations", {
+    headers: authHeaders(token),
+  });
+}
+
+export async function messages(token: string, conversationId: string): Promise<MessageRecord[]> {
+  return apiFetch<MessageRecord[]>(`/api/v1/conversations/${conversationId}/messages`, {
+    headers: authHeaders(token),
+  });
+}
+
+export function websocketUrl(token: string): string {
+  const wsBase = API_BASE.replace(/^http/, "ws");
+  return `${wsBase}/ws/chat?token=${encodeURIComponent(token)}`;
+}

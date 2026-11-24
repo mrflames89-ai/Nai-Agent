@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+*.db
+*.sqlite
+*.sqlite3
+
+# Node
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+
+# Secrets and local config
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Logs / runtime output
+logs/
+*.log
+generate_audio/
+frontend/public/audio/
+
+# Third-party source is cloned by scripts/setup_sesame.ps1 and pinned in docs.
+third_party/csm/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini

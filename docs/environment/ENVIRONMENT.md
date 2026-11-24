@@ -1,0 +1,48 @@
+# Development Environment Report
+
+_Inspected 2026-11-24 on the NAI development host._
+
+## Hardware
+
+| Component | Finding |
+| --- | --- |
+| Machine | HP ProOne 240 23.8 inch G10 All-in-One Desktop PC |
+| OS | Microsoft Windows 11 Pro, version 10.0.26300, build 26300 |
+| CPU | Intel Core Ultra 5 125U, 12 cores / 14 logical processors, 1.30 GHz base |
+| Cache | L2 10 MB, L3 12 MB |
+| RAM | 15.48 GB total; ~1.5 GB free at inspection time |
+| GPU | Intel Graphics, driver 32.0.101.7026, ~2 GB adapter memory (shared); **no NVIDIA/CUDA GPU** |
+| Disk | C: ~290 GB free |
+
+## Implications
+
+- A CUDA-only model such as Sesame CSM cannot meet its documented requirement on this host. CPU execution is possible in principle but must be measured before any acceptance claim.
+- Multiple concurrent local model sessions are unlikely to be viable. Begin with one reliable session.
+- Available RAM may be a limiting factor for LLM + TTS running simultaneously.
+- For reliable Sesame evaluation, an NVIDIA GPU machine or an approved CPU-based benchmark plan is needed.
+
+## Installed tools
+
+| Tool | Version / status |
+| --- | --- |
+| Git | 2.56.0.windows.2 |
+| git-lfs | Installed |
+| GitHub CLI (`gh`) | Installed |
+| Python (system) | 3.15.1 at `C:\Program Files\Python315\python.exe` |
+| py launcher | 3.15 only |
+| pip | 26.2.2 |
+| Node.js | 22.23.4 |
+| npm / npx | 10.9.9 (use `npm.cmd` / `npx.cmd` in PowerShell) |
+| Docker | Not installed |
+| Ollama | Not installed |
+| ffmpeg | Not installed |
+| cmake | Not installed |
+
+## PowerShell notes
+
+- `npm.ps1` is blocked by the current execution policy. Use `npm.cmd` and `npx.cmd`, or set a scoped execution policy if the team approves it.
+- The machine lacks ffmpeg; Sesame may need it for some audio operations.
+
+## Baseline Python packages (system, before venv)
+
+Only a small Jupyter/IPython-focused set was present (`ipykernel`, `ipython`, `psutil`, `tornado`, etc.). No PyTorch, FastAPI, or SQLAlchemy was preinstalled.
