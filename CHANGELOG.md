@@ -2,6 +2,26 @@
 
 ## 2026-11-25
 
+### Phase 4 — Sesame readiness foundation (blocked)
+
+#### Added
+
+- `scripts/check_sesame_readiness.py` and `backend/tests/test_sesame_readiness.py` for a non-generating SESAME-02 diagnostic.
+- `reports/sesame_readiness.json` recording the pinned checkout, missing CUDA, Python mismatch, HF access/cache state, isolated environment, and ffmpeg status.
+
+#### Changed
+
+- Sesame compatibility, model registry, task board, and feature registry now point to the executed readiness evidence instead of relying on narrative assumptions.
+
+#### Verified
+
+- Readiness script exit code 0 with `acceptance_ready=false`, `generation_enabled=false`, and 6 blockers.
+- Backend/runtime tests: **35 passed, 1 warning in 7.21s** (first readiness run 5.40s).
+
+#### Known limitations
+
+- No Sesame dependencies were installed, no weights were downloaded, no official example ran, and no audio was generated. SESAME-02/03 remain blocked.
+
 ### Phase 3 — Speech Recognition (completed)
 
 #### Added
@@ -23,7 +43,7 @@
 
 #### Verified
 
-- Backend/runtime tests: **33 passed, 1 warning**.
+- Backend/runtime tests: **33 passed, 1 warning** (35 after Phase 4 readiness tests).
 - `scripts/live_stt_check.py`: **11/11 passed** with real whisper.cpp + real Ollama; transcript `What is the capital of France?` produced the answer `The capital of France is Paris.`
 - `scripts/evaluate_stt.py`: `base.en` WER 8.1% / RTF 0.592; `small.en` WER 8.94% / RTF 2.352 (8 locally synthesized en-US cases each).
 - Browser pipeline with real backend: status, registration, synthetic stream through real MediaRecorder/WAV conversion, real transcription, editable draft, streamed Ollama answer, stop/cancel, no console errors.

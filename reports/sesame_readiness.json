@@ -1,0 +1,54 @@
+{
+  "generated_at": "2026-11-25T07:54:31.258549+00:00",
+  "purpose": "Readiness diagnostic only; no dependencies installed, weights downloaded, example run, or audio generated.",
+  "generation_enabled": false,
+  "acceptance_ready": false,
+  "checks": {
+    "pinned_checkout": {
+      "status": "pass",
+      "value": "daed31e6d42cf71873999075de204fa37d2acec3",
+      "expected": "daed31e6d42cf71873999075de204fa37d2acec3"
+    },
+    "cuda_gpu": {
+      "status": "block",
+      "value": false,
+      "detail": "nvidia-smi not found on PATH"
+    },
+    "python": {
+      "status": "block",
+      "value": "3.15.1",
+      "expected": "3.10"
+    },
+    "hugging_face_token": {
+      "status": "block",
+      "value": false,
+      "detail": "Boolean only; token value is never read into this report."
+    },
+    "model_cache": {
+      "status": "block",
+      "csm_1b_cached": false,
+      "gated_llama_cached": false,
+      "detail": "The Transformers path may avoid the separate gated Llama download; unverified here."
+    },
+    "isolated_environment": {
+      "status": "block",
+      "path": "C:\\Users\\CYBER LAB\\Downloads\\NAI\\.venv-sesame"
+    },
+    "ffmpeg": {
+      "status": "block",
+      "value": null
+    }
+  },
+  "blockers": [
+    "No NVIDIA/CUDA GPU detected",
+    "Host Python 3.15.1 does not match recommended 3.10",
+    "Hugging Face token not configured; gated weight access unverified",
+    "sesame/csm-1b weights are not cached or downloaded",
+    "No isolated Sesame virtual environment found",
+    "ffmpeg not installed on PATH"
+  ],
+  "notes": [
+    "This diagnostic cannot prove that the official example runs; SESAME-03 remains unverified.",
+    "No audio has been generated, and the NAI adapter remains non-generating."
+  ]
+}

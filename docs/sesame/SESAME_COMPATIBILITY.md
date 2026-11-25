@@ -73,11 +73,34 @@ The official repository README and Hugging Face documentation were re-checked. N
 
 Decision: keep the same isolation boundary. Any Sesame experiment must use a separate Python 3.10 environment outside `.venv`, and the NAI adapter stays non-generating until SESAME-03 passes.
 
+## Readiness diagnostic (executed 2026-11-25)
+
+Command:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/check_sesame_readiness.py
+```
+
+Report: `reports/sesame_readiness.json`. Result: `acceptance_ready=false`, `generation_enabled=false`, 6 blockers.
+
+| Check | Result |
+| --- | --- |
+| Pinned checkout | PASS (`daed31e6d42cf71873999075de204fa37d2acec3`) |
+| NVIDIA/CUDA GPU | BLOCK (`nvidia-smi` not found) |
+| Python | BLOCK (3.15.1; recommended 3.10) |
+| Hugging Face token | BLOCK (not configured; only a boolean is recorded) |
+| `sesame/csm-1b` cache | BLOCK (not downloaded) |
+| Isolated environment | BLOCK (`.venv-sesame` absent) |
+| ffmpeg | BLOCK (not on PATH) |
+
+This diagnostic does not install dependencies, download weights, run the official example, or generate audio. It exists to make the blockers explicit and keep the adapter non-generating.
+
 ## Local status
 
 | Check | Result |
 | --- | --- |
 | Repository cloned | Yes, pinned commit above |
+| Readiness diagnostic executed | Yes; 6 blockers in `reports/sesame_readiness.json` |
 | Requirements reviewed | Yes |
 | Licence reviewed | Apache-2.0 code; `sesame/csm-1b` model card displays Apache-2.0 |
 | Model weights downloaded | No |

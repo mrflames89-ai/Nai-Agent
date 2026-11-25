@@ -55,7 +55,7 @@ Command:
 .\.venv\Scripts\python.exe -m pytest backend/tests nai-runtime/text_to_speech/tests -q
 ```
 
-Result: **33 passed, 1 warning in 5.02s** on the final Phase 3 verification run. Earlier runs were 17 passed (initial), 20 passed after Sprint 2 adapter hardening, 22 passed after production guards, and 33 passed in the first Phase 3 run (4.34s).
+Result: **35 passed, 1 warning in 7.21s** on the final Phase 4 verification run (also 5.40s on the first readiness run). Earlier runs were 17 passed (initial), 20 passed after Sprint 2 adapter hardening, 22 passed after production guards, and 33 passed after Phase 3 STT tests (4.34s and 5.02s).
 
 The warning is a `StarletteDeprecationWarning` recommending `httpx2` for `TestClient`; it did not affect results.
 
@@ -70,6 +70,7 @@ Covered:
 - Ollama adapter request/stream parsing using a mocked HTTP transport (no Ollama required), plus explicit errors for missing models, connection refusal, and read timeouts.
 - STT factory/mock/disabled providers, WAV RIFF size and PCM validation, short/truncated/interrupted upload rejection, size/duration limits, auth, malformed content type, queue/concurrency behavior, silence handling, no raw-audio retention, and authenticated health.
 - TTS chunking, WAV helpers/temporary-file cleanup, and honest Sesame "not verified" status.
+- Sesame readiness diagnostics: pinned checkout check, CUDA/Python/ffmpeg/HF-cache detection, boolean-only token presence, blocker recording, and no audio generation.
 
 Resolved during this session:
 
@@ -235,6 +236,28 @@ The Next.js dev server was run against the live Ollama-backed uvicorn process an
 - `/status` reported Gateway Online, Database ok, AI provider `ollama`, and model `qwen3:4b`.
 - A whitespace-only message was rejected client-side without starting generation.
 - No browser console errors were observed.
+
+## Phase 4 Sesame readiness diagnostic (executed)
+
+Command:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/check_sesame_readiness.py
+```
+
+Exit code 0. Report: `reports/sesame_readiness.json`. Result: `acceptance_ready=false`, `generation_enabled=false`, **6 blockers**.
+
+| Check | Status | Observed |
+| --- | --- | --- |
+| Pinned checkout | PASS | `daed31e6d42cf71873999075de204fa37d2acec3` |
+| CUDA GPU | BLOCK | `nvidia-smi` not found on PATH |
+| Python | BLOCK | 3.15.1; recommended 3.10 |
+| Hugging Face token | BLOCK | Not configured (boolean only; token value never written) |
+| `sesame/csm-1b` cache | BLOCK | Not cached or downloaded |
+| Isolated environment | BLOCK | `.venv-sesame` absent |
+| ffmpeg | BLOCK | Not installed on PATH |
+
+The diagnostic did **not** install dependencies, download weights, run the official example, or generate audio. No external inference was called. The adapter remains non-generating and SESAME-02/03 remain blocked. See `docs/sesame/SESAME_COMPATIBILITY.md`.
 
 ## Sesame official example
 

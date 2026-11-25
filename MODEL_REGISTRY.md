@@ -17,7 +17,7 @@
 | Installation status | NOT INSTALLED; official example not run |
 | Hardware requirement | CUDA-compatible GPU per official README; tested on CUDA 12.4/12.6 |
 | Benchmark results | None |
-| Deployment status | Blocked — no CUDA GPU, Python 3.15 vs recommended 3.10, model access not configured |
+| Deployment status | Blocked — readiness diagnostic recorded 6 blockers (no CUDA, Python 3.15 vs 3.10, no HF token/weights, no isolated env, no ffmpeg); see `reports/sesame_readiness.json` |
 | Notes | Base model is not fine-tuned to a specific voice; non-English capacity is unreliable per official FAQ |
 
 ## Language model

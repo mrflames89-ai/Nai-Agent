@@ -8,7 +8,7 @@ Phases are deliberately incremental. A phase is not complete until its acceptanc
 | 1 | Local AI Foundation | Phase 0, Ollama | Typed message → local LLM response; streaming; measured latency | COMPLETED (verified with real Ollama 2026-11-24) |
 | 2 | Web Application | Phase 1 | Register/login, dashboard, chat, history, settings, status; responsive dark/light UI | COMPLETED (desktop flows verified 2026-11-24; physical device/viewport matrix not measured) |
 | 3 | Speech Recognition | Phase 2, Whisper.cpp | Spoken English transcribed and displayed; mic/silence failures handled | COMPLETED (verified 2026-11-25; embedded-browser OS mic permission not granted) |
-| 4 | Sesame Speech Generation | SESAME-01…03 complete | Official example runs; adapter returns audio; backend serves audio; playback controls | BLOCKED (hardware/model access) |
+| 4 | Sesame Speech Generation | SESAME-01…03 complete | Official example runs; adapter returns audio; backend serves audio; playback controls | BLOCKED (readiness diagnostic executed; 6 blockers; no audio generated) |
 | 5 | Complete Voice Pipeline | Phases 3 + 4 | Mic → STT → LLM → Sesame → audible answer | BLOCKED (Sesame generation unverified) |
 | 6 | Wake Word | Phase 5, openWakeWord | "Hey NAI" activation tested; false activations measured | BACKLOG |
 | 7 | Memory | Phases 1 + 2 | Per-user memory store/retrieve, permissions, retention controls | BACKLOG |
@@ -25,7 +25,7 @@ Phase 3 acceptance used locally synthesized English speech through the real brow
 | ID | Milestone | Acceptance | Status |
 | --- | --- | --- | --- |
 | SESAME-01 | Repository setup | Official repo cloned, commit recorded, licence and requirements reviewed | COMPLETED |
-| SESAME-02 | Environment setup | Isolated env, dependency compatibility documented, Windows issues recorded | BLOCKED (Python/CUDA mismatch) |
+| SESAME-02 | Environment setup | Isolated env, dependency compatibility documented, Windows issues recorded | BLOCKED (readiness diagnostic recorded 6 blockers) |
 | SESAME-03 | Standalone testing | Official example runs; latency/RAM/GPU recorded | NOT STARTED |
 | SESAME-04 | NAI adapter | Clean interface around actual Sesame API; unit tests | BLOCKED (non-generating contract exists; real adapter requires SESAME-03) |
 | SESAME-05 | Backend integration | Internal audio endpoint, timeouts, cleanup, correlation IDs | BACKLOG (depends on SESAME-03/04) |

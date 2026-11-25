@@ -13,6 +13,15 @@ Speech generation is **disabled**. `SesameAdapter.generate_speech()` raises `Ses
 - `configuration.py` — loopback-only service URL, timeout, model/checkpoint metadata.
 - `audio_output.py` — WAV validation, duration measurement, and cleanup-safe temporary files.
 - `exceptions.py` — adapter-specific errors.
+- `scripts/check_sesame_readiness.py` — non-generating host/checkout diagnostic (see `reports/sesame_readiness.json`).
+
+## Readiness check
+
+```powershell
+.\.venv\Scripts\python.exe scripts/check_sesame_readiness.py
+```
+
+This records pinned checkout, CUDA, Python, Hugging Face access/cache, isolated environment, and ffmpeg status. It does not install dependencies, download weights, run the official example, or generate audio. Latest result: `acceptance_ready=false`, `generation_enabled=false`, 6 blockers.
 
 ## Integration sequence
 

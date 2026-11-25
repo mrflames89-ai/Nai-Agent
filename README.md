@@ -57,7 +57,7 @@ The browser records microphone audio with MediaRecorder, decodes and resamples i
 
 ## Sesame CSM
 
-The official repository is cloned to `third_party/csm/` at commit `daed31e6d42cf71873999075de204fa37d2acec3`. It is **not** installed or verified on this machine yet. The official example has not been run. Requirements, hardware limitations, and model-access findings are recorded in [`docs/sesame/SESAME_COMPATIBILITY.md`](docs/sesame/SESAME_COMPATIBILITY.md).
+The official repository is cloned to `third_party/csm/` at commit `daed31e6d42cf71873999075de204fa37d2acec3`. It is **not** installed or verified on this machine yet. The official example has not been run. A non-generating readiness check is available with `.\.venv\Scripts\python.exe scripts\check_sesame_readiness.py`; it records six blockers in `reports/sesame_readiness.json` and never fabricates audio. Requirements, hardware limitations, and model-access findings are recorded in [`docs/sesame/SESAME_COMPATIBILITY.md`](docs/sesame/SESAME_COMPATIBILITY.md).
 
 ## Project tracking
 

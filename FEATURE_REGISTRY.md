@@ -12,7 +12,8 @@ A UI element alone never marks a feature complete. Backend, frontend, tests, and
 | Settings | 2 | User endpoint implemented | Profile/privacy page implemented | Auth tests passing | Setup doc present | COMPLETED |
 | STT health | 3 | Implemented (`/api/v1/health/stt`) | Status panel shows provider/model/availability | Passing | API doc present | COMPLETED |
 | Microphone capture | 3 | Authenticated WAV upload implemented | MediaRecorder → 16 kHz mono PCM WAV, stop/cancel controls | Browser pipeline passing with synthetic stream | Setup doc present | COMPLETED (physical OS mic permission not verified in embedded browser) |
-| Whisper transcription | 3 | whisper.cpp adapter + mock for tests only | Editable transcript draft | 33 backend/runtime tests; 11/11 live checks | API/STT docs present | COMPLETED |
+| Whisper transcription | 3 | whisper.cpp adapter + mock for tests only | Editable transcript draft | 35 backend/runtime tests; 11/11 live checks | API/STT docs present | COMPLETED |
+| Sesame readiness diagnostic | 4 | Check script records blockers; no model runtime touched | Playback disabled | Readiness tests passing | Compatibility doc + JSON report present | COMPLETED |
 | Sesame speech generation | 4 | Adapter refuses unverified generation | Playback disabled | Adapter status test passing | Compatibility doc present | BLOCKED |
 | Complete voice loop | 5 | STT + text chain implemented; no Sesame audio | Editable transcript + text answer; no audible answer | Live STT → Ollama checks passing | Docs present | BLOCKED (Sesame generation unverified) |
 | Wake word | 6 | Not implemented | Privacy placeholder present | — | — | BACKLOG |
