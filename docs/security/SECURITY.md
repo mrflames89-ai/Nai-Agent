@@ -15,6 +15,10 @@ NAI is a multi-user local server with access to personal conversations and, even
 - Audit log table for authentication and chat events.
 - CORS restricted to configured origins.
 - Model providers accessed through a server-side abstraction; Ollama is not exposed to the LAN by NAI.
+- Speech transcription requires authentication, a per-user rate limit, and a one-slot concurrency queue with a bounded wait.
+- STT uploads are restricted to 16-bit PCM WAV by MIME type, RIFF declared size, PCM format, 30-second duration, and 12 MB size.
+- Raw audio is never persisted by the STT endpoint; audit records contain only provider, model, duration, RTF, user, and correlation metadata.
+- whisper.cpp runs as a local server-side process; no external STT inference API is used.
 - The Sesame service will be internal-only once implemented.
 
 ## Controls still required before production
@@ -26,7 +30,7 @@ NAI is a multi-user local server with access to personal conversations and, even
 - Prompt-injection testing and explicit tool allow-listing before Phase 8.
 - Device authentication, authorization, and emergency stop before Phase 12.
 - Consent verification for any voice adaptation/cloning.
-- No raw microphone audio storage by default; user-visible microphone and memory controls.
+- User-visible microphone permission and memory-retention controls for future voice-adaptation features; raw-audio non-storage is implemented for Phase 3 STT but must be re-reviewed before any voice cloning.
 
 ## Explicit prohibitions
 

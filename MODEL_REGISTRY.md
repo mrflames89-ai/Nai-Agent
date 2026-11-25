@@ -1,6 +1,6 @@
 # NAI — Model Registry
 
-"Installed" means the runtime and weights are present **and** a smoke test has passed. Nothing below is claimed as installed yet.
+"Installed" means the runtime and weights are present **and** a smoke test has passed. Each row states its own status; no unverified model is marked installed.
 
 ## Speech generation
 
@@ -40,14 +40,26 @@
 | Deployment status | Sprint 2 accepted with the real provider; mock is tests-only |
 | Alternatives | Evaluate smaller/larger Qwen variants after measuring latency and quality |
 
-## Speech recognition (future)
+## Speech recognition
 
 | Field | Value |
 | --- | --- |
-| Name | Whisper.cpp `base.en`, then `small.en` |
-| Status | NOT INSTALLED |
-| Licence | Verify model and runtime terms |
-| Notes | Evaluate noise handling and silence separately from Sesame |
+| Runtime | whisper.cpp Windows CPU release `b5907` (`whisper-bin-x64.zip`) |
+| Runtime SHA-256 | `ecca07b277d943e9b9f4712856a144b857271a6b333104e511e1988e80db582b` |
+| CLI | `third_party/whispercpp/bin/whisper-cli.exe`; reports `whisper.cpp version: 1.9.6` |
+| Installer | `scripts/setup_whisper.ps1` verifies every download before use |
+| Path policy | Runtime and weights are git-ignored under `third_party/whispercpp/`; no binaries or weights are committed |
+| Model source | `https://huggingface.co/ggerganov/whisper.cpp` |
+| `base.en` file | `ggml-base.en.bin`, 147,964,211 bytes, LFS `oid` SHA-256 `a03779c86df3323075f5e796cb2ce5029f00ec8869eee3fdfb897afe36c6d002` |
+| `small.en` file | `ggml-small.en.bin`, 487,614,201 bytes, LFS `oid` SHA-256 `c6138d6d58ecc8322097e0f987c32f1be8bb0a18532a3f88f734d1bbf9c41e5d` |
+| Hash note | Hugging Face `ETag`/`xetHash` values are not file SHA-256; use the LFS `oid` above |
+| Default model | `base.en` (`small.en` installed but slower and slightly worse on the fixed fixture) |
+| Installation status | INSTALLED and smoke-tested on this host; health reports `whisper_cpp/base.en` with version 1.9.6 |
+| Measured quality | `base.en`: WER 8.1%, mean RTF 0.592; `small.en`: WER 8.94%, mean RTF 2.352 (8 locally synthesized en-US cases) |
+| Deployment status | Phase 3 accepted with the real local engine; `mock`/`none` rejected in production |
+| Privacy | Loopback/server-side only; no external STT API, no raw audio persisted |
+| Limitations | English-only models; different human accents not verified; SI units/numbers are sometimes normalized (e.g. "nine" → "9", "four seven two nine" → "4729") |
+| Licence | Runtime/model terms must be reviewed before deployment; not audited in this checkout |
 
 ## Wake word (future)
 

@@ -6,8 +6,11 @@ import {
   conversations as fetchConversations,
   messages as apiMessages,
   storedToken,
+  sttHealth,
+  transcribeAudio,
   websocketUrl,
 } from "@/services/api";
+import { isRecordingSupported, startWavRecording } from "@/services/audio";
 import type { ChatEvent, ConversationSummary, MessageRecord } from "@/services/types";
 
 interface UiMessage {
@@ -16,7 +19,9 @@ interface UiMessage {
   content: string;
 }
 
-type ChatStatus = "idle" | "connecting" | "generating";
+type ChatStatus = "idle" | "connecting" | "generating" | "listening" | "transcribing";
+
+const MAX_RECORDING_SECONDS = 30;
 
 export function Chat() {
   const router = useRouter();
@@ -28,7 +33,12 @@ export function Chat() {
   const [stream, setStream] = useState("");
   const [status, setStatus] = useState<ChatStatus>("idle");
   const [error, setError] = useState<string | null>(null);
+  const [voiceInfo, setVoiceInfo] = useState<string | null>(null);
+  const [sttAvailable, setSttAvailable] = useState<boolean | null>(null);
+  const [recordingSeconds, setRecordingSeconds] = useState(0);
   const socketRef = useRef<WebSocket | null>(null);
+  const stopRecordingRef = useRef<(() => void) | null>(null);
+  const cancelledRef = useRef(false);
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -39,6 +49,9 @@ export function Chat() {
     }
     setToken(saved);
     setConversationId(window.sessionStorage.getItem("nai_conversation_id"));
+    sttHealth()
+      .then((result) => setSttAvailable(result.available))
+      .catch(() => setSttAvailable(false));
   }, [router]);
 
   const refreshHistory = useCallback(async (activeToken: string) => {
@@ -73,6 +86,12 @@ export function Chat() {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, stream]);
 
+  useEffect(() => {
+    if (status !== "listening") return;
+    const timer = window.setInterval(() => setRecordingSeconds((value) => value + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, [status]);
+
   async function selectConversation(id: string) {
     if (!token) return;
     try {
@@ -89,12 +108,90 @@ export function Chat() {
     }
   }
 
+  async function handleRecording(recording: { blob: Blob; durationSeconds: number }) {
+    if (cancelledRef.current || !token) return;
+    setStatus("transcribing");
+    setVoiceInfo(`Recorded ${recording.durationSeconds.toFixed(1)}s — transcribing locally…`);
+    try {
+      const result = await transcribeAudio(token, recording.blob);
+      setDraft(result.text);
+      setVoiceInfo(
+        `Transcribed with ${result.provider}/${result.model} in ${Math.round(result.elapsed_ms)} ms. Edit the text before sending.`,
+      );
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Transcription failed.");
+      setVoiceInfo(null);
+    } finally {
+      setStopRecording(null);
+      setStatus("idle");
+    }
+  }
+
+  function setStopRecording(stop: (() => void) | null) {
+    stopRecordingRef.current = stop;
+    if (stop === null) {
+      setRecordingSeconds(0);
+    }
+  }
+
+  async function startRecording() {
+    if (!token || status !== "idle") return;
+    if (!isRecordingSupported()) {
+      setError("Microphone recording is not supported in this browser.");
+      return;
+    }
+    if (sttAvailable === false) {
+      setError("Speech recognition is unavailable on this server. Type your message instead.");
+      return;
+    }
+    setError(null);
+    setVoiceInfo(null);
+    cancelledRef.current = false;
+    try {
+      const stop = await startWavRecording(
+        (recording) => void handleRecording(recording),
+        (message) => {
+          if (cancelledRef.current) return;
+          setError(message);
+          setVoiceInfo(null);
+          setStopRecording(null);
+          setStatus("idle");
+        },
+        MAX_RECORDING_SECONDS,
+      );
+      setStopRecording(stop);
+      setStatus("listening");
+      setVoiceInfo(`Listening… recording stops automatically after ${MAX_RECORDING_SECONDS}s.`);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Microphone access failed.");
+      setStatus("idle");
+    }
+  }
+
+  function stopRecording() {
+    if (status !== "listening") return;
+    const stop = stopRecordingRef.current;
+    setStatus("transcribing");
+    stop?.();
+    setStopRecording(null);
+  }
+
+  function cancelRecording() {
+    cancelledRef.current = true;
+    const stop = stopRecordingRef.current;
+    stop?.();
+    setStopRecording(null);
+    setStatus("idle");
+    setVoiceInfo("Recording cancelled.");
+  }
+
   function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const content = draft.trim();
     if (!content || !token || status !== "idle") return;
 
     setError(null);
+    setVoiceInfo(null);
     setDraft("");
     setMessages((current) => [
       ...current,
@@ -166,6 +263,14 @@ export function Chat() {
     setStatus("idle");
   }
 
+  const statusLabel: Record<ChatStatus, string> = {
+    idle: "Ready",
+    connecting: "Connecting…",
+    generating: "Generating response…",
+    listening: `Listening… ${recordingSeconds}s`,
+    transcribing: "Transcribing locally…",
+  };
+
   return (
     <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
       <aside className="rounded-2xl border border-slate-200 bg-panel p-4 dark:border-slate-800">
@@ -192,26 +297,25 @@ export function Chat() {
           <div className="flex items-center gap-2 text-sm">
             <span
               className={`h-2 w-2 rounded-full ${
-                status === "idle" ? "bg-emerald-500" : "bg-amber-500 animate-pulse"
+                status === "idle"
+                  ? "bg-emerald-500"
+                  : status === "listening"
+                    ? "bg-red-500 animate-pulse"
+                    : "bg-amber-500 animate-pulse"
               }`}
             />
-            <span className="text-muted">
-              {status === "idle"
-                ? "Ready"
-                : status === "connecting"
-                  ? "Connecting…"
-                  : "Generating response…"}
-            </span>
+            <span className="text-muted">{statusLabel[status]}</span>
           </div>
-          <span className="rounded-full bg-amber-500/10 px-3 py-1 text-xs text-amber-700 dark:text-amber-400">
-            Voice input/output: Phase 3–4, not active
+          <span className="rounded-full bg-slate-500/10 px-3 py-1 text-xs text-muted">
+            STT: {sttAvailable === null ? "checking…" : sttAvailable ? "local Whisper ready" : "unavailable"} ·
+            TTS: Sesame not verified
           </span>
         </div>
 
         <div className="flex-1 space-y-4 overflow-y-auto p-5">
           {messages.length === 0 && (
             <div className="mx-auto max-w-md rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-muted dark:border-slate-700">
-              Type a message to start. Responses come from the local AI provider configured on the server.
+              Type or speak a question. Responses come from the local AI provider configured on the server.
             </div>
           )}
           {messages.map((item) => (
@@ -235,36 +339,61 @@ export function Chat() {
           <div ref={bottomRef} />
         </div>
 
+        {voiceInfo && <p className="px-5 pb-2 text-xs text-muted">{voiceInfo}</p>}
         {error && <p role="alert" className="px-5 pb-2 text-sm text-red-600 dark:text-red-400">{error}</p>}
 
         <form onSubmit={send} className="border-t border-slate-200 p-4 dark:border-slate-800">
           <div className="flex gap-2">
-            <input
+            <textarea
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
-              placeholder="Type your message…"
+              placeholder="Type or review speech recognition output…"
               maxLength={8000}
-              className="flex-1 rounded-lg border border-slate-300 bg-transparent px-3 py-2 outline-none focus:border-accent dark:border-slate-700"
+              rows={2}
+              className="flex-1 resize-y rounded-lg border border-slate-300 bg-transparent px-3 py-2 outline-none focus:border-accent dark:border-slate-700"
             />
-            {status === "idle" ? (
-              <button type="submit" className="rounded-lg bg-accent px-5 py-2 font-medium text-white hover:opacity-90">
-                Send
-              </button>
-            ) : (
-              <button type="button" onClick={stop} className="rounded-lg border border-slate-300 px-5 py-2 dark:border-slate-700">
-                Stop
-              </button>
-            )}
+            <div className="flex flex-col gap-2">
+              {status === "idle" ? (
+                <button type="submit" className="rounded-lg bg-accent px-5 py-2 font-medium text-white hover:opacity-90">
+                  Send
+                </button>
+              ) : (
+                <button type="button" onClick={stop} className="rounded-lg border border-slate-300 px-5 py-2 dark:border-slate-700">
+                  Stop
+                </button>
+              )}
+            </div>
           </div>
           <div className="mt-3 flex flex-wrap gap-2 text-xs">
+            {status === "listening" ? (
+              <>
+                <button
+                  type="button"
+                  onClick={stopRecording}
+                  className="rounded-full border border-red-500 px-3 py-1 text-red-600 dark:text-red-400"
+                >
+                  ■ Stop recording
+                </button>
+                <button
+                  type="button"
+                  onClick={cancelRecording}
+                  className="rounded-full border border-slate-300 px-3 py-1 text-muted dark:border-slate-700"
+                >
+                  ✕ Cancel
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => void startRecording()}
+                disabled={status !== "idle" || sttAvailable === false}
+                className="rounded-full border border-slate-300 px-3 py-1 text-muted enabled:hover:border-accent disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700"
+              >
+                🎤 Speak
+              </button>
+            )}
             <button disabled className="cursor-not-allowed rounded-full border border-slate-300 px-3 py-1 text-muted dark:border-slate-700">
-              🎤 Microphone (Phase 3)
-            </button>
-            <button disabled className="cursor-not-allowed rounded-full border border-slate-300 px-3 py-1 text-muted dark:border-slate-700">
-              ▶ Playback (Phase 4)
-            </button>
-            <button disabled className="cursor-not-allowed rounded-full border border-slate-300 px-3 py-1 text-muted dark:border-slate-700">
-              ↻ Replay (Phase 4)
+              ▶ Playback (Sesame not verified)
             </button>
           </div>
         </form>

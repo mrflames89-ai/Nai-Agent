@@ -1,0 +1,78 @@
+{
+  "generated_at": "2026-11-25",
+  "browser": "Embedded Chromium (OpenCode desktop) against http://127.0.0.1:3000 and backend http://127.0.0.1:8000",
+  "backend_configuration": {
+    "ai_provider": "ollama",
+    "ai_model": "qwen3:4b",
+    "stt_provider": "whisper_cpp",
+    "stt_model": "base.en"
+  },
+  "checks": [
+    {
+      "check": "status_panel_reports_real_stt_health",
+      "passed": true,
+      "detail": "Speech recognition row showed whisper_cpp/base.en — whisper.cpp version: 1.9.6 with OK; speech generation remained marked unverified."
+    },
+    {
+      "check": "registration_and_login_session",
+      "passed": true,
+      "detail": "Registered a unique browser test account through /register; session stored in sessionStorage and /chat rendered Ready."
+    },
+    {
+      "check": "browser_console_errors",
+      "passed": true,
+      "detail": "No console errors observed during registration, status, transcription, chat streaming, manual stop, or cancel."
+    },
+    {
+      "check": "physical_microphone_permission",
+      "passed": false,
+      "detail": "navigator.mediaDevices.getUserMedia({audio:true}) returned NotAllowedError: Permission denied in the embedded browser; no permission-grant tool is available. This is a tool limitation, not a feature failure."
+    },
+    {
+      "check": "recording_to_wav_conversion",
+      "passed": true,
+      "detail": "Because physical mic permission was denied, getUserMedia was patched in-page to return a MediaStream carrying a locally synthesized 16 kHz-equivalent speech fixture. MediaRecorder, decodeAudioData, OfflineAudioContext resampling, and 16-bit PCM WAV encoding ran in the real browser. The browser tab then sent the encoded WAV to the live backend. This exercises the pipeline but is not physical microphone verification."
+    },
+    {
+      "check": "authenticated_transcription_request",
+      "passed": true,
+      "detail": "POST /api/v1/speech/transcribe completed HTTP 200 with provider whisper_cpp and model base.en; UI reported 1400 ms."
+    },
+    {
+      "check": "transcript_populates_editable_draft",
+      "passed": true,
+      "detail": "Textarea contained exactly 'What is the capital of France?' after transcription; it was manually edited to 'What is the capital of France? Please answer briefly.'"
+    },
+    {
+      "check": "chat_stream_uses_live_ollama",
+      "passed": true,
+      "detail": "WebSocket /ws/chat returned 101; streamed assistant answer 'Paris' and final message appeared; conversation history was created. No mock provider was used."
+    },
+    {
+      "check": "manual_recording_stop",
+      "passed": true,
+      "detail": "A second synthetic recording showed Stop recording and Cancel controls; Stop produced 'Recorded 2.5s — transcribing locally…' then a real whisper_cpp/base.en transcript in 1532 ms."
+    },
+    {
+      "check": "recording_cancel",
+      "passed": true,
+      "detail": "Cancel returned status to Ready with 'Recording cancelled.' and did not add a transcription request (3 before, 3 after)."
+    },
+    {
+      "check": "chat_interrupt_control",
+      "passed": true,
+      "detail": "Stop chat generation closed the WebSocket and returned status to Ready. In two attempts the local answer finished before a partial token was captured, so no '[stopped]' assistant bubble was asserted."
+    }
+  ],
+  "network_evidence": [
+    "POST /api/v1/auth/register → 201",
+    "GET /api/v1/health/stt → 200",
+    "POST /api/v1/speech/transcribe → 200",
+    "GET /ws/chat?token=... → 101 (token intentionally omitted from this report)",
+    "GET /api/v1/conversations → 200"
+  ],
+  "limitations": [
+    "Physical microphone capture and OS microphone permission were not verified in the embedded browser.",
+    "No raw audio or session token was written to this report or to the repository."
+  ]
+}

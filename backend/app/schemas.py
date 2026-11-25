@@ -111,3 +111,20 @@ class AIHealthResponse(BaseModel):
     available: bool
     detail: str
     model: str | None = None
+
+
+class TranscriptionResponse(BaseModel):
+    text: str
+    provider: str
+    model: str
+    language: str
+    audio_duration_seconds: float
+    elapsed_ms: float
+    real_time_factor: float | None = None
+
+
+class STTHealthResponse(BaseModel):
+    provider: str | None
+    available: bool
+    detail: str
+    model: str | None = None

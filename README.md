@@ -2,11 +2,11 @@
 
 NAI is a locally hosted, privacy-focused AI assistant. The long-term goal is a natural voice assistant built from independently upgradeable components: speech recognition, a local language model, conversation memory, controlled task execution, and **Sesame CSM** for speech generation.
 
-> **Current state:** Phase 0 (foundation) and Sprint 1 (text-based local assistant) are under active development. Voice input, Sesame speech generation, wake word, memory, and device integration are **not** operational yet. Do not treat UI placeholders as completed features.
+> **Current state (2026-11-25):** Phases 0–3 are complete for the implemented scope: local text inference with Ollama, web chat/history/settings/status, and local English speech recognition with whisper.cpp are verified. Sesame speech generation, the complete audible voice loop, wake word, memory, task execution, Nigerian-language evaluation, and device integration are **not** operational. Do not treat UI placeholders as completed features.
 
 ## Design principles
 
-1. Local inference first. No external AI inference API is required for the text pipeline.
+1. Local inference first. No external AI inference API is required for the text or speech-recognition pipeline.
 2. Modular services with explicit interfaces. A component can be replaced without rewriting the system.
 3. Multi-user from the start: authentication, ownership, and user isolation are part of the foundation.
 4. No fabricated test results or premature "production ready" claims.
@@ -17,12 +17,15 @@ NAI is a locally hosted, privacy-focused AI assistant. The long-term goal is a n
 | Path | Purpose |
 | --- | --- |
 | `frontend/` | Next.js + TypeScript web client |
-| `backend/` | FastAPI gateway, authentication, conversations, API |
+| `backend/` | FastAPI gateway, authentication, conversations, STT, API |
 | `nai-runtime/` | Interfaces and adapters for model runtimes (STT, LLM, TTS, wake word, tasks, audio, queue) |
 | `third_party/csm/` | Unmodified checkout of the official Sesame CSM repository |
+| `third_party/whispercpp/` | Git-ignored local whisper.cpp runtime and GGML models |
 | `integrations/` | Reserved for future MQTT/ESP32/device/robotics work |
 | `database/` | Schema and migration records |
 | `docs/` | Architecture, setup, security, API, and Sesame compatibility notes |
+| `fixtures/` | Tracked evaluation datasets (no raw audio) |
+| `reports/` | measured JSON evidence from executed checks |
 | `tests/` | Cross-cutting test suites |
 
 ## Quick start (development)
@@ -35,17 +38,22 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
 Copy-Item .env.example .env
 
-# 2. Text assistant with the deterministic local test provider (no Ollama needed)
+# 2. Optional: install verified local whisper.cpp runtime and English models
+.\scripts\setup_whisper.ps1
+
+# 3. Text assistant with the deterministic local test provider (no Ollama needed)
 $env:NAI_AI_PROVIDER = "mock"
 .\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --app-dir . --reload --port 8000
 
-# 3. Web client
+# 4. Web client
 cd frontend
 npm.cmd install
 npm.cmd run dev
 ```
 
-For real local generation, install Ollama, pull `qwen3:4b`, and set `NAI_AI_PROVIDER=ollama`. See the setup guide.
+For real local generation, install Ollama, pull `qwen3:4b`, and set `NAI_AI_PROVIDER=ollama`. Speech recognition defaults to `NAI_STT_PROVIDER=whisper_cpp`; `mock` is for automated tests only and `none` disables it. Production rejects both mock providers. Keep Ollama and whisper.cpp server-side/loopback only.
+
+The browser records microphone audio with MediaRecorder, decodes and resamples it to 16 kHz mono WAV, and posts it to `POST /api/v1/speech/transcribe`. Uploads are authenticated and limited to 16-bit PCM WAV, 30 seconds, and 12 MB. Raw audio is never persisted; only metadata is audited. The embedded verification browser denied OS microphone permission, so that flow was verified with a synthetic local speech stream through the real recording pipeline.
 
 ## Sesame CSM
 
@@ -53,8 +61,8 @@ The official repository is cloned to `third_party/csm/` at commit `daed31e6d42cf
 
 ## Project tracking
 
-Start with [`PROJECT_STATUS.md`](PROJECT_STATUS.md). The complete phased plan is in [`ROADMAP.md`](ROADMAP.md), with task-level detail in [`TASK_BOARD.md`](TASK_BOARD.md).
+Start with [`PROJECT_STATUS.md`](PROJECT_STATUS.md). The complete phased plan is in [`ROADMAP.md`](ROADMAP.md), with task-level detail in [`TASK_BOARD.md`](TASK_BOARD.md). Evidence and honest limitations are in [`TEST_REPORT.md`](TEST_REPORT.md).
 
 ## Licences
 
-NAI application code is developed under the repository licence (to be selected by the team). Sesame CSM is Apache-2.0; model weights have their own terms. See [`MODEL_REGISTRY.md`](MODEL_REGISTRY.md) before deploying any model.
+NAI application code is developed under the repository licence (to be selected by the team). Sesame CSM is Apache-2.0; model weights have their own terms. Whisper.cpp runtime/model terms must be reviewed before deployment. See [`MODEL_REGISTRY.md`](MODEL_REGISTRY.md) before deploying any model.

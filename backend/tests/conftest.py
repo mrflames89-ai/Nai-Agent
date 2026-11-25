@@ -14,6 +14,7 @@ os.environ["NAI_DATABASE_URL"] = (
     "sqlite+aiosqlite:///" + (_TEST_DIR / "nai-test.db").as_posix()
 )
 os.environ["NAI_AI_PROVIDER"] = "mock"
+os.environ["NAI_STT_PROVIDER"] = "mock"
 os.environ["NAI_SECRET_KEY"] = "test-only-secret-key-1234567890"
 os.environ["NAI_COOKIE_SECURE"] = "false"
 
@@ -22,9 +23,11 @@ os.environ["NAI_COOKIE_SECURE"] = "false"
 def client() -> Iterator:
     from fastapi.testclient import TestClient
 
-    from backend.app.api.auth import _limiter
+    from backend.app.api.auth import _limiter as auth_limiter
+    from backend.app.api.speech import _transcription_limiter
     from backend.app.main import app
 
-    _limiter.reset()
+    auth_limiter.reset()
+    _transcription_limiter.reset()
     with TestClient(app) as test_client:
         yield test_client

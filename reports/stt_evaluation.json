@@ -1,0 +1,276 @@
+{
+  "generated_at": "2026-11-25T07:45:40.237289+00:00",
+  "runtime": {
+    "engine": "whisper.cpp b5907 CPU Windows x64",
+    "dataset": "fixtures\\stt_eval.json",
+    "synthesizer": "Windows System.Speech (local, en-US voices only)",
+    "normalization": "lowercase, remove non-alphanumeric punctuation, split whitespace"
+  },
+  "models": [
+    {
+      "model": "base.en",
+      "health_detail": "whisper.cpp version: 1.9.6",
+      "threads": 4,
+      "cases": [
+        {
+          "id": "clear_short_01",
+          "voice": "Microsoft David Desktop",
+          "reference": "What is the capital of France?",
+          "hypothesis": "What is the capital of France?",
+          "wer": 0.0,
+          "audio_duration_seconds": 2,
+          "transcription_seconds": 2.239,
+          "real_time_factor": 0.898,
+          "cpu_percent_sample": 58.6,
+          "python_rss_mb_before": 40.8,
+          "python_rss_mb_after": 41.0
+        },
+        {
+          "id": "clear_short_02",
+          "voice": "Microsoft Zira Desktop",
+          "reference": "Please tell me the time.",
+          "hypothesis": "Please tell me the time.",
+          "wer": 0.0,
+          "audio_duration_seconds": 2,
+          "transcription_seconds": 1.704,
+          "real_time_factor": 0.819,
+          "cpu_percent_sample": 50.6,
+          "python_rss_mb_before": 41.1,
+          "python_rss_mb_after": 41.1
+        },
+        {
+          "id": "question_03",
+          "voice": "Microsoft David Desktop",
+          "reference": "How many days are in a week?",
+          "hypothesis": "How many days are in a week?",
+          "wer": 0.0,
+          "audio_duration_seconds": 2,
+          "transcription_seconds": 1.566,
+          "real_time_factor": 0.654,
+          "cpu_percent_sample": 34.4,
+          "python_rss_mb_before": 41.2,
+          "python_rss_mb_after": 41.2
+        },
+        {
+          "id": "question_04",
+          "voice": "Microsoft Zira Desktop",
+          "reference": "Who wrote the declaration of independence?",
+          "hypothesis": "who wrote the Declaration of Independence.",
+          "wer": 0.0,
+          "audio_duration_seconds": 2,
+          "transcription_seconds": 1.454,
+          "real_time_factor": 0.49,
+          "cpu_percent_sample": 32.2,
+          "python_rss_mb_before": 41.3,
+          "python_rss_mb_after": 41.3
+        },
+        {
+          "id": "long_05",
+          "voice": "Microsoft David Desktop",
+          "reference": "My name is NAI and I answer questions using a local model on this computer.",
+          "hypothesis": "My name is Nai and I answer questions using a local model on this computer.",
+          "wer": 0.0,
+          "audio_duration_seconds": 4,
+          "transcription_seconds": 1.612,
+          "real_time_factor": 0.326,
+          "cpu_percent_sample": 31.8,
+          "python_rss_mb_before": 41.6,
+          "python_rss_mb_after": 41.8
+        },
+        {
+          "id": "long_06",
+          "voice": "Microsoft Zira Desktop",
+          "reference": "Please remind me that the meeting starts at nine in the morning tomorrow.",
+          "hypothesis": "Please remind me that the meeting starts at 9 in the morning tomorrow.",
+          "wer": 0.0769,
+          "audio_duration_seconds": 4,
+          "transcription_seconds": 1.565,
+          "real_time_factor": 0.369,
+          "cpu_percent_sample": 32.8,
+          "python_rss_mb_before": 41.8,
+          "python_rss_mb_after": 41.8
+        },
+        {
+          "id": "numbers_07",
+          "voice": "Microsoft David Desktop",
+          "reference": "The code is four seven two nine.",
+          "hypothesis": "The code is 4729.",
+          "wer": 0.5714,
+          "audio_duration_seconds": 2,
+          "transcription_seconds": 1.524,
+          "real_time_factor": 0.583,
+          "cpu_percent_sample": 36.3,
+          "python_rss_mb_before": 41.9,
+          "python_rss_mb_after": 41.9
+        },
+        {
+          "id": "pidgin_08",
+          "voice": "Microsoft Zira Desktop",
+          "reference": "How far is the market from here?",
+          "hypothesis": "How far is the market from here?",
+          "wer": 0.0,
+          "audio_duration_seconds": 2,
+          "transcription_seconds": 1.52,
+          "real_time_factor": 0.597,
+          "cpu_percent_sample": 35.7,
+          "python_rss_mb_before": 41.9,
+          "python_rss_mb_after": 41.9
+        }
+      ],
+      "aggregate": {
+        "case_count": 8,
+        "mean_wer": 0.081,
+        "word_error_rate_percent": 8.1,
+        "mean_real_time_factor": 0.592,
+        "peak_cpu_percent_sample": 58.6,
+        "peak_python_rss_mb": 41.9
+      },
+      "noise_case": {
+        "reference": "What is the capital of France?",
+        "hypothesis": "What is the capital of France?",
+        "wer": 0.0,
+        "real_time_factor": 0.639
+      },
+      "silence_case": {
+        "hypothesis": "You",
+        "hypothesis_characters": 3,
+        "real_time_factor": 0.728
+      }
+    },
+    {
+      "model": "small.en",
+      "health_detail": "whisper.cpp version: 1.9.6",
+      "threads": 4,
+      "cases": [
+        {
+          "id": "clear_short_01",
+          "voice": "Microsoft David Desktop",
+          "reference": "What is the capital of France?",
+          "hypothesis": "What is the capital of France?",
+          "wer": 0.0,
+          "audio_duration_seconds": 2,
+          "transcription_seconds": 6.554,
+          "real_time_factor": 2.627,
+          "cpu_percent_sample": 43.4,
+          "python_rss_mb_before": 43.6,
+          "python_rss_mb_after": 43.7
+        },
+        {
+          "id": "clear_short_02",
+          "voice": "Microsoft Zira Desktop",
+          "reference": "Please tell me the time.",
+          "hypothesis": "Please tell me the time.",
+          "wer": 0.0,
+          "audio_duration_seconds": 2,
+          "transcription_seconds": 6.777,
+          "real_time_factor": 3.258,
+          "cpu_percent_sample": 51.9,
+          "python_rss_mb_before": 43.9,
+          "python_rss_mb_after": 43.9
+        },
+        {
+          "id": "question_03",
+          "voice": "Microsoft David Desktop",
+          "reference": "How many days are in a week?",
+          "hypothesis": "How many days are in a week?",
+          "wer": 0.0,
+          "audio_duration_seconds": 2,
+          "transcription_seconds": 6.951,
+          "real_time_factor": 2.902,
+          "cpu_percent_sample": 52.4,
+          "python_rss_mb_before": 43.9,
+          "python_rss_mb_after": 43.9
+        },
+        {
+          "id": "question_04",
+          "voice": "Microsoft Zira Desktop",
+          "reference": "Who wrote the declaration of independence?",
+          "hypothesis": "Who wrote the Declaration of Independence?",
+          "wer": 0.0,
+          "audio_duration_seconds": 2,
+          "transcription_seconds": 7.099,
+          "real_time_factor": 2.394,
+          "cpu_percent_sample": 53.8,
+          "python_rss_mb_before": 44.1,
+          "python_rss_mb_after": 44.3
+        },
+        {
+          "id": "long_05",
+          "voice": "Microsoft David Desktop",
+          "reference": "My name is NAI and I answer questions using a local model on this computer.",
+          "hypothesis": "My name is Nye and I answer questions using a local model on this computer.",
+          "wer": 0.0667,
+          "audio_duration_seconds": 4,
+          "transcription_seconds": 6.16,
+          "real_time_factor": 1.244,
+          "cpu_percent_sample": 34.7,
+          "python_rss_mb_before": 44.3,
+          "python_rss_mb_after": 44.4
+        },
+        {
+          "id": "long_06",
+          "voice": "Microsoft Zira Desktop",
+          "reference": "Please remind me that the meeting starts at nine in the morning tomorrow.",
+          "hypothesis": "Please remind me that the meeting starts at 9 in the morning tomorrow.",
+          "wer": 0.0769,
+          "audio_duration_seconds": 4,
+          "transcription_seconds": 5.965,
+          "real_time_factor": 1.405,
+          "cpu_percent_sample": 35.2,
+          "python_rss_mb_before": 44.5,
+          "python_rss_mb_after": 44.5
+        },
+        {
+          "id": "numbers_07",
+          "voice": "Microsoft David Desktop",
+          "reference": "The code is four seven two nine.",
+          "hypothesis": "The code is 4729.",
+          "wer": 0.5714,
+          "audio_duration_seconds": 2,
+          "transcription_seconds": 5.643,
+          "real_time_factor": 2.158,
+          "cpu_percent_sample": 42.4,
+          "python_rss_mb_before": 44.5,
+          "python_rss_mb_after": 44.5
+        },
+        {
+          "id": "pidgin_08",
+          "voice": "Microsoft Zira Desktop",
+          "reference": "How far is the market from here?",
+          "hypothesis": "How far is the market from here?",
+          "wer": 0.0,
+          "audio_duration_seconds": 2,
+          "transcription_seconds": 7.204,
+          "real_time_factor": 2.831,
+          "cpu_percent_sample": 57.4,
+          "python_rss_mb_before": 44.5,
+          "python_rss_mb_after": 44.6
+        }
+      ],
+      "aggregate": {
+        "case_count": 8,
+        "mean_wer": 0.0894,
+        "word_error_rate_percent": 8.94,
+        "mean_real_time_factor": 2.352,
+        "peak_cpu_percent_sample": 57.4,
+        "peak_python_rss_mb": 44.6
+      },
+      "noise_case": {
+        "reference": "What is the capital of France?",
+        "hypothesis": "What is the capital of France?",
+        "wer": 0.0,
+        "real_time_factor": 3.103
+      },
+      "silence_case": {
+        "hypothesis": "[BLANK_AUDIO]",
+        "hypothesis_characters": 13,
+        "real_time_factor": 3.141
+      }
+    }
+  ],
+  "limitations": [
+    "Fixtures are synthesized en-US speech, not human accents; accent coverage is not verified.",
+    "WER measures the local TTS -> STT path and cannot be compared directly with human-speech WER.",
+    "CPU and Python RSS are sampled from this process; whisper.cpp model memory is memory-mapped."
+  ]
+}

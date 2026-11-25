@@ -1,0 +1,65 @@
+{
+  "generated_at": "2026-11-25T07:33:34.386068+00:00",
+  "api_base": "http://127.0.0.1:8000",
+  "question": "What is the capital of France?",
+  "passed": 11,
+  "failed": 0,
+  "checks": [
+    {
+      "check": "stt_health_uses_real_whisper",
+      "passed": true,
+      "detail": "provider=whisper_cpp available=True model=base.en"
+    },
+    {
+      "check": "ai_provider_is_ollama",
+      "passed": true,
+      "detail": "provider=ollama model=qwen3:4b"
+    },
+    {
+      "check": "transcription_requires_authentication",
+      "passed": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "check": "real_whisper_transcribes_english_question",
+      "passed": true,
+      "detail": "HTTP 200; transcript='What is the capital of France?'; rtf=0.599"
+    },
+    {
+      "check": "transcript_drives_real_ollama_answer",
+      "passed": true,
+      "detail": "HTTP 200; answer_chars=31; answer_fragment='The capital of France is Paris.'"
+    },
+    {
+      "check": "malformed_audio_rejected",
+      "passed": true,
+      "detail": "HTTP 422"
+    },
+    {
+      "check": "interrupted_upload_rejected",
+      "passed": true,
+      "detail": "HTTP 422"
+    },
+    {
+      "check": "silence_handled_without_error",
+      "passed": true,
+      "detail": "HTTP 200; transcript='You'"
+    },
+    {
+      "check": "second_user_can_transcribe_independently",
+      "passed": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "check": "conversation_isolation_after_voice_flow",
+      "passed": true,
+      "detail": "HTTP 404"
+    },
+    {
+      "check": "no_raw_audio_retained",
+      "passed": true,
+      "detail": "wav_files_in_data=0"
+    }
+  ],
+  "note": "Speech fixtures were synthesized locally; no microphone or external API was used."
+}

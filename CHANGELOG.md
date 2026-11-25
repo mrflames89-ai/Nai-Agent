@@ -1,5 +1,40 @@
 # NAI — Changelog
 
+## 2026-11-25
+
+### Phase 3 — Speech Recognition (completed)
+
+#### Added
+
+- Verified whisper.cpp b5907 Windows CPU runtime installer `scripts/setup_whisper.ps1` with pinned runtime ZIP and GGML model SHA-256 digests; runtime and weights are git-ignored.
+- `backend/app/services/stt/`: provider contract, RIFF/PCM WAV validation, whisper.cpp adapter, mock/disabled providers, factory, and cleanup-safe in-memory/temporary-file handling.
+- `POST /api/v1/speech/transcribe` with authentication, rate limiting, MIME + declared-size/content validation, 30 s / 12 MB / concurrency-1 limits, queue timeout, correlation-aware audit metadata, and no raw-audio retention.
+- `GET /api/v1/health/stt` plus frontend status panel showing the real provider, model, and availability.
+- Browser recording controls: MediaRecorder → decode → 16 kHz mono PCM WAV, manual stop/cancel, editable transcript draft, and transcription timing/provider display.
+- `scripts/evaluate_stt.py`, `fixtures/stt_eval.json`, `scripts/live_stt_check.py`, and JSON evidence in `reports/`.
+- Dedicated runtime documentation in `nai-runtime/speech_to_text/README.md` and API/setup/environment documentation updates.
+
+#### Changed
+
+- Production now rejects `NAI_STT_PROVIDER=mock` and `NAI_STT_PROVIDER=none`; whisper.cpp is the only accepted production STT provider.
+- Frontend footer now states that text and speech recognition are active while speech generation is not verified.
+- STT fixture moved from ignored `tests/data/` to tracked `fixtures/` so evaluation evidence is reproducible.
+- Truncated WAV uploads are rejected by validating the RIFF declared size, not just the file header and MIME type.
+
+#### Verified
+
+- Backend/runtime tests: **33 passed, 1 warning**.
+- `scripts/live_stt_check.py`: **11/11 passed** with real whisper.cpp + real Ollama; transcript `What is the capital of France?` produced the answer `The capital of France is Paris.`
+- `scripts/evaluate_stt.py`: `base.en` WER 8.1% / RTF 0.592; `small.en` WER 8.94% / RTF 2.352 (8 locally synthesized en-US cases each).
+- Browser pipeline with real backend: status, registration, synthetic stream through real MediaRecorder/WAV conversion, real transcription, editable draft, streamed Ollama answer, stop/cancel, no console errors.
+- `npm.cmd run typecheck` clean; `npm.cmd run build` succeeded with 9 static pages.
+
+#### Known limitations
+
+- The embedded browser denied `getUserMedia` permission; physical microphone capture is not claimed. Synthetic local speech verified the remaining pipeline.
+- Only two en-US `System.Speech` voices were available; accent and non-English coverage are not claimed.
+- Sesame CSM remains unverified and non-generating; no audible answer is produced.
+
 ## 2026-11-24
 
 ### Sprint 2 — Live Local AI Integration (completed)
@@ -46,12 +81,12 @@
 - Next.js/TypeScript/Tailwind client with light/dark mode, auth, streaming chat, history sidebar, status and settings pages, and disabled voice placeholders.
 - Docker/PostgreSQL deployment template and environment-check script.
 
-### Changed
+#### Changed
 
 - WebSocket chat accepts `content` from clients and maps it to the shared `message` schema.
 - `SesameConfig.from_env()` uses instance defaults so slots dataclasses work correctly.
 
-### Verified
+#### Verified
 
 - Backend/runtime tests: 17 passed (`TEST_REPORT.md`).
 - Frontend production build succeeded with Next.js 15.5.29.

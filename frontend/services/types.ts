@@ -41,3 +41,20 @@ export type ChatEvent =
   | { type: "token"; content: string }
   | { type: "done"; conversation_id: string; message_id: string; content: string }
   | { type: "error"; message: string };
+
+export interface TranscriptionResponse {
+  text: string;
+  provider: string;
+  model: string;
+  language: string;
+  audio_duration_seconds: number;
+  elapsed_ms: number;
+  real_time_factor: number | null;
+}
+
+export interface STTHealthResponse {
+  provider: string | null;
+  available: boolean;
+  detail: string;
+  model: string | null;
+}

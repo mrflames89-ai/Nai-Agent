@@ -4,6 +4,8 @@ import type {
   ConversationSummary,
   HealthResponse,
   MessageRecord,
+  STTHealthResponse,
+  TranscriptionResponse,
   User,
 } from "./types";
 
@@ -104,6 +106,37 @@ export async function health(): Promise<HealthResponse> {
 
 export async function aiHealth(): Promise<AIHealthResponse> {
   return apiFetch<AIHealthResponse>("/api/v1/health/ai");
+}
+
+export async function sttHealth(): Promise<STTHealthResponse> {
+  return apiFetch<STTHealthResponse>("/api/v1/health/stt");
+}
+
+export async function transcribeAudio(token: string, audio: Blob): Promise<TranscriptionResponse> {
+  const form = new FormData();
+  form.append("audio", audio, "speech.wav");
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}/api/v1/speech/transcribe`, {
+      method: "POST",
+      credentials: "include",
+      headers: authHeaders(token),
+      body: form,
+    });
+  } catch {
+    throw new ApiError("Cannot reach the NAI backend. Check that it is running.", 0);
+  }
+  if (!response.ok) {
+    let detail = `Transcription failed (${response.status})`;
+    try {
+      const body = (await response.json()) as { detail?: string };
+      if (body.detail) detail = body.detail;
+    } catch {
+      // Keep the generic message for non-JSON errors.
+    }
+    throw new ApiError(detail, response.status);
+  }
+  return (await response.json()) as TranscriptionResponse;
 }
 
 export async function conversations(token: string): Promise<ConversationSummary[]> {

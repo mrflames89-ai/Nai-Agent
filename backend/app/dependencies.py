@@ -63,5 +63,9 @@ async def get_ai_service(request: Request):
     return request.app.state.ai_service
 
 
+def get_stt_service(request: Request):
+    return request.app.state.stt_service
+
+
 def new_expiry() -> datetime:
     return datetime.now(timezone.utc) + timedelta(hours=settings.session_ttl_hours)

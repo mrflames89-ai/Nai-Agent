@@ -1,6 +1,6 @@
 # NAI — Test Report
 
-_Last updated 2026-11-24 after first verification run._
+_Last updated 2026-11-25 after Phase 3 (Speech Recognition) verification._
 
 No result below is claimed unless the command was actually executed on this host.
 
@@ -17,6 +17,7 @@ No result below is claimed unless the command was actually executed on this host
 | Node.js | 22.23.4 |
 | npm / npx | 10.9.9 (use `npm.cmd` / `npx.cmd`) |
 | Ollama | v0.40.18 installed at `%LOCALAPPDATA%\Programs\Ollama\ollama.exe`; loopback API healthy |
+| whisper.cpp | b5907 Windows CPU x64; `whisper-cli.exe` reports version 1.9.6 |
 | Docker | Not installed |
 | ffmpeg | Not installed |
 | git-lfs | Installed |
@@ -29,6 +30,23 @@ No result below is claimed unless the command was actually executed on this host
 - `ollama pull qwen3:4b` completed with `success`; `ollama list` reports `qwen3:4b`, ID `359d7dd4bcda`, size 2.5 GB.
 - `ollama show qwen3:4b` reports architecture `qwen3`, 4.0B parameters, context length 262144, quantization `Q4_K_M`, and Apache-2.0 licence.
 
+## Whisper.cpp installation (executed)
+
+Command:
+
+```powershell
+.\scripts\setup_whisper.ps1
+```
+
+| Artifact | Verification |
+| --- | --- |
+| `whisper-bin-x64.zip`, release `b5907` | SHA-256 `ecca07b277d943e9b9f4712856a144b857271a6b333104e511e1988e80db582b` verified |
+| `ggml-base.en.bin` | LFS `oid` SHA-256 `a03779c86df3323075f5e796cb2ce5029f00ec8869eee3fdfb897afe36c6d002` verified; 147,964,211 bytes |
+| `ggml-small.en.bin` | LFS `oid` SHA-256 `c6138d6d58ecc8322097e0f987c32f1be8bb0a18532a3f88f734d1bbf9c41e5d` verified; 487,614,201 bytes |
+| CLI smoke test | `third_party/whispercpp/bin/whisper-cli.exe --help` succeeded; health reports `whisper.cpp version: 1.9.6` |
+
+Hugging Face `ETag`/`xetHash` values are not file SHA-256 digests; the LFS `oid` values above were used. Runtime binaries and weights are git-ignored under `third_party/whispercpp/` and are not committed. Model uses an English-only model by default; no external STT API is used.
+
 ## Backend and adapter tests (executed)
 
 Command:
@@ -37,20 +55,20 @@ Command:
 .\.venv\Scripts\python.exe -m pytest backend/tests nai-runtime/text_to_speech/tests -q
 ```
 
-Result: **17 passed, 1 warning in 2.96s** (initial run); **20 passed, 1 warning in 3.79s** after Sprint 2 adapter hardening; **20 passed, 1 warning in 3.32s** after the timeout default change; **22 passed, 1 warning in 3.76s** after adding the production mock-provider guard (same command).
+Result: **33 passed, 1 warning in 5.02s** on the final Phase 3 verification run. Earlier runs were 17 passed (initial), 20 passed after Sprint 2 adapter hardening, 22 passed after production guards, and 33 passed in the first Phase 3 run (4.34s).
 
 The warning is a `StarletteDeprecationWarning` recommending `httpx2` for `TestClient`; it did not affect results.
 
 Covered:
 
-- Health endpoint and configuration exposure.
+- Health endpoint and configuration exposure, including STT provider/model and production provider guards.
 - AI health reporting with the deterministic mock provider.
-- Registration, login, logout, session rejection, and weak-password validation.
-- Password hashing at rest (no plaintext match in stored hash).
+- Registration, login, logout, session rejection, weak-password validation, and bcrypt hashing at rest.
 - Text chat generation, conversation continuation, persistence, and history retrieval.
 - Cross-user conversation isolation (other user receives 404).
 - WebSocket token streaming, completion event, and unauthenticated rejection.
-- Ollama adapter request/stream parsing using a mocked HTTP transport (no Ollama required), plus explicit errors for missing models (`404`/JSON `error`), connection refusal, and read timeouts.
+- Ollama adapter request/stream parsing using a mocked HTTP transport (no Ollama required), plus explicit errors for missing models, connection refusal, and read timeouts.
+- STT factory/mock/disabled providers, WAV RIFF size and PCM validation, short/truncated/interrupted upload rejection, size/duration limits, auth, malformed content type, queue/concurrency behavior, silence handling, no raw-audio retention, and authenticated health.
 - TTS chunking, WAV helpers/temporary-file cleanup, and honest Sesame "not verified" status.
 
 Resolved during this session:
@@ -60,6 +78,8 @@ Resolved during this session:
 - Over-long token splitting in `chunk_text()`.
 - WebSocket field mismatch (`content` from client mapped to `message` in the shared schema).
 - Added `psutil` (7.2.2 verified) for resource sampling in the live benchmark script.
+- Moved the STT fixture to `fixtures/stt_eval.json` because `tests/data/` matched the `.gitignore` `data/` rule; the evaluation script and report now reference the tracked path.
+- Fixed truncated-WAV acceptance by validating the declared RIFF size; live interrupted-upload rejection passes.
 
 ## Frontend live smoke with mock provider (executed)
 
@@ -70,13 +90,13 @@ With `uvicorn backend.app.main:app --host 127.0.0.1 --port 8000` (default `NAI_A
 3. Submit a message and observe the streamed deterministic mock answer appear in the transcript.
 4. Confirm the conversation title appeared in the history sidebar after completion.
 
-No browser console errors were observed. **This does not satisfy Sprint 2 acceptance**: the response came from the offline mock provider. The same flow must be repeated with `NAI_AI_PROVIDER=ollama`.
+No browser console errors were observed. **This does not satisfy Sprint 2 acceptance**: the response came from the offline mock provider. The same flow was later repeated with `NAI_AI_PROVIDER=ollama`.
 
-## Frontend build (executed)
+## Frontend checks (executed)
 
-Command: `npm.cmd run build`
+Commands: `npm.cmd run typecheck` and `npm.cmd run build`.
 
-Result: **build succeeded** with Next.js 15.5.29. Nine static pages generated: `/`, `/_not-found`, `/chat`, `/login`, `/register`, `/settings`, `/status`. TypeScript validation passed during the build.
+Result: typecheck clean; build succeeded with Next.js 15.5.29. Nine static pages generated: `/`, `/_not-found`, `/chat`, `/login`, `/register`, `/settings`, `/status`. No console errors were observed in the Phase 2 or Phase 3 browser flows.
 
 ## Installed dependency versions observed
 
@@ -149,14 +169,70 @@ Peak Ollama process RSS sampled during the runs was 71.67–72.08 MB. This is pr
 | Sesame total generation time | Not measured | Blocked |
 | Sesame RAM/GPU usage | Not measured | Blocked |
 
-## Live frontend verification (executed)
+## Phase 3 STT evaluation (executed)
+
+Command:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/evaluate_stt.py --model base.en --model small.en
+```
+
+Latest rerun output: `base.en: WER=8.1% RTF=0.592 cases=8`; `small.en: WER=8.94% RTF=2.352 cases=8`. Full report: `reports/stt_evaluation.json` (generated `2026-11-25T07:45:40Z`), dataset `fixtures/stt_eval.json`.
+
+| Model | Cases | Mean WER | Mean RTF | Peak sampled CPU | Peak Python RSS | Noise WER | Silence output |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `base.en` | 8 | 8.1% | 0.592 | 58.6% | 41.9 MB | 0.0% | `You` |
+| `small.en` | 8 | 8.94% | 2.352 | 57.4% | 44.6 MB | 0.0% | `[BLANK_AUDIO]` |
+
+Fixtures were synthesized locally with `System.Speech` using `Microsoft David Desktop` and `Microsoft Zira Desktop`, both en-US. WER is measured on the local TTS → STT path after lowercase/punctuation normalization; it is **not** human-speech WER. CPU/RSS are sampled from the evaluation process; whisper.cpp model memory is memory-mapped. `base.en` remains the default because it was faster and slightly more accurate on this fixed fixture. Numbers such as "four seven two nine" were normalized to `4729`, so number-format accuracy is not claimed.
+
+## Live STT → Ollama acceptance (executed)
+
+Command:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/live_stt_check.py
+```
+
+Result: **11/11 checks passed, 0 failed** with `NAI_STT_PROVIDER=whisper_cpp`, `NAI_WHISPER_MODEL_PATH=third_party/whispercpp/models/ggml-base.en.bin`, and `NAI_AI_PROVIDER=ollama` (`reports/live_stt.json`). The fixture question was `What is the capital of France?`; whisper.cpp transcribed it exactly and the real Ollama answer contained `The capital of France is Paris.`
+
+| Check | Result |
+| --- | --- |
+| Health reports real `whisper_cpp` / `base.en` | PASS |
+| AI provider is `ollama` | PASS |
+| Transcription requires authentication (401) | PASS |
+| Real English transcription of local fixture | PASS |
+| Transcript drives real Ollama answer | PASS |
+| Malformed audio rejected (422) | PASS |
+| Interrupted/truncated upload rejected (422) | PASS |
+| Silence handled without error | PASS |
+| Second user can transcribe independently | PASS |
+| Conversation isolation after voice flow (404) | PASS |
+| No raw WAV files retained in `data/` | PASS |
+
+## Phase 3 browser verification (executed)
+
+Full evidence: `reports/browser_phase3.json`. The live backend used `ollama`/`qwen3:4b` and `whisper_cpp`/`base.en`; the frontend ran at `http://127.0.0.1:3000`.
+
+- `/status` showed the real STT row `whisper_cpp/base.en — whisper.cpp version: 1.9.6`; speech generation remained unverified.
+- Registration created a unique account and redirected to `/chat` with a session in `sessionStorage`.
+- `navigator.mediaDevices.getUserMedia({audio:true})` returned `NotAllowedError: Permission denied`; no permission-grant tool was available. **Physical microphone capture was not verified.**
+- To exercise the rest of the pipeline, `getUserMedia` was patched in-page to return a MediaStream carrying a locally synthesized speech fixture. MediaRecorder, `decodeAudioData`, resampling to 16 kHz mono, and PCM WAV encoding ran in the real browser. This is not physical-mic verification.
+- The first transcription returned HTTP 200; the textarea contained exactly `What is the capital of France?` and was editable before sending.
+- WebSocket chat streamed the real Ollama answer `Paris`; conversation history was created.
+- A second synthetic recording showed Stop/Cancel controls; Stop produced `Recorded 2.5s — transcribing locally…` then a real `whisper_cpp/base.en` transcript in 1532 ms.
+- Cancel returned `Recording cancelled.` and did not add a transcription request (3 before, 3 after).
+- Chat Stop closed the WebSocket and returned to Ready. In two attempts the local answer finished before a partial token was captured, so no `[stopped]` assistant bubble was asserted.
+- No browser console errors were observed. No raw audio or session token was written to the report or repository.
+
+## Live frontend verification, text only (executed)
 
 The Next.js dev server was run against the live Ollama-backed uvicorn process and driven in a browser:
 
 - Registration succeeded and redirected to `/chat`.
 - A message was streamed over `ws://127.0.0.1:8000/ws/chat?token=…`; the visible response was `OK`, with the UI showing "Generating response…" during inference.
 - After reload, the conversation and both messages were restored from the backend (`GET /api/v1/conversations` and `GET /api/v1/conversations/{id}/messages` both HTTP 200).
-- `/status` reported Gateway Online, Database ok, AI provider `ollama`, and `Model: qwen3:4b — Ollama reachable; model qwen3:4b is present.`
+- `/status` reported Gateway Online, Database ok, AI provider `ollama`, and model `qwen3:4b`.
 - A whitespace-only message was rejected client-side without starting generation.
 - No browser console errors were observed.
 
@@ -166,5 +242,8 @@ The Next.js dev server was run against the live Ollama-backed uvicorn process an
 
 ## Not yet verified
 
+- Physical microphone capture and OS permission in a real user session.
+- Different human English accents or non-English languages (only two en-US synthesis voices are installed).
+- Sesame CSM official example, generated audio, latency/RAM/GPU, and the complete audible voice loop.
 - PostgreSQL deployment and Docker Compose (Docker not installed).
-- Any speech recognition or speech generation behaviour.
+- Wake word, memory controls, task allow-listing, load tests, Nigerian-language evaluation, and device/IoT integration.

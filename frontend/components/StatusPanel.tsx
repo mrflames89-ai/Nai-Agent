@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { aiHealth, health } from "@/services/api";
-import type { AIHealthResponse, HealthResponse } from "@/services/types";
+import { aiHealth, health, sttHealth } from "@/services/api";
+import type { AIHealthResponse, HealthResponse, STTHealthResponse } from "@/services/types";
 
 function Pill({ ok, label }: { ok: boolean; label: string }) {
   return (
@@ -19,13 +19,19 @@ function Pill({ ok, label }: { ok: boolean; label: string }) {
 export function StatusPanel() {
   const [system, setSystem] = useState<HealthResponse | null>(null);
   const [ai, setAi] = useState<AIHealthResponse | null>(null);
+  const [stt, setStt] = useState<STTHealthResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const [systemResult, aiResult] = await Promise.all([health(), aiHealth()]);
+      const [systemResult, aiResult, sttResult] = await Promise.all([
+        health(),
+        aiHealth(),
+        sttHealth(),
+      ]);
       setSystem(systemResult);
       setAi(aiResult);
+      setStt(sttResult);
       setError(null);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Status unavailable");
@@ -47,7 +53,13 @@ export function StatusPanel() {
     ["Database", system?.checks.database === "ok", system?.checks.database ?? "Unknown"],
     ["AI provider", Boolean(ai?.available), ai?.provider ?? "Unknown"],
     ["Speech generation", false, "Sesame CSM not verified (SESAME-03)"],
-    ["Speech recognition", false, "Whisper.cpp planned (Phase 3)"],
+    [
+      "Speech recognition",
+      Boolean(stt?.available),
+      stt
+        ? `${stt.provider ?? "unknown"}/${stt.model ?? "unknown"} — ${stt.detail}`
+        : "Checking local whisper.cpp…",
+    ],
   ];
 
   return (
@@ -77,7 +89,13 @@ export function StatusPanel() {
       </div>
       {ai && (
         <p className="text-sm text-muted">
-          Model: {ai.model ?? "none"} — {ai.detail}
+          Text model: {ai.model ?? "none"} — {ai.detail}
+        </p>
+      )}
+      {stt && (
+        <p className="text-sm text-muted">
+          Speech model: {stt.model ?? "none"} — {stt.provider ?? "unknown"}
+          {stt.available ? " (local, verified on this host)" : " (unavailable)"}
         </p>
       )}
     </div>

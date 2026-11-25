@@ -1,0 +1,42 @@
+[
+  {
+    "id": "clear_short_01",
+    "voice": "Microsoft David Desktop",
+    "text": "What is the capital of France?"
+  },
+  {
+    "id": "clear_short_02",
+    "voice": "Microsoft Zira Desktop",
+    "text": "Please tell me the time."
+  },
+  {
+    "id": "question_03",
+    "voice": "Microsoft David Desktop",
+    "text": "How many days are in a week?"
+  },
+  {
+    "id": "question_04",
+    "voice": "Microsoft Zira Desktop",
+    "text": "Who wrote the declaration of independence?"
+  },
+  {
+    "id": "long_05",
+    "voice": "Microsoft David Desktop",
+    "text": "My name is NAI and I answer questions using a local model on this computer."
+  },
+  {
+    "id": "long_06",
+    "voice": "Microsoft Zira Desktop",
+    "text": "Please remind me that the meeting starts at nine in the morning tomorrow."
+  },
+  {
+    "id": "numbers_07",
+    "voice": "Microsoft David Desktop",
+    "text": "The code is four seven two nine."
+  },
+  {
+    "id": "pidgin_08",
+    "voice": "Microsoft Zira Desktop",
+    "text": "How far is the market from here?"
+  }
+]

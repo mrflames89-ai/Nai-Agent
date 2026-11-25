@@ -7,15 +7,18 @@ A UI element alone never marks a feature complete. Backend, frontend, tests, and
 | Health/status API | 0 | Implemented | Status page implemented | Passing | API doc present | COMPLETED |
 | Registration | 9 | Implemented | Auth form implemented | Passing | Setup doc present | COMPLETED |
 | Login/logout/session | 9 | Implemented | Auth/settings implemented | Passing | Security doc present | COMPLETED |
-| Text conversation (streaming) | 1 | Implemented | Chat page implemented | Backend/WebSocket passing; live browser check pending | API doc present | TESTING |
+| Text conversation (streaming) | 1 | Implemented | Chat page implemented | Backend/WebSocket and live browser checks passing | API doc present | COMPLETED |
 | Conversation history | 2 | Implemented | Sidebar with load implemented | Isolation + retrieval passing | API doc present | COMPLETED |
 | Settings | 2 | User endpoint implemented | Profile/privacy page implemented | Auth tests passing | Setup doc present | COMPLETED |
-| Microphone capture | 3 | — | Disabled placeholder | — | — | BACKLOG |
-| Whisper transcription | 3 | Not implemented | — | — | Compatibility note pending | BACKLOG |
+| STT health | 3 | Implemented (`/api/v1/health/stt`) | Status panel shows provider/model/availability | Passing | API doc present | COMPLETED |
+| Microphone capture | 3 | Authenticated WAV upload implemented | MediaRecorder → 16 kHz mono PCM WAV, stop/cancel controls | Browser pipeline passing with synthetic stream | Setup doc present | COMPLETED (physical OS mic permission not verified in embedded browser) |
+| Whisper transcription | 3 | whisper.cpp adapter + mock for tests only | Editable transcript draft | 33 backend/runtime tests; 11/11 live checks | API/STT docs present | COMPLETED |
 | Sesame speech generation | 4 | Adapter refuses unverified generation | Playback disabled | Adapter status test passing | Compatibility doc present | BLOCKED |
-| Complete voice loop | 5 | — | — | — | — | BACKLOG |
+| Complete voice loop | 5 | STT + text chain implemented; no Sesame audio | Editable transcript + text answer; no audible answer | Live STT → Ollama checks passing | Docs present | BLOCKED (Sesame generation unverified) |
 | Wake word | 6 | Not implemented | Privacy placeholder present | — | — | BACKLOG |
 | Memory management | 7 | Table only | Disabled placeholder | — | — | BACKLOG |
 | Controlled task execution | 8 | Table only | Not implemented | — | — | BACKLOG |
-| Nigerian languages | 11 | — | — | — | Sesame language caveat documented | BACKLOG |
+| Nigerian languages | 11 | English-only STT evaluated | No language-specific UI | Accent/language coverage not verified | Limitations documented | BACKLOG |
 | MQTT/device control | 12 | Not implemented | Not implemented | — | — | BACKLOG |
+
+Phase 3 evidence: `reports/stt_evaluation.json`, `reports/live_stt.json`, `reports/browser_phase3.json`, and `TEST_REPORT.md`. No raw audio, session token, model weight, or database file is included in the repository evidence.

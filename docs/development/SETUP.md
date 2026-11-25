@@ -7,6 +7,7 @@
 - Node.js 22 LTS or newer.
 - Git.
 - Ollama for real local text inference (optional for the mock-provider smoke test).
+- whisper.cpp CPU release for Phase 3 speech recognition (installer below; ffmpeg is not required).
 - PostgreSQL for deployment; SQLite is used for local development.
 
 ## 1. Repository
@@ -37,7 +38,7 @@ $env:NAI_AI_PROVIDER = "mock"
 .\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --reload --port 8000
 ```
 
-The mock provider is deterministic and exists only for development/tests. Never enable it in production.
+The text mock provider is deterministic and exists only for development/tests. Never enable it in production; production also requires real whisper.cpp STT.
 
 ### Real local LLM
 
@@ -51,6 +52,33 @@ $env:NAI_OLLAMA_TIMEOUT_SECONDS = "600"
 ```
 
 Keep Ollama bound to localhost. Record measured latency and RAM in `TEST_REPORT.md`.
+
+### Local speech recognition
+
+```powershell
+.\scripts\setup_whisper.ps1
+$env:NAI_STT_PROVIDER = "whisper_cpp"
+.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --reload --port 8000
+```
+
+The installer downloads the verified b5907 Windows CPU runtime and `base.en` + `small.en` models, checks SHA-256 digests, and writes to git-ignored `third_party/whispercpp/`. `base.en` is the default; `small.en` is available but slower and slightly worse on the fixed fixture. No external STT API or ffmpeg is used.
+
+Verify:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/api/v1/health/stt
+```
+
+Expected detail on the verified host: `whisper.cpp version: 1.9.6`, provider `whisper_cpp`, model `base.en`, `available = true`.
+
+Optional reproducible evidence:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/evaluate_stt.py --model base.en --model small.en
+.\.venv\Scripts\python.exe scripts/live_stt_check.py
+```
+
+The latter needs the backend running with `NAI_AI_PROVIDER=ollama` and `NAI_STT_PROVIDER=whisper_cpp`. It writes `reports/live_stt.json`; the evaluation writes `reports/stt_evaluation.json`. Fixtures are locally synthesized English WAVs under a temporary directory, not raw committed audio.
 
 ## 3. Frontend
 
@@ -70,6 +98,8 @@ Copy-Item .env.example .env.local
 
 Change `NEXT_PUBLIC_API_BASE_URL` there if the backend is not at `http://127.0.0.1:8000`.
 
+Browser microphone capture requires the browser's own OS permission grant. `localhost` is a secure context, but the embedded verification browser denied `getUserMedia` with `NotAllowedError`; that flow was verified with a synthetic local speech stream through the real MediaRecorder/WAV pipeline. Physical mic permission remains unverified on this host. Use the Speak, Stop recording, and Cancel controls; transcripts appear in an editable textbox before sending.
+
 ## 4. Sesame CSM (separate track — not part of the normal dev loop)
 
 ```powershell
@@ -86,4 +116,8 @@ See `docs/sesame/SESAME_COMPATIBILITY.md`. The official example must run before 
 | `No module named ...` | Confirm you are using `.venv\Scripts\python.exe` |
 | CORS error from browser | Add the frontend origin to `NAI_CORS_ORIGINS` |
 | Chat returns provider error | Check Ollama is running and the model tag is pulled; health endpoint reports availability |
+| `STT: unavailable` on status page | Run `scripts/setup_whisper.ps1`, check `NAI_WHISPER_CLI_PATH` / `NAI_WHISPER_MODEL_PATH`, then call `/api/v1/health/stt` |
+| `NotAllowedError` on Speak | Grant microphone permission in the browser; embedded verification browser could not be granted permission |
+| Upload rejected as 415/422 | Use 16-bit PCM WAV, not compressed audio; keep it under 30 s / 12 MB |
+| Production refuses to start | Set `NAI_AI_PROVIDER=ollama`, `NAI_STT_PROVIDER=whisper_cpp`, and a real `NAI_SECRET_KEY` |
 | Database locked | Only one dev backend process should use the SQLite file |

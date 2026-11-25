@@ -8,14 +8,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..config import get_settings
 from ..database import get_db
+from ..dependencies import get_stt_service
 from ..schemas import AIHealthResponse, HealthResponse
+from ..services.stt.base import STTService
 
 router = APIRouter(prefix="/api/v1/health", tags=["health"])
 
 
 @router.get("", response_model=HealthResponse)
 async def health(
-    request: Request, db: AsyncSession = Depends(get_db)
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+    stt: STTService = Depends(get_stt_service),
 ) -> HealthResponse:
     settings = get_settings()
     try:
@@ -25,9 +29,16 @@ async def health(
         database = "unavailable"
 
     tts = "not_implemented" if settings.tts_provider == "none" else "configured"
+    stt_result = await stt.check_health()
+    speech_recognition = "ok" if stt_result.available else "unavailable"
     return HealthResponse(
         status="ok" if database == "ok" else "degraded",
-        checks={"database": database, "authentication": "ok", "text_to_speech": tts},
+        checks={
+            "database": database,
+            "authentication": "ok",
+            "text_to_speech": tts,
+            "speech_recognition": speech_recognition,
+        },
         configuration=settings.public_dict(),
     )
 

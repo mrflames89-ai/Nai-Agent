@@ -3,10 +3,21 @@
 from __future__ import annotations
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+
+def resolve_project_path(value: str) -> Path:
+    """Resolve runtime paths relative to the repository root, never the CWD."""
+
+    path = Path(value).expanduser()
+    return path if path.is_absolute() else (PROJECT_ROOT / path).resolve()
 
 
 class Settings(BaseSettings):
@@ -47,6 +58,34 @@ class Settings(BaseSettings):
     sesame_service_url: str = "http://127.0.0.1:9010"
     sesame_timeout_seconds: float = 60.0
 
+    stt_provider: Literal["whisper_cpp", "mock", "none"] = "whisper_cpp"
+    whisper_cli_path: str = "third_party/whispercpp/bin/whisper-cli.exe"
+    whisper_model_path: str = "third_party/whispercpp/models/ggml-base.en.bin"
+    whisper_timeout_seconds: float = 120.0
+    whisper_threads: int = 4
+    stt_language: str = "en"
+    stt_max_upload_bytes: int = 12 * 1024 * 1024
+    stt_max_duration_seconds: float = 30.0
+    stt_max_concurrent: int = 1
+    stt_queue_timeout_seconds: float = 5.0
+    stt_rate_limit: int = 20
+    stt_rate_window_seconds: int = 60
+
+    @model_validator(mode="after")
+    def validate_runtime_limits(self) -> "Settings":
+        positive = {
+            "stt_max_upload_bytes": self.stt_max_upload_bytes,
+            "stt_max_duration_seconds": self.stt_max_duration_seconds,
+            "stt_max_concurrent": self.stt_max_concurrent,
+            "whisper_timeout_seconds": self.whisper_timeout_seconds,
+            "whisper_threads": self.whisper_threads,
+            "tts_provider_timeout": self.sesame_timeout_seconds,
+        }
+        for name, value in positive.items():
+            if value <= 0:
+                raise ValueError(f"{name} must be positive")
+        return self
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
@@ -58,6 +97,8 @@ class Settings(BaseSettings):
             raise RuntimeError("NAI_SECRET_KEY must be overridden in production")
         if self.ai_provider == "mock":
             raise RuntimeError("NAI_AI_PROVIDER=mock is not allowed in production")
+        if self.stt_provider != "whisper_cpp":
+            raise RuntimeError("Production requires NAI_STT_PROVIDER=whisper_cpp")
 
     def public_dict(self) -> dict[str, object]:
         """Values safe to expose on a status endpoint."""
@@ -68,6 +109,10 @@ class Settings(BaseSettings):
             "ai_provider": self.ai_provider,
             "configured_model": self.ollama_model if self.ai_provider == "ollama" else "mock",
             "tts_provider": self.tts_provider,
+            "stt_provider": self.stt_provider,
+            "stt_model": Path(self.whisper_model_path).stem.removeprefix("ggml-")
+            if self.stt_provider == "whisper_cpp"
+            else self.stt_provider,
         }
 
 

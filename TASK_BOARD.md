@@ -14,14 +14,19 @@ Status values: BACKLOG · TODO · IN PROGRESS · IN REVIEW · TESTING · BLOCKED
 | NAI-008 | Text conversation endpoint and persistence | AI agent | High | 1 | COMPLETED | NAI-005, NAI-007 | Auth user sends message and gets stored local response |
 | NAI-009 | Frontend foundation (Next.js, TypeScript, Tailwind, themes) | AI agent | High | 2 | COMPLETED | NAI-002 | `npm run build` succeeds |
 | NAI-010 | Frontend chat with WebSocket streaming | AI agent | High | 1/2 | COMPLETED | NAI-008, NAI-009 | Browser streaming verified against live Ollama-backed backend |
-| NAI-011 | Automated tests and verification report | AI agent | High | 0/1 | COMPLETED | NAI-004…010 | 22 tests pass; results recorded in `TEST_REPORT.md` |
+| NAI-011 | Automated tests and verification report | AI agent | High | 0/1/3 | COMPLETED | NAI-004…010, NAI-025…028 | 33 backend/runtime tests pass; results recorded in `TEST_REPORT.md` |
 | NAI-012 | Install Ollama and benchmark Qwen3 4B | AI agent | High | 1/2 | COMPLETED | — | Ollama v0.40.18 installed; `qwen3:4b` pulled; measured latency/tokens/s in `reports/ollama_benchmark.json` |
-| NAI-022 | Harden Ollama adapter error handling | AI agent | High | 2 | COMPLETED | NAI-007 | Connection/timeout/model-missing errors explicit; 22 tests pass |
+| NAI-022 | Harden Ollama adapter error handling | AI agent | High | 2 | COMPLETED | NAI-007 | Connection/timeout/model-missing errors explicit; tests pass |
 | NAI-023 | Live backend + Ollama end-to-end check | AI agent | High | 2 | COMPLETED | NAI-012 | `scripts/live_integration_check.py` passes 12/12 with `NAI_AI_PROVIDER=ollama` |
 | NAI-024 | Live frontend verification | AI agent | Medium | 2 | COMPLETED | NAI-012, NAI-023 | Registration, streaming chat, history, status, and invalid-message handling checked in browser with real provider |
+| NAI-025 | Install verified whisper.cpp runtime and English models | AI agent | High | 3 | COMPLETED | NAI-002 | `scripts/setup_whisper.ps1` verifies runtime/model SHA-256; local CLI health passes |
+| NAI-026 | STT abstraction, WAV validation, authenticated endpoint | AI agent | High | 3 | COMPLETED | NAI-025 | Real transcription, auth, 401/413/415/422/429/503 paths, concurrency cap and no raw-audio retention verified |
+| NAI-027 | Browser recording, WAV conversion, editable transcript | AI agent | High | 3 | COMPLETED | NAI-026 | MediaRecorder → 16 kHz mono PCM WAV → backend verified with synthetic stream; physical mic permission blocked in embedded browser |
+| NAI-028 | STT quality/latency evaluation harness | AI agent | Medium | 3 | COMPLETED | NAI-025, NAI-026 | `scripts/evaluate_stt.py` records WER/RTF/CPU/RAM for base.en and small.en without fabricated results |
+| NAI-029 | Live STT → Ollama chain and browser evidence | AI agent | High | 3 | COMPLETED | NAI-026, NAI-027, NAI-012 | `scripts/live_stt_check.py` passes 11/11; `reports/browser_phase3.json` records real backend flows and limitations |
 | NAI-013 | Sesame environment compatibility proof | Team | Medium | 4 | BLOCKED | CUDA GPU or approved CPU plan | Official example runs successfully |
-| NAI-014 | Sesame NAI adapter interface | Team | Medium | 4 | TODO | SESAME-03 | `generate_speech`, `check_health`, `get_capabilities` implemented |
-| NAI-015 | Whisper.cpp speech recognition | Team | — | 3 | BACKLOG | Phase 2 | English transcription acceptance met |
+| NAI-014 | Sesame NAI adapter interface | Team | Medium | 4 | BLOCKED | SESAME-03 | Non-generating contract exists; real `generate_speech` requires the official example to pass |
+| NAI-015 | Whisper.cpp speech recognition | Team | — | 3 | COMPLETED | Phase 2 | English transcription acceptance met; see NAI-025…029 |
 | NAI-016 | Wake word "Hey NAI" | Team | — | 6 | BACKLOG | Phase 5 | Activation and false-activation measurements |
 | NAI-017 | Memory and retention controls | Team | — | 7 | BACKLOG | Phase 2 | User-controlled memory operations |
 | NAI-018 | Allow-listed task engine | Team | — | 8 | BACKLOG | Phase 7 | No unrestricted command execution |
@@ -33,3 +38,4 @@ Status values: BACKLOG · TODO · IN PROGRESS · IN REVIEW · TESTING · BLOCKED
 
 - "IN PROGRESS" tasks are not claimed as working until tests pass.
 - Sesame tasks remain isolated from application code; see `third_party/csm/` and `nai-runtime/text_to_speech/sesame/`.
+- Phase 3 physical microphone permission could not be granted by the embedded browser; synthetic local speech through the real recording pipeline is documented in `reports/browser_phase3.json`.

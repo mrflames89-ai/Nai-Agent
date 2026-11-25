@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import uuid
-from contextlib import asynccontextmanager
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.exceptions import RequestValidationError
@@ -15,7 +16,7 @@ from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .api import auth, chat, conversations, health
+from .api import auth, chat, conversations, health, speech
 from .config import get_settings
 from .database import get_db, init_db
 from .dependencies import authenticate_token
@@ -24,6 +25,7 @@ from .schemas import ChatRequest
 from .services.ai.base import AIService, AIServiceError
 from .services.ai.factory import create_ai_service
 from .services.conversation import add_message, get_or_create_conversation, load_context
+from .services.stt.factory import create_stt_service
 
 logger = logging.getLogger("nai")
 settings = get_settings()
@@ -34,11 +36,20 @@ settings.require_production_secrets()
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     await init_db()
     app.state.ai_service = create_ai_service(settings)
-    logger.info("NAI gateway started with provider=%s", settings.ai_provider)
+    app.state.stt_service = create_stt_service(settings)
+    app.state.stt_semaphore = asyncio.Semaphore(settings.stt_max_concurrent)
+    logger.info(
+        "NAI gateway started with provider=%s and stt=%s",
+        settings.ai_provider,
+        settings.stt_provider,
+    )
     yield
     close = getattr(app.state.ai_service, "aclose", None)
     if close is not None:
         await close()
+    close_stt = getattr(app.state.stt_service, "aclose", None)
+    if close_stt is not None:
+        await close_stt()
 
 
 app = FastAPI(
@@ -93,6 +104,7 @@ app.include_router(health.router)
 app.include_router(auth.router)
 app.include_router(chat.router)
 app.include_router(conversations.router)
+app.include_router(speech.router)
 
 
 @app.websocket("/ws/chat")

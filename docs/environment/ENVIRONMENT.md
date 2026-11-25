@@ -1,6 +1,6 @@
 # Development Environment Report
 
-_Inspected 2026-11-24 on the NAI development host._
+_Inspected 2026-11-24 on the NAI development host; updated 2026-11-25 with verified local runtimes._
 
 ## Hardware
 
@@ -20,6 +20,7 @@ _Inspected 2026-11-24 on the NAI development host._
 - Multiple concurrent local model sessions are unlikely to be viable. Begin with one reliable session.
 - Available RAM may be a limiting factor for LLM + TTS running simultaneously.
 - For reliable Sesame evaluation, an NVIDIA GPU machine or an approved CPU-based benchmark plan is needed.
+- CPU whisper.cpp `base.en` transcription measured mean RTF 0.592 on eight local en-US fixtures; the one-slot queue prevents concurrent CPU contention.
 
 ## Installed tools
 
@@ -34,14 +35,15 @@ _Inspected 2026-11-24 on the NAI development host._
 | Node.js | 22.23.4 |
 | npm / npx | 10.9.9 (use `npm.cmd` / `npx.cmd` in PowerShell) |
 | Docker | Not installed |
-| Ollama | Not installed |
-| ffmpeg | Not installed |
+| Ollama | v0.40.18 installed; `qwen3:4b` pulled; loopback API healthy |
+| whisper.cpp | b5907 Windows CPU x64; `whisper-cli.exe` reports version 1.9.6; `base.en`/`small.en` verified and git-ignored |
+| ffmpeg | Not installed (not needed for the WAV STT pipeline) |
 | cmake | Not installed |
 
 ## PowerShell notes
 
 - `npm.ps1` is blocked by the current execution policy. Use `npm.cmd` and `npx.cmd`, or set a scoped execution policy if the team approves it.
-- The machine lacks ffmpeg; Sesame may need it for some audio operations.
+- The machine lacks ffmpeg; the Phase 3 WAV pipeline does not need it, but Sesame may need it for some audio operations.
 
 ## Baseline Python packages (system, before venv)
 

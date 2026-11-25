@@ -33,6 +33,9 @@ frontend/public/audio/
 # Third-party source is cloned by scripts/setup_sesame.ps1 and pinned in docs.
 third_party/csm/
 
+# Downloaded whisper.cpp runtime binaries and model weights are local artifacts.
+third_party/whispercpp/
+
 # OS
 .DS_Store
 Thumbs.db
