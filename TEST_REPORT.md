@@ -305,6 +305,20 @@ Full evidence: `reports/browser_phase9.json`. The backend ran with `NAI_AI_PROVI
 - During verification a stale shared cookie was observed taking precedence over an explicit bearer token. `extract_token()` was changed to prefer the Authorization header and a regression test was added; the final browser flows used the corrected build.
 - No session token, password, or test-user content was written to the report or repository.
 
+## Phase 11 model discovery and evaluation (executed)
+
+- Discovery used primary-source model cards and public API metadata only; no model repository, weight, or dataset was downloaded during discovery.
+- `docs/models/MODEL_DISCOVERY.md` and `MODEL_COMPARISON.md` record candidates, licences, coverage, and rejection reasons. NaijaVox-2.0 (Apache-2.0, all five varieties, pinned revision `22b94de94e59419cc9d6e25e6eaeceb1f1c42d00`) was selected as the first downloadable candidate.
+- Publisher WERs (Pidgin 14.7%, Nigerian English 19.6%, Yoruba 22.3%, Hausa 25.8%, Igbo 30.5%) are explicitly self-reported on 50 samples/language and are **not** local results.
+- Secure manager tests cover exact URL allow-listing, pinned revisions, SHA-256/size checks, observed-hash detection of same-size edits, disk/limit ceilings, removal, capability promotion, and explicit no-shell runtime runners. Backend tests now point `NAI_MODEL_ROOT` at a temporary directory so admin-removal tests cannot delete operator downloads (DEC-044).
+- API tests cover `/api/v1/languages`, `/api/v1/models`, `/api/v1/health/tts`, admin-only model controls, and transcription route metadata. `/api/v1/health/tts` reports `available=false`; no generated audio is claimed.
+- Backend/runtime tests: **83 passed, 1 warning in 14.74s**. From `frontend/`, `npm.cmd run typecheck` was clean and `npm.cmd run build` succeeded with 11 static pages; the root-level npm commands correctly fail because `package.json` lives in `frontend/`.
+- Operator downloads completed: `naijavox-2.0` is `DOWNLOADED` / `FILE_INTEGRITY_VERIFIED` (publisher SHA-256 on the 3.09 GB weight; size plus observed SHA-256 on six unpinned files), and `naijavox-2.0-samples` is `DOWNLOADED` / `FILE_HASHES_VERIFIED` (all ten WAVs).
+- The isolated `.venv-nlp` runtime was pinned after three real, recorded blockers: Transformers 5.24.1 could not import with the only Python 3.15 PyTorch wheel (`NP_SUPPORTED_MODULES`), Transformers 4.48.3 needed protobuf, and low-memory loading needed accelerate. The final pins are `torch==2.15.0`, `transformers==4.48.3`, `protobuf==7.36.2`, `accelerate==1.16.0`, plus soundfile/jiwer/numpy/psutil (DEC-045).
+- Real ASR evidence is in `reports/naijavox_evaluation.json`: `status=COMPLETED_SMOKE`, 10/10 publisher samples transcribed locally on CPU with `torch.float16`, publisher decoder prompt, tokenizer rebuilt from the hashed local `tokenizer.json`, `max_new_tokens` capped from 448 to 444, no blockers, no external inference.
+- Measured smoke results: overall strict WER **0.7652**, normalised WER **0.7495**; per-language strict WER means Pidgin 0.1266, Nigerian English 1.3947, Yoruba 1.0147, Hausa 0.8688, Igbo 0.4214; mean RTF 5.23×–17.94×. These are two samples per language and **fail acceptance**; `mark-verified` was not run and no language route was promoted.
+- Ten published samples are a smoke test only. The full report includes per-sample references, hypotheses, hashes, durations, inference seconds, WER/CER/RTF, dtype reason, and resource snapshot. No score from a failed or blocked run was fabricated.
+
 ## Not yet verified
 
 - Physical microphone capture and OS permission in a real user session.
@@ -312,4 +326,5 @@ Full evidence: `reports/browser_phase9.json`. The backend ran with `NAI_AI_PROVI
 - Sesame CSM official example, generated audio, latency/RAM/GPU, and the complete audible voice loop.
 - PostgreSQL deployment and Docker Compose (Docker not installed).
 - Automatic LLM-driven tool selection from conversation text and prompt-injection resistance for such a planner (not enabled).
-- Load/concurrency tests, Nigerian-language evaluation, and device/IoT integration.
+- Load/concurrency tests, Nigerian-language acceptance evaluation (only a candidate smoke test is available), and device/IoT integration.
+- Automatic language identification and any Nigerian-language TTS output.

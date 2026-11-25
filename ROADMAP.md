@@ -15,7 +15,7 @@ Phases are deliberately incremental. A phase is not complete until its acceptanc
 | 8 | Task Execution | Phase 7 | Allow-listed tools only; confirmation for sensitive actions | COMPLETED (verified 2026-11-25) |
 | 9 | Multi-User | Phase 2 | Roles, isolation tests, session protection | COMPLETED (verified 2026-11-25) |
 | 10 | Performance | Phase 5 | Queue, concurrency limits, load tests, resource monitoring | BACKLOG |
-| 11 | Nigerian Languages | Phase 5 | Independent STT/NLU/TTS evaluation per language | BACKLOG |
+| 11 | Nigerian Languages | Phase 5 | Independent STT/NLU/TTS evaluation per language | IN PROGRESS — discovery, secure manager, and real 10-sample smoke complete; smoke failed WER/latency acceptance; English baseline preserved; TTS blocked |
 | 12 | IoT and Robotics | Phase 10, device security | MQTT/ESP32, authz, command history, emergency stop | BACKLOG |
 
 Phase 3 acceptance used locally synthesized English speech through the real browser recording pipeline, authenticated upload, whisper.cpp, and Ollama. The embedded browser denied `getUserMedia` permission, so physical microphone capture remains a documented tool limitation rather than a claimed verification. See `TEST_REPORT.md` and `reports/browser_phase3.json`.
@@ -25,6 +25,15 @@ Phase 7 acceptance used authenticated per-user settings and memory endpoints, re
 Phase 8 acceptance used an explicit runtime allow-list, bounded arithmetic evaluation, immediate read-only tools, staged side effects with separate authenticated confirmation, cancellation, ownership isolation, bounded pending records, metadata-only audits, 54 passing backend/runtime tests, frontend typecheck/build, and browser verification with mock providers. No LLM planner selected tools, and no text or speech inference was under test; the mock configuration is not real-provider evidence. See `TEST_REPORT.md` and `reports/browser_phase8.json`.
 
 Phase 9 acceptance used server-side admin bootstrap, role-restricted user listing/updating, self-modification protection, session listing/revocation with current-session protection, 58 passing backend/runtime tests, frontend typecheck/build, and browser verification with mock providers. Explicit `Authorization: Bearer` tokens now take precedence over a stale session cookie. No text or speech inference was under test; the mock configuration is not real-provider evidence. See `TEST_REPORT.md` and `reports/browser_phase9.json`.
+
+Phase 11 is being executed discovery-first. Existing models are evaluated
+before any installation, and no model card score is adopted as a local result.
+`MODEL_REGISTRY.md`, `docs/models/`, and `reports/naijavox_evaluation.json` are
+the evidence trail. The NaijaVox-2.0 candidate completed a local CPU smoke on
+ten publisher samples (`COMPLETED_SMOKE`) but failed acceptance: strict WER
+0.7652 and RTF 5.23×–17.94×. The phase cannot be marked COMPLETED until
+per-language acceptance sets, latency/resource targets, and TTS audio evidence
+exist; the current status is therefore intentionally conservative.
 
 ## Dedicated Sesame track
 

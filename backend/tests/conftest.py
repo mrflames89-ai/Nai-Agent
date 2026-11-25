@@ -13,12 +13,14 @@ _TEST_DIR = Path(tempfile.mkdtemp(prefix="nai-backend-tests-"))
 os.environ["NAI_DATABASE_URL"] = (
     "sqlite+aiosqlite:///" + (_TEST_DIR / "nai-test.db").as_posix()
 )
+# Model-control tests delete artefacts; never let them touch the operator store.
+os.environ["NAI_MODEL_ROOT"] = str(_TEST_DIR / "models")
 os.environ["NAI_AI_PROVIDER"] = "mock"
 os.environ["NAI_STT_PROVIDER"] = "mock"
 os.environ["NAI_SECRET_KEY"] = "test-only-secret-key-1234567890"
 os.environ["NAI_COOKIE_SECURE"] = "false"
 os.environ["NAI_BOOTSTRAP_ADMIN_EMAILS"] = (
-    "admin@example.test,admin-deactivate@example.test"
+    "admin@example.test,admin-deactivate@example.test,phase11-admin@example.test"
 )
 
 

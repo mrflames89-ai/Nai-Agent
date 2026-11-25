@@ -7,14 +7,17 @@ import json
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ..config import get_settings
 from ..database import get_db
 from ..dependencies import get_ai_service, get_current_user
 from ..models import AuditLog, User, new_id
 from ..schemas import ChatRequest, ChatResponse
 from ..services.ai.base import AIService, AIServiceError
 from ..services.conversation import add_message, get_or_create_conversation, load_context
+from ..services.language import parse_language_model_map, resolve_llm_model
 
 router = APIRouter(prefix="/api/v1", tags=["chat"])
+settings = get_settings()
 
 
 @router.post("/chat", response_model=ChatResponse)
@@ -40,8 +43,13 @@ async def chat(
         content=payload.message,
     )
     context = await load_context(db, conversation.id, user.id)
+    model = resolve_llm_model(
+        payload.language,
+        mapping=parse_language_model_map(settings.llm_models_by_language),
+        default_model=settings.ollama_model,
+    )
     try:
-        result = await ai_service.generate(context)
+        result = await ai_service.generate(context, model=model)
     except AIServiceError as exc:
         await db.rollback()
         raise HTTPException(status_code=502, detail=str(exc)) from exc

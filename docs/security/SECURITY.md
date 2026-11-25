@@ -36,6 +36,17 @@ NAI is a multi-user local server with access to personal conversations and, even
 - Sessions can be listed and revoked by their owner; the current session is protected from self-revocation, and revoked tokens fail immediately.
 - An explicit `Authorization: Bearer` token takes precedence over a stale session cookie.
 
+## Phase 11 model and language controls
+
+- Model downloads are operator CLI actions only (`scripts/manage_models.py`) and require an explicit `--yes`. There is no HTTP install endpoint.
+- Only exact HTTPS URLs pinned in `backend/app/services/models/catalog.py` may be fetched; the host is restricted to `huggingface.co`. Tags and branches are rejected; every downloadable file is pinned to an immutable revision and, where available, a SHA-256.
+- Size and SHA-256 are checked during streaming download and again on `verify`; failures delete partial files and set `BLOCKED`. Download ceilings and a minimum-free-space reserve are configurable via `NAI_MODEL_MAX_DOWNLOAD_BYTES` and `NAI_MODEL_MIN_FREE_BYTES`.
+- Removal is restricted to `<model_root>/<id>/<revision>` with a relative-path check. No shell commands, repository hooks, or `trust_remote_code` paths exist. The runtime runner uses fixed argv and `shell=False`.
+- File integrity and capability are separate: a successful download never claims model quality. `mark-verified` requires a real evaluation report on disk.
+- Gated, non-commercial, and custom-licensed artefacts are marked `BLOCKED` and have no downloadable files in the catalogue.
+- `/api/v1/models` is read-only for authenticated users; verify/remove/load/unload require `require_admin`. `/api/v1/languages` discloses unverified routes and fallback reasons instead of claiming language identification.
+- Evaluation dependencies live in the git-ignored `.venv-nlp` environment; the backend never imports PyTorch or Transformers. Model weights, audio samples, and `data/models/state.json` are never committed.
+
 ## Controls still required before production
 
 - Replace in-memory rate limiting with a shared store (e.g. Redis) and add per-user limits.

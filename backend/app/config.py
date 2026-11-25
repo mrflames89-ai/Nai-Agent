@@ -42,6 +42,9 @@ class Settings(BaseSettings):
     ai_provider: Literal["ollama", "mock"] = "mock"
     ollama_base_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "qwen3:4b"
+    # Phase 11: optional per-language Ollama tags. Qwen3 remains the default
+    # until a challenger passes a real evaluation.
+    llm_models_by_language: str = "{}"
     ollama_timeout_seconds: float = 600.0
     # Thinking-capable models can generate long hidden reasoning. Cap total
     # generation so a single request cannot occupy the CPU indefinitely.
@@ -67,6 +70,9 @@ class Settings(BaseSettings):
     whisper_timeout_seconds: float = 120.0
     whisper_threads: int = 4
     stt_language: str = "en"
+    # Only codes with locally verified ASR evidence may be used for automatic
+    # routing. Manual selection is always honoured but marked unverified.
+    stt_verified_languages: str = "en"
     stt_max_upload_bytes: int = 12 * 1024 * 1024
     stt_max_duration_seconds: float = 30.0
     stt_max_concurrent: int = 1
@@ -76,6 +82,12 @@ class Settings(BaseSettings):
 
     # Phase 8 task engine: bounded explicit-confirmation queue.
     task_max_pending: int = 10
+
+    # Phase 11 secure model management. Downloads are operator-driven and
+    # constrained to an exact allow-list; these are hard ceilings.
+    model_root: str = "data/models"
+    model_max_download_bytes: int = 4 * 1024 * 1024 * 1024
+    model_min_free_bytes: int = 512 * 1024 * 1024
 
     @model_validator(mode="after")
     def validate_runtime_limits(self) -> "Settings":
@@ -87,6 +99,8 @@ class Settings(BaseSettings):
             "whisper_threads": self.whisper_threads,
             "tts_provider_timeout": self.sesame_timeout_seconds,
             "task_max_pending": self.task_max_pending,
+            "model_max_download_bytes": self.model_max_download_bytes,
+            "model_min_free_bytes": self.model_min_free_bytes,
         }
         for name, value in positive.items():
             if value <= 0:
@@ -96,6 +110,20 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+    @property
+    def stt_verified_language_set(self) -> frozenset[str]:
+        from .services.language import normalise_language
+
+        codes = set()
+        for item in self.stt_verified_languages.split(","):
+            item = item.strip()
+            if not item:
+                continue
+            code = normalise_language(item)
+            if code is not None:
+                codes.add(code)
+        return frozenset(codes)
 
     @property
     def bootstrap_admin_email_set(self) -> frozenset[str]:

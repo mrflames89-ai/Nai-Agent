@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { useRouter } from "next/navigation";
 import {
   conversations as fetchConversations,
+  getLanguages,
   messages as apiMessages,
   storedToken,
   sttHealth,
@@ -11,7 +12,12 @@ import {
   websocketUrl,
 } from "@/services/api";
 import { isRecordingSupported, startWavRecording } from "@/services/audio";
-import type { ChatEvent, ConversationSummary, MessageRecord } from "@/services/types";
+import type {
+  ChatEvent,
+  ConversationSummary,
+  LanguageCatalog,
+  MessageRecord,
+} from "@/services/types";
 
 interface UiMessage {
   id: string;
@@ -35,6 +41,8 @@ export function Chat() {
   const [error, setError] = useState<string | null>(null);
   const [voiceInfo, setVoiceInfo] = useState<string | null>(null);
   const [sttAvailable, setSttAvailable] = useState<boolean | null>(null);
+  const [languageCatalog, setLanguageCatalog] = useState<LanguageCatalog | null>(null);
+  const [speechLanguage, setSpeechLanguage] = useState("auto");
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const socketRef = useRef<WebSocket | null>(null);
   const stopRecordingRef = useRef<(() => void) | null>(null);
@@ -52,6 +60,14 @@ export function Chat() {
     sttHealth()
       .then((result) => setSttAvailable(result.available))
       .catch(() => setSttAvailable(false));
+    getLanguages(saved)
+      .then((catalog) => {
+        setLanguageCatalog(catalog);
+        setSpeechLanguage(catalog.configured_language);
+      })
+      .catch(() => {
+        // Language metadata is advisory; the configured server route still works.
+      });
   }, [router]);
 
   const refreshHistory = useCallback(async (activeToken: string) => {
@@ -113,10 +129,14 @@ export function Chat() {
     setStatus("transcribing");
     setVoiceInfo(`Recorded ${recording.durationSeconds.toFixed(1)}s — transcribing locally…`);
     try {
-      const result = await transcribeAudio(token, recording.blob);
+      const result = await transcribeAudio(token, recording.blob, speechLanguage);
       setDraft(result.text);
+      const routeNote = result.language_verified
+        ? `${result.language} (route verified)`
+        : `${result.language} (manual, unverified)`;
       setVoiceInfo(
-        `Transcribed with ${result.provider}/${result.model} in ${Math.round(result.elapsed_ms)} ms. Edit the text before sending.`,
+        `Transcribed with ${result.provider}/${result.model} via ${routeNote} in ${Math.round(result.elapsed_ms)} ms. ` +
+          `${result.fallback_reason ?? "Edit the text before sending."}`,
       );
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Transcription failed.");
@@ -306,10 +326,28 @@ export function Chat() {
             />
             <span className="text-muted">{statusLabel[status]}</span>
           </div>
-          <span className="rounded-full bg-slate-500/10 px-3 py-1 text-xs text-muted">
-            STT: {sttAvailable === null ? "checking…" : sttAvailable ? "local Whisper ready" : "unavailable"} ·
-            TTS: Sesame not verified
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-1 text-xs text-muted">
+              Speech language
+              <select
+                aria-label="Speech recognition language"
+                className="rounded-md border border-slate-300 bg-transparent px-2 py-1 text-xs dark:border-slate-700"
+                value={speechLanguage}
+                onChange={(event) => setSpeechLanguage(event.target.value)}
+              >
+                <option value="auto">Auto (English fallback)</option>
+                {(languageCatalog?.languages ?? []).map((item) => (
+                  <option key={item.code} value={item.code}>
+                    {item.name} — {item.asr_status.toLowerCase()}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <span className="rounded-full bg-slate-500/10 px-3 py-1 text-xs text-muted">
+              STT: {sttAvailable === null ? "checking…" : sttAvailable ? "local Whisper ready" : "unavailable"} ·
+              TTS: no verified generator
+            </span>
+          </div>
         </div>
 
         <div className="flex-1 space-y-4 overflow-y-auto p-5">

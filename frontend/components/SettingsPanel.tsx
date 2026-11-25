@@ -9,17 +9,29 @@ import {
   createMemory,
   currentUser,
   deleteMemory,
+  getLanguages,
   getSettings,
   listMemories,
+  listModels,
   listSessions,
   logout,
   purgeMemories,
   revokeSession,
   storedToken,
+  ttsHealth,
   updateMemory,
   updateSettings,
 } from "@/services/api";
-import type { MemoryRecord, MemoryType, SessionRecord, User, UserSettings } from "@/services/types";
+import type {
+  LanguageCatalog,
+  MemoryRecord,
+  MemoryType,
+  ModelStatus,
+  SessionRecord,
+  TTSHealthResponse,
+  User,
+  UserSettings,
+} from "@/services/types";
 
 const MEMORY_TYPES: MemoryType[] = ["fact", "preference", "instruction", "note"];
 
@@ -89,6 +101,9 @@ export function SettingsPanel() {
   const [settings, setSettings] = useState<UserSettings | null>(null);
   const [memories, setMemories] = useState<MemoryRecord[]>([]);
   const [sessions, setSessions] = useState<SessionRecord[]>([]);
+  const [languageCatalog, setLanguageCatalog] = useState<LanguageCatalog | null>(null);
+  const [models, setModels] = useState<ModelStatus[]>([]);
+  const [ttsStatus, setTtsStatus] = useState<TTSHealthResponse | null>(null);
   const [memoryContent, setMemoryContent] = useState("");
   const [memoryType, setMemoryType] = useState<MemoryType>("note");
   const [retentionDraft, setRetentionDraft] = useState("30");
@@ -111,14 +126,20 @@ export function SettingsPanel() {
       getSettings(token),
       listMemories(token),
       listSessions(token),
+      getLanguages(token),
+      listModels(token),
+      ttsHealth(),
     ])
-      .then(([profile, prefs, savedMemories, activeSessions]) => {
+      .then(([profile, prefs, savedMemories, activeSessions, languages, modelList, tts]) => {
         if (cancelled) return;
         setUser(profile);
         setSettings(prefs);
         setRetentionDraft(String(prefs.retention_days));
         setMemories(savedMemories);
         setSessions(activeSessions);
+        setLanguageCatalog(languages);
+        setModels(modelList);
+        setTtsStatus(tts);
       })
       .catch(() => {
         if (!cancelled) setError("Session expired. Please sign in again.");
@@ -372,6 +393,66 @@ export function SettingsPanel() {
         </div>
         <p className="mt-4 text-sm text-muted">
           Need live diagnostics? <Link href="/status" className="text-accent">Open system status</Link>.
+        </p>
+      </div>
+
+      <div className="rounded-2xl border border-slate-200 bg-panel p-6 dark:border-slate-800">
+        <h2 className="text-lg font-semibold">Language and model routes</h2>
+        <p className="mt-1 text-sm text-muted">
+          Statuses describe verified routes in NAI, not model-card claims. Automatic language
+          identification is not available; unverified manual selections are labelled as such.
+        </p>
+        <div className="mt-4 divide-y divide-slate-200 text-sm dark:divide-slate-800">
+          <InfoRow
+            label="ASR route"
+            note={
+              languageCatalog?.asr_route.fallback_reason ??
+              `Source: ${languageCatalog?.asr_route.source ?? "loading"}`
+            }
+            badge={`${languageCatalog?.asr_route.language ?? "—"} · ${
+              languageCatalog?.asr_route.verified ? "verified" : "unverified"
+            }`}
+          />
+          <InfoRow
+            label="LLM route"
+            note={`Default ${languageCatalog?.default_llm_model ?? "—"}; per-language overrides are returned by the API.`}
+            badge={languageCatalog ? `${Object.keys(languageCatalog.llm_models_by_language).length} overrides` : "..."}
+          />
+          <InfoRow
+            label="TTS route"
+            note={ttsStatus?.detail ?? "Checking local TTS health…"}
+            badge={ttsStatus?.available ? "available" : "BLOCKED"}
+          />
+        </div>
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="text-muted">
+              <tr>
+                <th className="py-1">Language</th>
+                <th>ASR</th>
+                <th>LLM</th>
+                <th>TTS</th>
+                <th>LID</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(languageCatalog?.languages ?? []).map((item) => (
+                <tr key={item.code} className="border-t border-slate-200 dark:border-slate-800">
+                  <td className="py-1">{item.name}</td>
+                  <td>{item.asr_status}</td>
+                  <td>{item.llm_status}</td>
+                  <td>{item.tts_status}</td>
+                  <td>{item.lid_status}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-xs text-muted">
+          Local model files: {models.filter((item) => item.install_status === "DOWNLOADED").length} downloaded,
+          {` `}
+          {models.filter((item) => item.verification_status === "CAPABILITY_VERIFIED").length} capability-verified.
+          Managed downloads and removal are operator CLI actions, not browser actions.
         </p>
       </div>
 

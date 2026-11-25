@@ -2,7 +2,7 @@
 
 NAI is a locally hosted, privacy-focused AI assistant. The long-term goal is a natural voice assistant built from independently upgradeable components: speech recognition, a local language model, conversation memory, controlled task execution, and **Sesame CSM** for speech generation.
 
-> **Current state (2026-11-25):** Phases 0–3, 7, and 8 are complete for the implemented scope: local text inference with Ollama, web chat/history/settings/status, local English speech recognition with whisper.cpp, per-user memory/retention controls, and explicit allow-listed task execution are verified. Sesame speech generation, the complete audible voice loop, wake word, automatic LLM-driven tool planning, Nigerian-language evaluation, and device integration are **not** operational. Do not treat UI placeholders as completed features.
+> **Current state (2026-11-25):** Phases 0–3, 7, and 8 are complete for the implemented scope: local text inference with Ollama, web chat/history/settings/status, local English speech recognition with whisper.cpp, per-user memory/retention controls, and explicit allow-listed task execution are verified. Sesame speech generation, the complete audible voice loop, wake word, automatic LLM-driven tool planning, Nigerian-language acceptance (a local smoke failed accuracy and latency), and device integration are **not** operational. Do not treat UI placeholders as completed features.
 
 ## Design principles
 
@@ -60,6 +60,16 @@ Phase 7 adds authenticated per-user settings and memory endpoints with retention
 Phase 8 adds an explicit task allow-list at `/tasks`: `clock`, `calculate`, `conversation.summary`, `reminder.create`, and `note.create`. Read-only tools complete immediately; mutating tools are staged and do not change anything until a separate confirmation is submitted. There is no shell, arbitrary Python, unrestricted database access, or automatic LLM-driven tool execution. Arithmetic uses a bounded AST evaluator rather than `eval`, pending confirmations are bounded per user, and task audits remain metadata-only. See `nai-runtime/task_engine/README.md`, `docs/api/API.md`, and `reports/browser_phase8.json`.
 
 Phase 9 adds server-side administrator bootstrap, a role-gated `/admin` page, and session management in `/settings`. Administrators can view and change other users' role/access state but cannot modify their own account there; users can revoke other sessions but not the current one. See `docs/api/API.md`, `docs/security/SECURITY.md`, and `reports/browser_phase9.json`.
+
+## Phase 11 — Nigerian languages
+
+Phase 11 is discovery-first: existing models are evaluated before any training or download. The registry, comparison, evaluation framework, and management design are in [`MODEL_REGISTRY.md`](MODEL_REGISTRY.md) and [`docs/models/`](docs/models/).
+
+- NaijaVox-2.0 (Apache-2.0, pinned revision `22b94de94e59419cc9d6e25e6eaeceb1f1c42d00`) is the first candidate covering Nigerian English, Pidgin, Yoruba, Hausa, and Igbo. Its published WERs are self-reported and are not local results. The local 10-sample CPU smoke completed but failed acceptance (strict WER 0.7652, RTF 5.23×–17.94×); no language route was promoted.
+- Model acquisition is an operator CLI action: `.\.venv\Scripts\python.exe scripts/manage_models.py status` / `plan <id>` / `install <id> --yes`. The HTTP API exposes read-only status plus admin controls; downloads are not exposed over HTTP.
+- Real local evaluation runs in an isolated `.venv-nlp` pinned to `torch==2.15.0`, `transformers==4.48.3`, `protobuf==7.36.2`, and `accelerate==1.16.0`: `.\.venv-nlp\Scripts\python.exe scripts/evaluate_nigerian_asr.py --model-dir <dir> --samples-dir <dir>`. Results or blockers are written to `reports/naijavox_evaluation.json`.
+- The Chat page offers an optional speech language. `auto` falls back to the configured English route with an explicit reason; manual selections are honoured but labelled unverified. There is no language identification claim.
+- Qwen3 remains the LLM baseline. TTS remains isolated and non-generating; all TTS route statuses are `BLOCKED`.
 
 ## Sesame CSM
 

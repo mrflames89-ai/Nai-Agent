@@ -1,0 +1,215 @@
+{
+  "blockers": [],
+  "by_language": {
+    "en": {
+      "acceptance_ready": false,
+      "mean_rtf": 11.386,
+      "normalised_wer_mean": 1.3421,
+      "samples": 2,
+      "strict_wer_mean": 1.3947
+    },
+    "ha": {
+      "acceptance_ready": false,
+      "mean_rtf": 5.231,
+      "normalised_wer_mean": 0.8688,
+      "samples": 2,
+      "strict_wer_mean": 0.8688
+    },
+    "ig": {
+      "acceptance_ready": false,
+      "mean_rtf": 10.178,
+      "normalised_wer_mean": 0.4214,
+      "samples": 2,
+      "strict_wer_mean": 0.4214
+    },
+    "pcm": {
+      "acceptance_ready": false,
+      "mean_rtf": 17.937,
+      "normalised_wer_mean": 0.1266,
+      "samples": 2,
+      "strict_wer_mean": 0.1266
+    },
+    "yo": {
+      "acceptance_ready": false,
+      "mean_rtf": 5.946,
+      "normalised_wer_mean": 0.9884,
+      "samples": 2,
+      "strict_wer_mean": 1.0147
+    }
+  },
+  "decoder_mode": "publisher_decoder_prompt",
+  "device_requested": "cpu",
+  "dtype": "torch.float16",
+  "dtype_selection": {
+    "ram_available_gb_at_start": 1.85,
+    "reason": "float16 because available RAM was below 4 GB at start",
+    "requested": "auto"
+  },
+  "effective_device": "cpu",
+  "generated_at": "2026-11-25T10:46:20.161388+00:00",
+  "manifest": "C:\\Users\\CYBER LAB\\Downloads\\NAI\\fixtures\\naijavox_samples.json",
+  "max_new_tokens_effective": 444,
+  "max_new_tokens_requested": 448,
+  "model_dir": "C:\\Users\\CYBER LAB\\Downloads\\NAI\\data\\models\\naijavox-2.0\\22b94de94e59419cc9d6e25e6eaeceb1f1c42d00",
+  "model_loaded": true,
+  "normalisation_policy": "strict=verbatim jiwer; normalised=lowercase, punctuation stripped, diacritics preserved",
+  "notes": [
+    "Ten publisher-provided samples: a smoke/qualitative check, not an acceptance benchmark.",
+    "No external inference API or network transcription was used.",
+    "A 'BLOCKED' status means no real inference completed; no scores are claimed.",
+    "float16 was selected automatically on CPU to fit constrained RAM; CPU float16 inference may be slower and results are a smoke test only.",
+    "max_new_tokens reduced from 448 to 444: this Transformers build counts the 4-token decoder prompt inside the 448-position budget."
+  ],
+  "overall": {
+    "acceptance_ready": false,
+    "normalised_wer_mean": 0.7495,
+    "samples": 10,
+    "strict_wer_mean": 0.7652
+  },
+  "reference_count": 10,
+  "resources": {
+    "cpu_count_logical": 14,
+    "cuda_available": false,
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+    "python": "3.15.1",
+    "ram_available_gb": 1.85,
+    "ram_total_gb": 15.48,
+    "torch": "2.15.0+cpu"
+  },
+  "samples": [
+    {
+      "duration_seconds": 26.28,
+      "file": "yoruba_sample1.wav",
+      "hypothesis": "àwọn èèyàn ti mọ̀ nípa àwọn kẹmíkà pèèpèé bí wúrà fàdákà àti kọpa àtijọ́ torí pé a lè rí wọn ní ìṣẹ̀dá ní ipò ajáyébá wọn kò dẹ̀ lé jù láti wù ú wọ́n já dá látinú ilẹ̀ pẹ̀lú iríṣẹ́ àtìlẹ̀ gbá",
+      "inference_seconds": 84.982,
+      "language": "yo",
+      "normalised_wer": 1.4211,
+      "real_time_factor": 3.234,
+      "reference": "àwọn èyàn ti mọ̀ nípa àwọn kemika pepe bí wúrà fàdákà àti kọ́pa àtijọ́ torípé a lè rí wọn",
+      "sha256_verified": true,
+      "strict_cer": 1.2247,
+      "strict_wer": 1.4737
+    },
+    {
+      "duration_seconds": 9.42,
+      "file": "yoruba_sample2.wav",
+      "hypothesis": "àwọn ará ìrà náà ló kọ́kọ́ bẹ̀rẹ̀ sí ní sin ewúrẹ́ ní bí ọdún 1500 sẹ́yìn ní òkè sagrosi",
+      "inference_seconds": 81.562,
+      "language": "yo",
+      "normalised_wer": 0.5556,
+      "real_time_factor": 8.658,
+      "reference": "àwọn ara ìrano lo kọ́kọ́ bẹ̀rẹ̀ si ni sin ewure ní bíi ọdún 15,0000 sẹ́yìn ní oke sagrosi",
+      "sha256_verified": true,
+      "strict_cer": 0.191,
+      "strict_wer": 0.5556
+    },
+    {
+      "duration_seconds": 18.96,
+      "file": "hausa_sample1.wav",
+      "hypothesis": "an kwatanta feretin gine-ginen da ke yin sararin samaniya hong kong da ginshiki mai walƙiya wanda aka bayyana ta gaban ruwan victoria harbour",
+      "inference_seconds": 82.405,
+      "language": "ha",
+      "normalised_wer": 0.8,
+      "real_time_factor": 4.346,
+      "reference": "an kwatanta faretin gine-ginen da ke yin sararin samaniyar hong kong da ginshiƙi mai walƙi",
+      "sha256_verified": true,
+      "strict_cer": 0.6111,
+      "strict_wer": 0.8
+    },
+    {
+      "duration_seconds": 14.7,
+      "file": "hausa_sample2.wav",
+      "hypothesis": "aristotle masanin falsafani ya yi tunanin cewa kome ya kunshi ca kuda daya ko fiye daga abubuwa hudu sun kasance kasa ruwa iska da wuta",
+      "inference_seconds": 89.897,
+      "language": "ha",
+      "normalised_wer": 0.9375,
+      "real_time_factor": 6.115,
+      "reference": "aristotle masanin falsafa ne yayi tunanin cewa komai ya kunshi cakuda daya ko fiye daga ab",
+      "sha256_verified": true,
+      "strict_cer": 0.5667,
+      "strict_wer": 0.9375
+    },
+    {
+      "duration_seconds": 10.68,
+      "file": "igbo_sample1.wav",
+      "hypothesis": "akara rossby na-adị obere karịa ka arụmarụ na-adịkwa obere nke kpakpando n'ịkwà nye monto harị nke ihe ndọta",
+      "inference_seconds": 95.346,
+      "language": "ig",
+      "normalised_wer": 0.6429,
+      "real_time_factor": 8.928,
+      "reference": "ka akara rossby na-adị obere karịa ka arụmarụ na-adịkwu obere nke kpakpando n'ikwanye ugwu",
+      "sha256_verified": true,
+      "strict_cer": 0.3444,
+      "strict_wer": 0.6429
+    },
+    {
+      "duration_seconds": 8.22,
+      "file": "igbo_sample2.wav",
+      "hypothesis": "ka agha adara mba briten jiri ndị agha elu mmiri gbochie ndị jamanị inweta enyemaka",
+      "inference_seconds": 93.941,
+      "language": "ig",
+      "normalised_wer": 0.2,
+      "real_time_factor": 11.428,
+      "reference": "ka agha dara mba britenị jiri ndị agha elu mmiri gbochie ndị jamani inweta enyemaka",
+      "sha256_verified": true,
+      "strict_cer": 0.0361,
+      "strict_wer": 0.2
+    },
+    {
+      "duration_seconds": 25.0,
+      "file": "english_sample1.wav",
+      "hypothesis": "Did it change green? Yes. Ok that means she was correct. So this is if its red then its not correct but its ok don't worry. Ok. This image of a bird is looking towards the right side. It's like a brown bird small and the background is blurry and brown kind of. Ok. Yeah. If you think it is just click just click.",
+      "inference_seconds": 98.908,
+      "language": "en",
+      "normalised_wer": 2.6842,
+      "real_time_factor": 3.956,
+      "reference": "Did it change plain? Yes. yes. Ok that means he was correct so this is if he's right that",
+      "sha256_verified": true,
+      "strict_cer": 2.6742,
+      "strict_wer": 2.7895
+    },
+    {
+      "duration_seconds": 4.949,
+      "file": "english_sample2.wav",
+      "hypothesis": "Ebube Nwagbo studied Mass Communication at Nnamdi Azikiwe University.",
+      "inference_seconds": 93.123,
+      "language": "en",
+      "normalised_wer": 0.0,
+      "real_time_factor": 18.815,
+      "reference": "Ebube Nwagbo studied Mass Communication at Nnamdi Azikiwe University.",
+      "sha256_verified": true,
+      "strict_cer": 0.0,
+      "strict_wer": 0.0
+    },
+    {
+      "duration_seconds": 5.808,
+      "file": "pidgin_sample1.wav",
+      "hypothesis": "on top di injury and her uncle no even carry her go hospital for treatment",
+      "inference_seconds": 91.884,
+      "language": "pcm",
+      "normalised_wer": 0.0714,
+      "real_time_factor": 15.82,
+      "reference": "on top di injury her uncle no even carry her go hospital for treatment",
+      "sha256_verified": true,
+      "strict_cer": 0.0571,
+      "strict_wer": 0.0714
+    },
+    {
+      "duration_seconds": 4.583,
+      "file": "pidgin_sample2.wav",
+      "hypothesis": "she tell don jazzy for december 2016 say i should be",
+      "inference_seconds": 91.905,
+      "language": "pcm",
+      "normalised_wer": 0.1818,
+      "real_time_factor": 20.054,
+      "reference": "she tell don jazzy for december 2016 say as she be",
+      "sha256_verified": true,
+      "strict_cer": 0.12,
+      "strict_wer": 0.1818
+    }
+  ],
+  "samples_dir": "C:\\Users\\CYBER LAB\\Downloads\\NAI\\data\\models\\naijavox-2.0-samples\\22b94de94e59419cc9d6e25e6eaeceb1f1c42d00\\audio_samples",
+  "status": "COMPLETED_SMOKE",
+  "tokenizer_source": "local_tokenizer_json_rebuild"
+}

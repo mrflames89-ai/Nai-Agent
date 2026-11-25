@@ -66,6 +66,64 @@ export type ChatEvent =
   | { type: "done"; conversation_id: string; message_id: string; content: string }
   | { type: "error"; message: string };
 
+export type CapabilityStatus =
+  | "IMPLEMENTED"
+  | "TESTED"
+  | "VERIFIED"
+  | "EXPERIMENTAL"
+  | "BLOCKED";
+
+export interface LanguageInfo {
+  code: string;
+  name: string;
+  aliases: string[];
+  asr_status: CapabilityStatus;
+  llm_status: CapabilityStatus;
+  tts_status: CapabilityStatus;
+  lid_status: CapabilityStatus;
+}
+
+export interface ASRRoute {
+  language: string;
+  source: "configured" | "manual" | "automatic-unavailable";
+  verified: boolean;
+  fallback_reason: string | null;
+}
+
+export interface LanguageCatalog {
+  languages: LanguageInfo[];
+  asr_route: ASRRoute;
+  configured_language: string;
+  verified_asr_languages: string[];
+  llm_models_by_language: Record<string, string>;
+  default_llm_model: string;
+  notes: string[];
+}
+
+export interface ModelStatus {
+  id: string;
+  name: string;
+  provider: string;
+  identifier: string;
+  version: string;
+  task: string;
+  languages: string[];
+  source: string;
+  license: string;
+  size_bytes: number | null;
+  ram_gb: number | null;
+  gpu_required: boolean;
+  install_status: string;
+  verification_status: string;
+  limitations: string;
+  runtime: string;
+  dependency_spec: string;
+  file_count: number;
+  loaded: boolean;
+  updated_at: number | null;
+  files_verified: number;
+}
+
 export interface TranscriptionResponse {
   text: string;
   provider: string;
@@ -74,10 +132,24 @@ export interface TranscriptionResponse {
   audio_duration_seconds: number;
   elapsed_ms: number;
   real_time_factor: number | null;
+  language_source: string;
+  language_verified: boolean;
+  fallback_reason: string | null;
+  detected_language: string | null;
+  code_switch_suspected: boolean;
+  diacritics_present: boolean;
+  normalisation: string;
 }
 
 export interface STTHealthResponse {
   provider: string | null;
+  available: boolean;
+  detail: string;
+  model: string | null;
+}
+
+export interface TTSHealthResponse {
+  provider: string;
   available: boolean;
   detail: string;
   model: string | null;

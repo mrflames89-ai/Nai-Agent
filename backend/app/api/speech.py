@@ -9,7 +9,7 @@ from __future__ import annotations
 import asyncio
 import json
 
-from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..config import get_settings
@@ -18,6 +18,7 @@ from ..dependencies import get_current_user, get_stt_service
 from ..models import AuditLog, User, new_id
 from ..schemas import STTHealthResponse, TranscriptionResponse
 from ..security import InMemoryRateLimiter
+from ..services.language import LanguageError, analyse_text, resolve_asr_route
 from ..services.stt.audio import ALLOWED_WAV_CONTENT_TYPES, validate_pcm_wav
 from ..services.stt.base import STTService, STTServiceError
 
@@ -32,12 +33,21 @@ _transcription_limiter = InMemoryRateLimiter(
 async def transcribe_speech(
     request: Request,
     audio: UploadFile = File(...),
+    language: str | None = Form(default=None, max_length=32),
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_current_user),
     service: STTService = Depends(get_stt_service),
 ) -> TranscriptionResponse:
     if not _transcription_limiter.allow(user.id):
         raise HTTPException(status_code=429, detail="Too many transcription requests")
+    try:
+        route = resolve_asr_route(
+            language,
+            configured=settings.stt_language,
+            verified_languages=settings.stt_verified_language_set,
+        )
+    except LanguageError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     if audio.content_type not in ALLOWED_WAV_CONTENT_TYPES:
         raise HTTPException(status_code=415, detail="Upload must be a PCM WAV audio file")
 
@@ -65,12 +75,13 @@ async def transcribe_speech(
         raise HTTPException(status_code=503, detail="Transcription queue is full") from exc
 
     try:
-        result = await service.transcribe(validated.data, language=settings.stt_language)
+        result = await service.transcribe(validated.data, language=route.language)
     except STTServiceError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     finally:
         semaphore.release()
 
+    analysis = analyse_text(result.text)
     db.add(
         AuditLog(
             id=new_id(),
@@ -85,6 +96,9 @@ async def transcribe_speech(
                     "model": result.model,
                     "audio_duration_seconds": result.audio_duration_seconds,
                     "real_time_factor": result.real_time_factor,
+                    "language_source": route.source,
+                    "language_verified": route.verified,
+                    "code_switch_suspected": analysis["code_switch_suspected"],
                 }
             ),
             ip_address=request.client.host if request.client else None,
@@ -99,6 +113,13 @@ async def transcribe_speech(
         audio_duration_seconds=result.audio_duration_seconds,
         elapsed_ms=round(result.elapsed_ms, 2),
         real_time_factor=result.real_time_factor,
+        language_source=route.source,
+        language_verified=route.verified,
+        fallback_reason=route.fallback_reason,
+        detected_language=None,
+        code_switch_suspected=bool(analysis["code_switch_suspected"]),
+        diacritics_present=bool(analysis["diacritics_present"]),
+        normalisation=str(analysis["normalisation"]),
     )
 
 

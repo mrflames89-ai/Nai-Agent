@@ -18,6 +18,26 @@ Checks whether the configured LLM provider is reachable. `mock` always reports a
 
 Reports the configured STT provider, selected model (for whisper.cpp, the model filename stem without `ggml-`), availability, and a short detail string. No authentication required; the real health detail on this host is `whisper.cpp version: 1.9.6`.
 
+### `GET /api/v1/health/tts`
+
+Reports the TTS provider (currently `none`), availability (`false`), and an honest detail string. No authentication required. Sesame CSM is isolated and non-generating; no Nigerian-language audio is claimed.
+
+### `GET /api/v1/languages`
+
+Requires authentication. Returns the five-variety language catalogue with per-task status, the current ASR route, verified ASR languages, configured/default LLM model, per-language LLM overrides, and notes explaining that LID is not available. Optional `configured_language` query parameter changes the reported configured route; invalid codes return HTTP 400.
+
+### `GET /api/v1/models`
+
+Requires authentication. Read-only list of the model catalogue with name, provider, identifier, pinned version, task, languages, source, licence, size/RAM/GPU needs, install/verification status, limitations, and load state. No download endpoint is exposed.
+
+### `POST /api/v1/models/{id}/verify`, `DELETE /api/v1/models/{id}`, `POST /api/v1/models/{id}/load`, `POST /api/v1/models/{id}/unload`
+
+Require the admin role. Re-hash local files, remove local files, or run/report the isolated no-shell runtime probe. Unknown IDs return 404; invalid state returns 409. File-hash verification does not grant capability verification.
+
+### `POST /api/v1/speech/transcribe`
+
+Accepts the existing `audio` WAV file plus an optional `language` form field (`en`, `pcm`, `yo`, `ha`, `ig`, or `auto`). The response includes `language_source` (`configured`, `manual`, `automatic-unavailable`), `language_verified`, `fallback_reason`, `detected_language` (always null), `code_switch_suspected`, `diacritics_present`, and `normalisation`. Manual selections are honoured but `language_verified=false`; `auto` falls back to the configured English route with a reason. Text analysis is metadata only and is not language identification.
+
 ### `POST /api/v1/auth/register`
 
 ```json

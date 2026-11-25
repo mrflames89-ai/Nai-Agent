@@ -13,6 +13,9 @@ import type {
   MessageRecord,
   SessionRecord,
   STTHealthResponse,
+  LanguageCatalog,
+  ModelStatus,
+  TTSHealthResponse,
   TaskCreateInput,
   TaskRecord,
   ToolCatalog,
@@ -127,9 +130,26 @@ export async function sttHealth(): Promise<STTHealthResponse> {
   return apiFetch<STTHealthResponse>("/api/v1/health/stt");
 }
 
-export async function transcribeAudio(token: string, audio: Blob): Promise<TranscriptionResponse> {
+export async function ttsHealth(): Promise<TTSHealthResponse> {
+  return apiFetch<TTSHealthResponse>("/api/v1/health/tts");
+}
+
+export async function getLanguages(token: string): Promise<LanguageCatalog> {
+  return apiFetch<LanguageCatalog>("/api/v1/languages", { headers: authHeaders(token) });
+}
+
+export async function listModels(token: string): Promise<ModelStatus[]> {
+  return apiFetch<ModelStatus[]>("/api/v1/models", { headers: authHeaders(token) });
+}
+
+export async function transcribeAudio(
+  token: string,
+  audio: Blob,
+  language?: string,
+): Promise<TranscriptionResponse> {
   const form = new FormData();
   form.append("audio", audio, "speech.wav");
+  if (language) form.append("language", language);
   let response: Response;
   try {
     response = await fetch(`${API_BASE}/api/v1/speech/transcribe`, {

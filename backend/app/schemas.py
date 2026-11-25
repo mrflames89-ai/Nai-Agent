@@ -111,6 +111,8 @@ class AuthResponse(UserPublic):
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=8_000)
     conversation_id: str | None = Field(default=None, max_length=32)
+    # Phase 11: optional language hint used only for per-language LLM routing.
+    language: str | None = Field(default=None, max_length=32)
 
     @field_validator("message")
     @classmethod
@@ -165,6 +167,13 @@ class TranscriptionResponse(BaseModel):
     audio_duration_seconds: float
     elapsed_ms: float
     real_time_factor: float | None = None
+    language_source: str = "configured"
+    language_verified: bool = False
+    fallback_reason: str | None = None
+    detected_language: str | None = None
+    code_switch_suspected: bool = False
+    diacritics_present: bool = False
+    normalisation: str = "none; diacritics preserved"
 
 
 class STTHealthResponse(BaseModel):
@@ -172,6 +181,71 @@ class STTHealthResponse(BaseModel):
     available: bool
     detail: str
     model: str | None = None
+
+
+class TTSHealthResponse(BaseModel):
+    provider: str
+    available: bool
+    detail: str
+    model: str | None = None
+
+
+class LanguageRead(BaseModel):
+    code: str
+    name: str
+    aliases: list[str]
+    asr_status: str
+    llm_status: str
+    tts_status: str
+    lid_status: str
+
+
+class ASRRouteRead(BaseModel):
+    language: str
+    source: str
+    verified: bool
+    fallback_reason: str | None = None
+
+
+class LanguageCatalogRead(BaseModel):
+    languages: list[LanguageRead]
+    asr_route: ASRRouteRead
+    configured_language: str
+    verified_asr_languages: list[str]
+    llm_models_by_language: dict[str, str]
+    default_llm_model: str
+    notes: list[str]
+
+
+class ModelStatusRead(BaseModel):
+    id: str
+    name: str
+    provider: str
+    identifier: str
+    version: str
+    task: str
+    languages: list[str]
+    source: str
+    license: str
+    size_bytes: int | None
+    ram_gb: float | None
+    gpu_required: bool
+    install_status: str
+    verification_status: str
+    limitations: str
+    runtime: str
+    dependency_spec: str
+    file_count: int
+    hashed_file_count: int = 0
+    loaded: bool = False
+    updated_at: float | None = None
+    files_verified: int = 0
+
+
+class RuntimeActionRead(BaseModel):
+    action: str
+    artifact: str
+    result: dict[str, object]
 
 
 MemoryType = Literal["fact", "preference", "instruction", "note"]

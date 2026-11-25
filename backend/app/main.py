@@ -16,8 +16,9 @@ from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .api import admin, auth, chat, conversations, health, memory, speech, tasks
+from .api import admin, auth, chat, conversations, health, languages, memory, speech, tasks
 from .api import settings as settings_api
+from . import config
 from .config import get_settings
 from .database import get_db, init_db
 from .dependencies import authenticate_token
@@ -26,7 +27,10 @@ from .schemas import ChatRequest
 from .services.ai.base import AIService, AIServiceError
 from .services.ai.factory import create_ai_service
 from .services.conversation import add_message, get_or_create_conversation, load_context
+from .services.language import parse_language_model_map, resolve_llm_model
+from .services.models.manager import ModelManager
 from .services.stt.factory import create_stt_service
+from .services.tts.factory import create_tts_service
 
 logger = logging.getLogger("nai")
 settings = get_settings()
@@ -38,6 +42,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     await init_db()
     app.state.ai_service = create_ai_service(settings)
     app.state.stt_service = create_stt_service(settings)
+    app.state.tts_service = create_tts_service(settings)
+    app.state.model_manager = ModelManager(
+        config.resolve_project_path(settings.model_root),
+        max_download_bytes=settings.model_max_download_bytes,
+        min_free_bytes=settings.model_min_free_bytes,
+    )
     app.state.stt_semaphore = asyncio.Semaphore(settings.stt_max_concurrent)
     logger.info(
         "NAI gateway started with provider=%s and stt=%s",
@@ -110,6 +120,7 @@ app.include_router(settings_api.router)
 app.include_router(memory.router)
 app.include_router(tasks.router)
 app.include_router(admin.router)
+app.include_router(languages.router)
 
 
 @app.websocket("/ws/chat")
@@ -153,8 +164,13 @@ async def websocket_chat(
                     content=payload.message,
                 )
                 context = await load_context(db, conversation.id, user.id)
+                model = resolve_llm_model(
+                    payload.language,
+                    mapping=parse_language_model_map(settings.llm_models_by_language),
+                    default_model=settings.ollama_model,
+                )
                 chunks: list[str] = []
-                async for delta in ai_service.stream(context):
+                async for delta in ai_service.stream(context, model=model):
                     chunks.append(delta)
                     await websocket.send_json({"type": "token", "content": delta})
                 answer = "".join(chunks).strip() or "I could not generate a response."

@@ -2,6 +2,30 @@
 
 ## 2026-11-25
 
+### Phase 11 — Nigerian languages (discovery and local smoke complete; acceptance failed)
+
+#### Added
+
+- Allow-listed model catalogue and secure manager with pinned revisions, exact HTTPS sources, SHA-256 checks, progress, disk/limit ceilings, atomic writes, removal controls, and an isolated no-shell load/unload runner.
+- Operator CLI `scripts/manage_models.py` and audited runtime probe `scripts/model_runtime.py`; no HTTP install endpoint exists.
+- Repeatable ASR evaluation harness `scripts/evaluate_nigerian_asr.py` with published-sample hashes, WER/CER, RTF, resource snapshot, and honest `BLOCKED` reporting.
+- Language catalogue and routing APIs (`/api/v1/languages`, `/api/v1/models`, `/api/v1/health/tts`) with explicit fallback reasons, unverified manual-selection markers, and metadata-only code-switch analysis.
+- Per-language LLM routing from an existing Ollama tag map; Qwen3 remains the default baseline.
+- Frontend language selector and route/status indicators in Chat and Settings.
+- `docs/models/` discovery, comparison, evaluation, management, and NaijaVox reports; expanded `MODEL_REGISTRY.md`.
+
+#### Changed
+
+- `/api/v1/speech/transcribe` accepts an optional `language` form field and returns honest route metadata; no language identification is claimed.
+- TTS remains isolated and non-generating; all TTS route statuses are `BLOCKED`.
+
+#### Verified
+
+- Backend/runtime tests: **83 passed, 1 warning in 14.74s**; from `frontend/`, `npm.cmd run typecheck` clean and `npm.cmd run build` succeeded with 11 static pages.
+- NaijaVox files are `DOWNLOADED` with `FILE_INTEGRITY_VERIFIED` (weight SHA-256 matched; six unpinned files size- and observed-hash-checked) and all ten samples are `FILE_HASHES_VERIFIED`.
+- Real local CPU smoke: `COMPLETED_SMOKE`, 10/10 samples, strict WER **0.7652**, normalised WER **0.7495**, RTF **5.23×–17.94×**, `torch.float16`, no blockers. Acceptance failed; no language route or capability status was promoted.
+- Dependency pins resolved three real blockers and recorded in DEC-045: Transformers 5.24.1 could not import with the only Python 3.15 PyTorch wheel; v4.48.3 required protobuf; low-memory loading required accelerate.
+
 ### Phase 9 — Multi-user roles and sessions (completed)
 
 #### Added

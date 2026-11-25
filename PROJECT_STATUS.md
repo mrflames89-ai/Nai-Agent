@@ -43,11 +43,13 @@ Phase 9 multi-user controls are implemented and accepted: server-side admin boot
 - Phase 7: settings and memory APIs, per-user ownership, retention controls, metadata-only audits, and management UI; browser evidence in `reports/browser_phase7.json`.
 - Phase 8: runtime tool allow-list, bounded arithmetic, authenticated task APIs with staged confirmation/cancel, per-user task history, metadata-only audits, `/tasks` UI, and browser evidence in `reports/browser_phase8.json`.
 - Phase 9: admin bootstrap, `require_admin`, `/admin` user role/access controls, session list/revoke endpoints, `/settings` session management, role-gated header link, and browser evidence in `reports/browser_phase9.json`.
-- Tests: **58 passed, 1 warning in 12.24s**; Next.js typecheck and production build succeeded with 11 static pages including `/admin`. See `TEST_REPORT.md`.
+- Phase 11: primary-source discovery and comparison for all five target varieties; allow-listed model catalogue and manager; operator CLI with progress, hash checks, disk/limit checks, removal, and isolated no-shell load/unload; language/route APIs; real NaijaVox CPU smoke (`COMPLETED_SMOKE`, 10 samples, strict WER 0.7652, RTF 5.23×–17.94×, acceptance failed); `83 passed` backend/runtime tests. See `docs/models/` and `reports/naijavox_evaluation.json`.
+- Tests: **83 passed, 1 warning in 14.74s**; from `frontend/`, Next.js typecheck clean and production build succeeded with 11 static pages. See `TEST_REPORT.md`.
 
 ## In progress
 
-- No implementation phase is currently in progress. Phase 11 Nigerian language discovery is the next implementation target. Sesame-controlled phases remain blocked.
+- No Phase 11 work is pending: discovery, secure management, and the real local smoke are recorded. Acceptance gates remain open because measured WER and CPU latency are poor; no model-card score was adopted as a local result.
+- Sesame-controlled phases remain blocked.
 
 ## Pending
 
@@ -62,13 +64,15 @@ Phase 9 multi-user controls are implemented and accepted: server-side admin boot
 4. **Embedded-browser microphone permission denied.** `getUserMedia({audio:true})` returned `NotAllowedError: Permission denied`; no permission-grant tool is available. The recording pipeline was verified with a synthetic local speech stream, not a physical mic.
 5. **Accent coverage unavailable.** Only `Microsoft David Desktop` and `Microsoft Zira Desktop`, both en-US, are installed for fixture synthesis.
 6. **Docker unavailable.** `docker-compose.yml` and Dockerfile are templates, not verified on this host.
+7. **NaijaVox-2.0 smoke failed acceptance.** Local strict WER is 0.7652 over ten samples and CPU RTF is 5.23×–17.94×; the model is integrity-verified only, and no Nigerian-language ASR route is enabled.
 
 ## Latest working build
 
-- Backend/runtime tests: `.\.venv\Scripts\python.exe -m pytest backend/tests nai-runtime/text_to_speech/tests nai-runtime/task_engine/tests -q` → **58 passed, 1 warning in 12.24s**.
+- Backend/runtime tests: `.\.venv\Scripts\python.exe -m pytest backend/tests nai-runtime/text_to_speech/tests nai-runtime/task_engine/tests -q` → **83 passed, 1 warning in 14.74s**.
 - Live backend checks: `scripts/live_integration_check.py` → **12/12 passed** with `NAI_AI_PROVIDER=ollama`.
 - Live STT checks: `scripts/live_stt_check.py` → **11/11 passed** with `NAI_STT_PROVIDER=whisper_cpp`.
 - STT evaluation: `scripts/evaluate_stt.py --model base.en --model small.en` → base.en WER 8.1% / RTF 0.592; small.en WER 8.94% / RTF 2.352.
+- Phase 11 local smoke: `scripts/evaluate_nigerian_asr.py` → `COMPLETED_SMOKE`, 10/10 hashed publisher samples, strict WER 0.7652, RTF 5.23×–17.94× on CPU float16; acceptance failed, no route promoted. See `reports/naijavox_evaluation.json`.
 - Frontend: `npm.cmd run typecheck` clean; `npm.cmd run build` succeeded with 11 static pages including `/admin` and `/tasks`.
 - Browser flow against the live backend: status panel shows `whisper_cpp/base.en`; registration; real transcription; editable draft; streamed Ollama answer `Paris`; manual stop/cancel; no console errors.
 - Phase 7 browser flow: settings retention save, memory create/inline-edit/delete, disabled-memory controls, purge, clear, unauthenticated 401, and second-user isolation.
@@ -78,4 +82,4 @@ Phase 9 multi-user controls are implemented and accepted: server-side admin boot
 
 ## Next milestone
 
-Begin Phase 11 Nigerian language model discovery, registry, evaluation, and integration without fabricating accuracy or generated-audio results. Keep Sesame CSM compatibility (SESAME-02/03) and the complete voice pipeline blocked until real audio generation is verified. Phase 8 is accepted only for explicit allow-listed tools; no automatic LLM command execution is claimed. Phase 3 was not accepted on mock STT evidence; no speech generation claim is made.
+Phase 11 evaluation is recorded honestly: the candidate completed a local CPU smoke but failed accuracy and latency acceptance, so no Nigerian-language route is enabled. Next steps are a larger licensed evaluation set, an accelerated runtime, and manual listening for tone/Pidgin code-switching. Keep Sesame CSM compatibility (SESAME-02/03) and the complete voice pipeline blocked until real audio generation is verified. Phase 8 is accepted only for explicit allow-listed tools; no automatic LLM command execution is claimed. Phase 3 was not accepted on mock STT evidence; no speech generation claim is made.

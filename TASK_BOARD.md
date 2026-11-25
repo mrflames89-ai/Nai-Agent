@@ -42,7 +42,11 @@ Status values: BACKLOG · TODO · IN PROGRESS · IN REVIEW · TESTING · BLOCKED
 | NAI-039 | Session listing and revocation | AI agent | High | 9 | COMPLETED | NAI-038 | `GET/DELETE /api/v1/auth/sessions`; current session protected; revoked token returns 401 |
 | NAI-040 | Admin UI and Phase 9 verification | AI agent | High | 9 | COMPLETED | NAI-038, NAI-039 | `/admin` page, role-gated header link, settings session controls, 58 tests, typecheck/build, `reports/browser_phase9.json` |
 | NAI-019 | Load/concurrency testing | Team | — | 10 | BACKLOG | Phase 5 | Results recorded |
-| NAI-020 | Nigerian language evaluation | Team | — | 11 | BACKLOG | Phase 5 | Per-model capability report |
+| NAI-041 | Phase 11 model discovery and comparison | AI agent | High | 11 | COMPLETED | Phase 5 | Primary-source discovery with licences, gaps, and explicit rejections in `docs/models/` |
+| NAI-042 | Allow-listed secure model manager and CLI | AI agent | High | 11 | COMPLETED | NAI-041 | Pinned URL/SHA-256 plan, progress, disk/limit checks, removal, isolated no-shell load/unload, manager tests |
+| NAI-043 | Language routing and honest status APIs | AI agent | High | 11 | COMPLETED | NAI-042 | `/languages`, `/models`, `/health/tts`, metadata-only code-switch analysis, 83 backend/runtime tests |
+| NAI-044 | NaijaVox-2.0 local evaluation | AI agent | High | 11 | COMPLETED | NAI-042 | Real isolated CPU smoke on 10 hashed samples: strict WER 0.7652, RTF 5.23×–17.94×, acceptance failed; `reports/naijavox_evaluation.json` |
+| NAI-020 | Nigerian language evaluation | Team | — | 11 | IN PROGRESS | Phase 5, NAI-044 | Smoke recorded but acceptance gates remain open; English baseline preserved, TTS blocked |
 | NAI-021 | IoT/robotics integration layer | Team | — | 12 | BACKLOG | Phase 10 | Device auth and emergency stop |
 
 ## Notes
@@ -53,3 +57,5 @@ Status values: BACKLOG · TODO · IN PROGRESS · IN REVIEW · TESTING · BLOCKED
 - Phase 7 browser verification used mock AI/STT providers because no inference was under test; see `reports/browser_phase7.json`.
 - Phase 8 browser verification used mock AI/STT providers for the same reason; no LLM planner was active and no text or speech inference was under test. See `reports/browser_phase8.json`.
 - Phase 9 browser verification used mock AI/STT providers because role and session controls do not perform inference. See `reports/browser_phase9.json`.
+- Phase 11 model management is operator-driven via CLI; the HTTP API never installs models. A downloaded file is not a verified capability. See `docs/models/MODEL_MANAGEMENT.md`.
+- Phase 11 language routing uses no language identifier: `auto` falls back to the configured English route and manual selections are labelled unverified.

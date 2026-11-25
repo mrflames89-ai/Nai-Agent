@@ -1,0 +1,68 @@
+{
+  "_comment": "Ten published samples from Axiveri/NaijaVox-2.0 revision 22b94de94e59419cc9d6e25e6eaeceb1f1c42d00. Reference texts are copied verbatim from the model card; they are publisher-provided, not locally created recordings. These fixtures are far too small for an acceptance metric.",
+  "source": "https://huggingface.co/Axiveri/NaijaVox-2.0/tree/main/audio_samples",
+  "revision": "22b94de94e59419cc9d6e25e6eaeceb1f1c42d00",
+  "normalisation_policy": "References and hypotheses are passed to jiwer verbatim for 'strict' scores; 'normalised' scores use lowercase plus punctuation removal. No diacritic folding is applied.",
+  "samples": [
+    {
+      "file": "yoruba_sample1.wav",
+      "language": "yo",
+      "sha256": "906eb0f116939eda36a1a8e0930ec403a96a0b6cf38dd0c14b6e05767a213b8e",
+      "reference": "àwọn èyàn ti mọ̀ nípa àwọn kemika pepe bí wúrà fàdákà àti kọ́pa àtijọ́ torípé a lè rí wọn"
+    },
+    {
+      "file": "yoruba_sample2.wav",
+      "language": "yo",
+      "sha256": "55c5adb09b5941a582a8662cdc45065cd6de1ebfe7dd4c52624b19e69026a058",
+      "reference": "àwọn ara ìrano lo kọ́kọ́ bẹ̀rẹ̀ si ni sin ewure ní bíi ọdún 15,0000 sẹ́yìn ní oke sagrosi"
+    },
+    {
+      "file": "hausa_sample1.wav",
+      "language": "ha",
+      "sha256": "0e86548cd2e64bf2f2008580c62df35e294fa356a3cb66e12bcc37d4c759599e",
+      "reference": "an kwatanta faretin gine-ginen da ke yin sararin samaniyar hong kong da ginshiƙi mai walƙi"
+    },
+    {
+      "file": "hausa_sample2.wav",
+      "language": "ha",
+      "sha256": "ab0e467b022b628cdc05d9d5ec7a98627c45e0ba170883cee7a4b81a6bbaa962",
+      "reference": "aristotle masanin falsafa ne yayi tunanin cewa komai ya kunshi cakuda daya ko fiye daga ab"
+    },
+    {
+      "file": "igbo_sample1.wav",
+      "language": "ig",
+      "sha256": "3bd92b44791ef7bbf26d6a96a321ef141e68d453b478b1385ea1f6fbb4854892",
+      "reference": "ka akara rossby na-adị obere karịa ka arụmarụ na-adịkwu obere nke kpakpando n'ikwanye ugwu"
+    },
+    {
+      "file": "igbo_sample2.wav",
+      "language": "ig",
+      "sha256": "ad82836fbbd8f68e9841cdf727795099794da14df3bf136880886641852480ac",
+      "reference": "ka agha dara mba britenị jiri ndị agha elu mmiri gbochie ndị jamani inweta enyemaka"
+    },
+    {
+      "file": "english_sample1.wav",
+      "language": "en",
+      "sha256": "b3048315a95f98985e31931a00d51ff290c070ebc0535934f5badfd6ac9a99b9",
+      "reference": "Did it change plain? Yes. yes. Ok that means he was correct so this is if he's right that"
+    },
+    {
+      "file": "english_sample2.wav",
+      "language": "en",
+      "sha256": "ead0871af035f9eb54f353a62732dc4179ba1875f925c640a7bae868117bc031",
+      "reference": "Ebube Nwagbo studied Mass Communication at Nnamdi Azikiwe University."
+    },
+    {
+      "file": "pidgin_sample1.wav",
+      "language": "pcm",
+      "sha256": "35d76258b77a840c166d698696d08144e2e1ac9ca1f28c738a1b42f636ff47e4",
+      "reference": "on top di injury her uncle no even carry her go hospital for treatment"
+    },
+    {
+      "file": "pidgin_sample2.wav",
+      "language": "pcm",
+      "sha256": "ab4717b222a5fe7fd85faf655ff9f5cacf140f56970045597b8e3b3dc8f21853",
+      "reference": "she tell don jazzy for december 2016 say as she be"
+    }
+  ]
+}
