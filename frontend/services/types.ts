@@ -58,3 +58,49 @@ export interface STTHealthResponse {
   detail: string;
   model: string | null;
 }
+
+export type MemoryType = "fact" | "preference" | "instruction" | "note";
+export type ThemeName = "system" | "light" | "dark";
+
+export interface MemoryRecord {
+  id: string;
+  memory_type: MemoryType;
+  content: string;
+  source_message_id: string | null;
+  created_at: string;
+}
+
+export interface UserSettings {
+  theme: string;
+  preferred_voice: string | null;
+  memory_enabled: boolean;
+  microphone_enabled: boolean;
+  audio_storage_enabled: boolean;
+  retention_days: number;
+}
+
+export interface UserSettingsUpdate {
+  theme?: ThemeName;
+  memory_enabled?: boolean;
+  retention_days?: number;
+}
+
+export interface MemoryCreateInput {
+  content: string;
+  memory_type?: MemoryType;
+  source_message_id?: string | null;
+}
+
+export interface MemoryUpdateInput {
+  content?: string;
+  memory_type?: MemoryType;
+  source_message_id?: string | null;
+}
+
+export interface MemoryBulkResult {
+  deleted: number;
+}
+
+export interface MemoryPurgeResult extends MemoryBulkResult {
+  retention_days: number;
+}

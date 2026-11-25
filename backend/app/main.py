@@ -16,7 +16,8 @@ from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .api import auth, chat, conversations, health, speech
+from .api import auth, chat, conversations, health, memory, speech
+from .api import settings as settings_api
 from .config import get_settings
 from .database import get_db, init_db
 from .dependencies import authenticate_token
@@ -105,6 +106,8 @@ app.include_router(auth.router)
 app.include_router(chat.router)
 app.include_router(conversations.router)
 app.include_router(speech.router)
+app.include_router(settings_api.router)
+app.include_router(memory.router)
 
 
 @app.websocket("/ws/chat")

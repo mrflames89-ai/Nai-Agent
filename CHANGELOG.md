@@ -2,6 +2,34 @@
 
 ## 2026-11-25
 
+### Phase 7 — Memory and retention controls (completed)
+
+#### Added
+
+- `GET/PATCH /api/v1/settings` with validated theme, memory-enable, and retention fields; `audio_storage_enabled` remains read-only false.
+- `GET/POST /api/v1/memories`, `GET/PATCH/DELETE /api/v1/memories/{id}`, `POST /api/v1/memories/purge`, and `POST /api/v1/memories/clear`, all authenticated and scoped to the current user.
+- Shared metadata-only audit helper with a sensitive-key deny-list; memory content never enters audit records.
+- Per-user memory UI with enable/disable, retention save, add/list/inline-edit/delete, purge expired, and two-step clear-all confirmation.
+- `backend/tests/test_memory.py` and `reports/browser_phase7.json`.
+
+#### Changed
+
+- First-use settings creation uses dialect-aware `ON CONFLICT DO NOTHING`, fixing a parallel-load `UNIQUE constraint failed: user_settings.user_id` race.
+- Native `window.prompt()` and `window.confirm()` were replaced with an inline editor and two-step button confirmation for embedded-browser compatibility.
+- Disabling memory blocks create/update but preserves read/delete/purge/clear so users can remove stored data.
+
+#### Verified
+
+- Backend/runtime tests: **43 passed, 1 warning in 7.32s**.
+- `npm.cmd run typecheck` clean; `npm.cmd run build` succeeded with 9 static pages.
+- Browser verification covered registration, parallel loads, retention save, create/edit/delete, disabled controls, purge, clear, unauthenticated 401, and second-user isolation.
+- Browser backend used `NAI_AI_PROVIDER=mock` and `NAI_STT_PROVIDER=mock`; no inference was under test.
+
+#### Known limitations
+
+- No new DB migration was introduced; existing `Memory` and `UserSettings` columns were reused.
+- No LLM-driven automatic memory extraction is claimed; memory entries are explicitly created or edited by the user.
+
 ### Phase 4 — Sesame readiness foundation (blocked)
 
 #### Added

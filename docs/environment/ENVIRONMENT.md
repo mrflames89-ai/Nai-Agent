@@ -13,6 +13,8 @@ _Inspected 2026-11-24 on the NAI development host; updated 2026-11-25 with verif
 | RAM | 15.48 GB total; ~1.5 GB free at inspection time |
 | GPU | Intel Graphics, driver 32.0.101.7026, ~2 GB adapter memory (shared); **no NVIDIA/CUDA GPU** |
 | Disk | C: ~290 GB free |
+| Audio endpoints (checked 2026-11-25) | `Microphone Array (Realtek(R) Audio)` and `Speakers (Realtek(R) Audio)` report OK; additional USB/headset endpoints are present but not all report OK |
+| Installed synthesis voices (checked 2026-11-25) | `Microsoft David Desktop` and `Microsoft Zira Desktop`, both `en-US`; no other System.Speech voices |
 
 ## Implications
 
@@ -21,6 +23,8 @@ _Inspected 2026-11-24 on the NAI development host; updated 2026-11-25 with verif
 - Available RAM may be a limiting factor for LLM + TTS running simultaneously.
 - For reliable Sesame evaluation, an NVIDIA GPU machine or an approved CPU-based benchmark plan is needed.
 - CPU whisper.cpp `base.en` transcription measured mean RTF 0.592 on eight local en-US fixtures; the one-slot queue prevents concurrent CPU contention.
+- A physical microphone endpoint exists and is OK at the OS level; the embedded verification browser still denied `getUserMedia` permission, so browser-level capture remains unverified.
+- Only two en-US synthesis voices are installed, so non-English or accent coverage cannot be evaluated from local fixtures.
 
 ## Installed tools
 

@@ -1,6 +1,6 @@
 # NAI — Project Status
 
-_Last updated: 2026-11-25 during Phase 3 (Speech Recognition)._
+_Last updated: 2026-11-25 after Phase 7 (Memory) verification._
 
 ## Current phase
 
@@ -14,9 +14,11 @@ _Last updated: 2026-11-25 during Phase 3 (Speech Recognition)._
 
 **Phase 4 — Sesame Speech Generation (BLOCKED — non-generating readiness diagnostic completed)**
 
+**Phase 7 — Memory (COMPLETED — verified with authenticated per-user APIs, retention controls, and browser evidence)**
+
 ## Current milestone
 
-Speech recognition is implemented and accepted: verified whisper.cpp runtime/models, authenticated WAV upload, English transcription, editable transcript in the browser, measured WER/RTF, 11/11 live STT → Ollama checks, browser verification through the real backend, final tests, and production build all passed. Physical microphone permission was denied in the embedded browser and is explicitly recorded as a tool limitation.
+Phase 7 memory and retention controls are implemented and accepted: authenticated settings/memory APIs, ownership-scoped CRUD, retention filtering/purge/clear, disabled-write controls, metadata-only audits, 43 passing backend/runtime tests, frontend typecheck/build, and browser verification with mock providers. No LLM inference was under test in that browser run; the mock providers are explicitly recorded in `reports/browser_phase7.json`. Speech recognition from Phase 3 remains accepted with the documented physical-microphone limitation.
 
 ## Completed
 
@@ -34,16 +36,17 @@ Speech recognition is implemented and accepted: verified whisper.cpp runtime/mod
 - Frontend: Next.js/TypeScript/Tailwind app with light/dark mode, landing page, auth forms, streaming chat, history sidebar, status page, and settings page.
 - Ollama v0.40.18 installed from the verified signed installer; `qwen3:4b` pulled and verified (ID `359d7dd4bcda`, 2.5 GB, Q4_K_M, Apache-2.0).
 - Phase 4: non-generating readiness diagnostic (`scripts/check_sesame_readiness.py`) records six concrete blockers in `reports/sesame_readiness.json`; no dependencies, weights, example run, or audio are claimed.
-- Tests: **35 passed, 1 warning in 7.21s**; Next.js typecheck and production build succeeded. See `TEST_REPORT.md`.
+- Phase 7: settings and memory APIs, per-user ownership, retention controls, metadata-only audits, and management UI; browser evidence in `reports/browser_phase7.json`.
+- Tests: **43 passed, 1 warning in 7.32s**; Next.js typecheck and production build succeeded. See `TEST_REPORT.md`.
 
 ## In progress
 
-- None blocking Phase 3.
+- Reassessing Phase 8 allow-listed task execution after the Phase 7 commit; Sesame-controlled phases remain blocked.
 
 ## Pending
 
 - Sesame standalone example run and resource measurement.
-- Complete voice pipeline, wake word, memory, controlled task execution, performance/load testing, Nigerian languages, IoT/robotics.
+- Complete voice pipeline, wake word, controlled task execution, performance/load testing, Nigerian languages, IoT/robotics.
 
 ## Blockers
 
@@ -56,14 +59,15 @@ Speech recognition is implemented and accepted: verified whisper.cpp runtime/mod
 
 ## Latest working build
 
-- Backend/runtime tests: `.\.venv\Scripts\python.exe -m pytest backend/tests nai-runtime/text_to_speech/tests -q` → **35 passed, 1 warning**.
+- Backend/runtime tests: `.\.venv\Scripts\python.exe -m pytest backend/tests nai-runtime/text_to_speech/tests -q` → **43 passed, 1 warning**.
 - Live backend checks: `scripts/live_integration_check.py` → **12/12 passed** with `NAI_AI_PROVIDER=ollama`.
 - Live STT checks: `scripts/live_stt_check.py` → **11/11 passed** with `NAI_STT_PROVIDER=whisper_cpp`.
 - STT evaluation: `scripts/evaluate_stt.py --model base.en --model small.en` → base.en WER 8.1% / RTF 0.592; small.en WER 8.94% / RTF 2.352.
 - Frontend: `npm.cmd run typecheck` clean; `npm.cmd run build` succeeded with 9 static pages.
 - Browser flow against the live backend: status panel shows `whisper_cpp/base.en`; registration; real transcription; editable draft; streamed Ollama answer `Paris`; manual stop/cancel; no console errors.
+- Phase 7 browser flow: settings retention save, memory create/inline-edit/delete, disabled-memory controls, purge, clear, unauthenticated 401, and second-user isolation.
 - Text chat and speech recognition respond end-to-end through real local providers; voice generation is intentionally disabled.
 
 ## Next milestone
 
-Sesame CSM compatibility on suitable CUDA hardware (SESAME-02/03), followed by the complete voice pipeline. Phase 3 was not accepted on mock STT evidence; no speech generation claim is made.
+Reassess and implement Phase 8 allow-listed task execution, then keep Sesame CSM compatibility (SESAME-02/03) and the complete voice pipeline blocked until real audio generation is verified. Phase 3 was not accepted on mock STT evidence; no speech generation claim is made.

@@ -3,10 +3,17 @@ import type {
   AuthResponse,
   ConversationSummary,
   HealthResponse,
+  MemoryBulkResult,
+  MemoryCreateInput,
+  MemoryPurgeResult,
+  MemoryRecord,
+  MemoryUpdateInput,
   MessageRecord,
   STTHealthResponse,
   TranscriptionResponse,
   User,
+  UserSettings,
+  UserSettingsUpdate,
 } from "./types";
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8000").replace(
@@ -154,4 +161,69 @@ export async function messages(token: string, conversationId: string): Promise<M
 export function websocketUrl(token: string): string {
   const wsBase = API_BASE.replace(/^http/, "ws");
   return `${wsBase}/ws/chat?token=${encodeURIComponent(token)}`;
+}
+
+export async function getSettings(token: string): Promise<UserSettings> {
+  return apiFetch<UserSettings>("/api/v1/settings", { headers: authHeaders(token) });
+}
+
+export async function updateSettings(
+  token: string,
+  patch: UserSettingsUpdate,
+): Promise<UserSettings> {
+  return apiFetch<UserSettings>("/api/v1/settings", {
+    method: "PATCH",
+    headers: authHeaders(token),
+    body: JSON.stringify(patch),
+  });
+}
+
+export async function listMemories(token: string): Promise<MemoryRecord[]> {
+  return apiFetch<MemoryRecord[]>("/api/v1/memories", {
+    headers: authHeaders(token),
+  });
+}
+
+export async function createMemory(
+  token: string,
+  input: MemoryCreateInput,
+): Promise<MemoryRecord> {
+  return apiFetch<MemoryRecord>("/api/v1/memories", {
+    method: "POST",
+    headers: authHeaders(token),
+    body: JSON.stringify(input),
+  });
+}
+
+export async function updateMemory(
+  token: string,
+  memoryId: string,
+  patch: MemoryUpdateInput,
+): Promise<MemoryRecord> {
+  return apiFetch<MemoryRecord>(`/api/v1/memories/${encodeURIComponent(memoryId)}`, {
+    method: "PATCH",
+    headers: authHeaders(token),
+    body: JSON.stringify(patch),
+  });
+}
+
+export async function deleteMemory(token: string, memoryId: string): Promise<void> {
+  await apiFetch<void>(`/api/v1/memories/${encodeURIComponent(memoryId)}`, {
+    method: "DELETE",
+    headers: authHeaders(token),
+  });
+}
+
+export async function purgeMemories(token: string): Promise<MemoryPurgeResult> {
+  return apiFetch<MemoryPurgeResult>("/api/v1/memories/purge", {
+    method: "POST",
+    headers: authHeaders(token),
+  });
+}
+
+export async function clearMemories(token: string): Promise<MemoryBulkResult> {
+  return apiFetch<MemoryBulkResult>("/api/v1/memories/clear", {
+    method: "POST",
+    headers: authHeaders(token),
+  });
 }

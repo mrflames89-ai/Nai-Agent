@@ -1,0 +1,73 @@
+{
+  "generated_at": "2026-11-25",
+  "browser": "Embedded Chromium (OpenCode desktop) against http://127.0.0.1:3000 and backend http://127.0.0.1:8000",
+  "backend_configuration": {
+    "ai_provider": "mock",
+    "stt_provider": "mock"
+  },
+  "scope": "Phase 7 settings and per-user memory controls; no text or speech inference was under test.",
+  "checks": [
+    {
+      "check": "registration_and_authenticated_session",
+      "passed": true,
+      "detail": "A unique browser test account was registered through /register, redirected to /chat, and its session was retained for authenticated settings and memory requests."
+    },
+    {
+      "check": "parallel_profile_settings_memory_load",
+      "passed": true,
+      "detail": "After the first-use settings fix, GET /api/v1/auth/me, GET /api/v1/settings, and GET /api/v1/memories all returned HTTP 200 when the settings page loaded. Before the fix, the parallel memories request returned HTTP 500 with a UNIQUE constraint failure; the regression is covered by an automated test."
+    },
+    {
+      "check": "retention_setting_save",
+      "passed": true,
+      "detail": "PATCH /api/v1/settings returned HTTP 200 for a 14-day retention value and the UI reported the saved value."
+    },
+    {
+      "check": "memory_create_list_inline_edit_delete",
+      "passed": true,
+      "detail": "POST /api/v1/memories returned 201, the entry appeared in the list, PATCH /api/v1/memories/{id} returned 200 through the inline editor, and DELETE returned 204. Synthetic verification text is intentionally omitted from this report."
+    },
+    {
+      "check": "disabled_memory_controls",
+      "passed": true,
+      "detail": "With memory disabled, the switch reported aria-checked=false, Add memory and Edit were disabled, Delete remained enabled for data removal, and a 200 PATCH restored aria-checked=true."
+    },
+    {
+      "check": "purge_expired",
+      "passed": true,
+      "detail": "POST /api/v1/memories/purge returned HTTP 200 with zero expired entries."
+    },
+    {
+      "check": "clear_all_two_step_confirmation",
+      "passed": true,
+      "detail": "The first Clear all click showed a second-step confirmation without a native dialog; the confirmed POST /api/v1/memories/clear returned HTTP 200 and deleted one entry."
+    },
+    {
+      "check": "unauthenticated_memory_access",
+      "passed": true,
+      "detail": "GET /api/v1/memories without a session returned HTTP 401."
+    },
+    {
+      "check": "second_user_isolation",
+      "passed": true,
+      "detail": "A second registered browser user saw their own profile name and the 'No saved memories.' empty state; GET /api/v1/memories returned HTTP 200 for that user without exposing the first user's entry."
+    }
+  ],
+  "network_evidence": [
+    "GET /api/v1/auth/me → 200",
+    "GET /api/v1/settings → 200",
+    "GET /api/v1/memories → 200",
+    "PATCH /api/v1/settings → 200 (retention and enable/disable)",
+    "POST /api/v1/memories → 201",
+    "PATCH /api/v1/memories/{id} → 200",
+    "DELETE /api/v1/memories/{id} → 204",
+    "POST /api/v1/memories/purge → 200",
+    "POST /api/v1/memories/clear → 200",
+    "GET /api/v1/memories without authentication → 401"
+  ],
+  "limitations": [
+    "The backend ran with NAI_AI_PROVIDER=mock and NAI_STT_PROVIDER=mock, so this browser evidence does not verify Ollama or whisper.cpp inference.",
+    "Physical microphone permission was not re-tested in this phase and remains unverified in the embedded browser.",
+    "No session token, password, raw audio, database file, or synthetic memory text is included in this report or committed to the repository."
+  ]
+}

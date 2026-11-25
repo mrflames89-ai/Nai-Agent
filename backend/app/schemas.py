@@ -4,10 +4,19 @@ from __future__ import annotations
 
 import re
 from datetime import datetime
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 _EMAIL = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
+_MEMORY_TYPES = frozenset({"fact", "preference", "instruction", "note"})
+
+
+def _normalise_memory_type(value: str) -> str:
+    value = value.strip().lower()
+    if value not in _MEMORY_TYPES:
+        raise ValueError("memory_type must be one of: fact, preference, instruction, note")
+    return value
 
 
 class ORMModel(BaseModel):
@@ -128,3 +137,112 @@ class STTHealthResponse(BaseModel):
     available: bool
     detail: str
     model: str | None = None
+
+
+MemoryType = Literal["fact", "preference", "instruction", "note"]
+ThemeName = Literal["system", "light", "dark"]
+
+
+class MemoryCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    content: str = Field(min_length=1, max_length=8_000)
+    memory_type: MemoryType = "note"
+    source_message_id: str | None = Field(default=None, max_length=32)
+
+    @field_validator("content")
+    @classmethod
+    def validate_content(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("content cannot be blank")
+        return value
+
+    @field_validator("memory_type", mode="before")
+    @classmethod
+    def normalise_memory_type(cls, value: object) -> object:
+        if isinstance(value, str):
+            return _normalise_memory_type(value)
+        return value
+
+
+class MemoryUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    content: str | None = Field(default=None, min_length=1, max_length=8_000)
+    memory_type: MemoryType | None = None
+    source_message_id: str | None = Field(default=None, max_length=32)
+
+    @field_validator("content")
+    @classmethod
+    def validate_content(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        value = value.strip()
+        if not value:
+            raise ValueError("content cannot be blank")
+        return value
+
+    @field_validator("memory_type", mode="before")
+    @classmethod
+    def normalise_memory_type(cls, value: object) -> object:
+        if value is None:
+            return None
+        if isinstance(value, str):
+            return _normalise_memory_type(value)
+        return value
+
+    @model_validator(mode="after")
+    def require_at_least_one_field(self) -> "MemoryUpdate":
+        if not self.model_fields_set:
+            raise ValueError("at least one field must be provided")
+        if "content" in self.model_fields_set and self.content is None:
+            raise ValueError("content cannot be null")
+        if "memory_type" in self.model_fields_set and self.memory_type is None:
+            raise ValueError("memory_type cannot be null")
+        return self
+
+
+class MemoryRead(ORMModel):
+    id: str
+    memory_type: str
+    content: str
+    source_message_id: str | None = None
+    created_at: datetime
+
+
+class UserSettingsRead(ORMModel):
+    theme: str
+    preferred_voice: str | None = None
+    memory_enabled: bool
+    microphone_enabled: bool
+    audio_storage_enabled: bool
+    retention_days: int
+
+
+class UserSettingsUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    theme: ThemeName | None = None
+    memory_enabled: bool | None = None
+    retention_days: int | None = Field(default=None, ge=1, le=3650)
+
+    @model_validator(mode="after")
+    def require_at_least_one_field(self) -> "UserSettingsUpdate":
+        if not self.model_fields_set:
+            raise ValueError("at least one field must be provided")
+        if "theme" in self.model_fields_set and self.theme is None:
+            raise ValueError("theme cannot be null")
+        if "memory_enabled" in self.model_fields_set and self.memory_enabled is None:
+            raise ValueError("memory_enabled cannot be null")
+        if "retention_days" in self.model_fields_set and self.retention_days is None:
+            raise ValueError("retention_days cannot be null")
+        return self
+
+
+class MemoryBulkResult(BaseModel):
+    deleted: int
+
+
+class MemoryPurgeResult(MemoryBulkResult):
+    retention_days: int

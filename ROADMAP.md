@@ -11,7 +11,7 @@ Phases are deliberately incremental. A phase is not complete until its acceptanc
 | 4 | Sesame Speech Generation | SESAME-01…03 complete | Official example runs; adapter returns audio; backend serves audio; playback controls | BLOCKED (readiness diagnostic executed; 6 blockers; no audio generated) |
 | 5 | Complete Voice Pipeline | Phases 3 + 4 | Mic → STT → LLM → Sesame → audible answer | BLOCKED (Sesame generation unverified) |
 | 6 | Wake Word | Phase 5, openWakeWord | "Hey NAI" activation tested; false activations measured | BACKLOG |
-| 7 | Memory | Phases 1 + 2 | Per-user memory store/retrieve, permissions, retention controls | BACKLOG |
+| 7 | Memory | Phases 1 + 2 | Per-user memory store/retrieve, permissions, retention controls | COMPLETED (verified 2026-11-25) |
 | 8 | Task Execution | Phase 7 | Allow-listed tools only; confirmation for sensitive actions | BACKLOG |
 | 9 | Multi-User | Phase 2 | Roles, isolation tests, session protection | PARTIAL (auth/isolation verified; role model not implemented) |
 | 10 | Performance | Phase 5 | Queue, concurrency limits, load tests, resource monitoring | BACKLOG |
@@ -19,6 +19,8 @@ Phases are deliberately incremental. A phase is not complete until its acceptanc
 | 12 | IoT and Robotics | Phase 10, device security | MQTT/ESP32, authz, command history, emergency stop | BACKLOG |
 
 Phase 3 acceptance used locally synthesized English speech through the real browser recording pipeline, authenticated upload, whisper.cpp, and Ollama. The embedded browser denied `getUserMedia` permission, so physical microphone capture remains a documented tool limitation rather than a claimed verification. See `TEST_REPORT.md` and `reports/browser_phase3.json`.
+
+Phase 7 acceptance used authenticated per-user settings and memory endpoints, retention filtering/purge/clear, disabled-write controls, cross-user isolation, metadata-only audits, 43 passing backend/runtime tests, frontend typecheck/build, and browser verification with mock providers. The mock configuration was used only because no inference was under test; it is not real-provider evidence. See `TEST_REPORT.md` and `reports/browser_phase7.json`.
 
 ## Dedicated Sesame track
 

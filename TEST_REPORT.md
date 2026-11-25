@@ -1,6 +1,6 @@
 # NAI — Test Report
 
-_Last updated 2026-11-25 after Phase 3 (Speech Recognition) verification._
+_Last updated 2026-11-25 after Phase 7 (Memory) verification._
 
 No result below is claimed unless the command was actually executed on this host.
 
@@ -55,7 +55,7 @@ Command:
 .\.venv\Scripts\python.exe -m pytest backend/tests nai-runtime/text_to_speech/tests -q
 ```
 
-Result: **35 passed, 1 warning in 7.21s** on the final Phase 4 verification run (also 5.40s on the first readiness run). Earlier runs were 17 passed (initial), 20 passed after Sprint 2 adapter hardening, 22 passed after production guards, and 33 passed after Phase 3 STT tests (4.34s and 5.02s).
+Result: **43 passed, 1 warning in 7.32s** on the final Phase 7 verification run. Earlier runs were 35 passed (Phase 4 readiness), 22 passed after production guards, and 33 passed after Phase 3 STT tests.
 
 The warning is a `StarletteDeprecationWarning` recommending `httpx2` for `TestClient`; it did not affect results.
 
@@ -71,6 +71,7 @@ Covered:
 - STT factory/mock/disabled providers, WAV RIFF size and PCM validation, short/truncated/interrupted upload rejection, size/duration limits, auth, malformed content type, queue/concurrency behavior, silence handling, no raw-audio retention, and authenticated health.
 - TTS chunking, WAV helpers/temporary-file cleanup, and honest Sesame "not verified" status.
 - Sesame readiness diagnostics: pinned checkout check, CUDA/Python/ffmpeg/HF-cache detection, boolean-only token presence, blocker recording, and no audio generation.
+- Phase 7: authenticated settings defaults/updates, user-owned memory CRUD, retention filtering/purge/clear, disabled-memory write blocks, cross-user 404 isolation, source-message ownership, request validation, metadata-only audits, unauthenticated 401s, and concurrent first-use settings creation.
 
 Resolved during this session:
 
@@ -81,6 +82,8 @@ Resolved during this session:
 - Added `psutil` (7.2.2 verified) for resource sampling in the live benchmark script.
 - Moved the STT fixture to `fixtures/stt_eval.json` because `tests/data/` matched the `.gitignore` `data/` rule; the evaluation script and report now reference the tracked path.
 - Fixed truncated-WAV acceptance by validating the declared RIFF size; live interrupted-upload rejection passes.
+- Fixed a first-use `UNIQUE constraint failed: user_settings.user_id` race when the browser loaded settings, memories, and the profile in parallel; `ensure_settings()` now uses dialect-aware `ON CONFLICT DO NOTHING`.
+- Replaced native `window.prompt()`/`window.confirm()` memory editing and clearing with an inline editor and two-step confirmation because the embedded browser rejects `prompt()`.
 
 ## Frontend live smoke with mock provider (executed)
 
@@ -97,7 +100,7 @@ No browser console errors were observed. **This does not satisfy Sprint 2 accept
 
 Commands: `npm.cmd run typecheck` and `npm.cmd run build`.
 
-Result: typecheck clean; build succeeded with Next.js 15.5.29. Nine static pages generated: `/`, `/_not-found`, `/chat`, `/login`, `/register`, `/settings`, `/status`. No console errors were observed in the Phase 2 or Phase 3 browser flows.
+Result: typecheck clean; build succeeded with Next.js 15.5.29. Nine static pages generated: `/`, `/_not-found`, `/chat`, `/login`, `/register`, `/settings`, `/status`. No console errors were observed in the Phase 2 or Phase 3 browser flows. The Phase 7 settings page was rechecked after replacing native dialogs; no `prompt()` error remained in the final inline-edit flow.
 
 ## Installed dependency versions observed
 
@@ -263,10 +266,23 @@ The diagnostic did **not** install dependencies, download weights, run the offic
 
 **Not run.** The repository was cloned and inspected, but model access, dependencies, and CUDA hardware are not ready. See `docs/sesame/SESAME_COMPATIBILITY.md`.
 
+## Phase 7 memory browser verification (executed)
+
+Full evidence: `reports/browser_phase7.json`. The backend ran with `NAI_AI_PROVIDER=mock` and `NAI_STT_PROVIDER=mock`; no LLM or STT inference was under test. The frontend ran at `http://127.0.0.1:3000`.
+
+- Registration produced an authenticated session; `/settings` loaded profile, settings, and memories in parallel.
+- An initial pre-fix parallel load exposed a `GET /api/v1/memories` 500 caused by duplicate first-use `UserSettings` inserts. After the upsert fix, `GET /api/v1/auth/me`, `GET /api/v1/settings`, and `GET /api/v1/memories` all returned HTTP 200.
+- `PATCH /api/v1/settings` saved a 14-day retention value and toggled memory enable/disable with HTTP 200.
+- `POST /api/v1/memories` returned 201; inline edit returned 200; delete returned 204.
+- With memory disabled, the switch reported `aria-checked=false`, `Add memory` and `Edit` were disabled, `Delete` stayed enabled for data removal, and re-enabling restored `aria-checked=true`.
+- `POST /api/v1/memories/purge` returned 200 with zero expired entries. The two-step `Clear all` confirmation returned 200 and deleted one entry.
+- Unauthenticated `GET /api/v1/memories` returned 401. A second registered user saw their own profile and the `No saved memories.` empty state.
+- No session token, password, raw audio, or synthetic memory text was written to the report or repository.
+
 ## Not yet verified
 
 - Physical microphone capture and OS permission in a real user session.
 - Different human English accents or non-English languages (only two en-US synthesis voices are installed).
 - Sesame CSM official example, generated audio, latency/RAM/GPU, and the complete audible voice loop.
 - PostgreSQL deployment and Docker Compose (Docker not installed).
-- Wake word, memory controls, task allow-listing, load tests, Nigerian-language evaluation, and device/IoT integration.
+- Task allow-listing, load tests, Nigerian-language evaluation, and device/IoT integration.

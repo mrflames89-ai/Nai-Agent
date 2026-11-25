@@ -20,6 +20,11 @@ NAI is a multi-user local server with access to personal conversations and, even
 - Raw audio is never persisted by the STT endpoint; audit records contain only provider, model, duration, RTF, user, and correlation metadata.
 - whisper.cpp runs as a local server-side process; no external STT inference API is used.
 - The Sesame service will be internal-only once implemented.
+- Settings and memory endpoints require authentication; every memory query is filtered by the authenticated user ID.
+- A cross-user `source_message_id` returns 404 rather than revealing whether another user owns a message.
+- Disabling memory blocks create/update while preserving read/delete/purge/clear so users can remove stored data.
+- Memory audits use an explicit metadata whitelist and a sensitive-key deny-list; content, text, tokens, passwords, transcripts, and audio are never written to audit details.
+- `audio_storage_enabled` is read-only false; no raw audio retention path exists.
 
 ## Controls still required before production
 
@@ -30,7 +35,7 @@ NAI is a multi-user local server with access to personal conversations and, even
 - Prompt-injection testing and explicit tool allow-listing before Phase 8.
 - Device authentication, authorization, and emergency stop before Phase 12.
 - Consent verification for any voice adaptation/cloning.
-- User-visible microphone permission and memory-retention controls for future voice-adaptation features; raw-audio non-storage is implemented for Phase 3 STT but must be re-reviewed before any voice cloning.
+- User-visible microphone permission for future voice-adaptation features; raw-audio non-storage is implemented for Phase 3 STT, and memory-retention controls are implemented for Phase 7, but both must be re-reviewed before any voice cloning.
 
 ## Explicit prohibitions
 

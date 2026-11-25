@@ -78,6 +78,85 @@ Success response:
 
 Errors: `401` unauthenticated, `413` over size limit, `415` wrong content type, `422` malformed/truncated/over-duration WAV, `429` rate limit, `503` queue full or STT backend unavailable. Silence is not an error; whisper.cpp may return `You` or `[BLANK_AUDIO]`.
 
+### `GET /api/v1/settings`
+
+Returns the authenticated user's settings. Defaults are created on first use in a concurrency-safe way.
+
+```json
+{
+  "theme": "system",
+  "preferred_voice": null,
+  "memory_enabled": true,
+  "microphone_enabled": false,
+  "audio_storage_enabled": false,
+  "retention_days": 30
+}
+```
+
+`audio_storage_enabled` is always `false`; raw audio storage is not implemented.
+
+### `PATCH /api/v1/settings`
+
+Accepts one or more of `theme` (`system`, `light`, `dark`), `memory_enabled` (boolean), and `retention_days` (1–3650). Unknown fields, null values, empty bodies, and out-of-range values return 422. Returns the updated settings with 200. Unauthenticated requests return 401.
+
+Disabling memory blocks memory create/update with 403 but leaves read, delete, purge, and clear available so users can remove stored data.
+
+### `GET /api/v1/memories`
+
+Returns the authenticated user's visible memories, newest first, capped at 200 entries. Entries older than `retention_days` are hidden. Returns 401 when unauthenticated.
+
+```json
+[
+  {
+    "id": "…",
+    "memory_type": "note",
+    "content": "…",
+    "source_message_id": null,
+    "created_at": "2026-11-25T00:00:00Z"
+  }
+]
+```
+
+### `POST /api/v1/memories`
+
+Creates a memory with 201. Body:
+
+```json
+{
+  "content": "User prefers concise answers",
+  "memory_type": "preference",
+  "source_message_id": null
+}
+```
+
+`memory_type` must be `fact`, `preference`, `instruction`, or `note`; `content` is trimmed and limited to 8000 characters. An optional `source_message_id` must reference a message owned by the same user or the request returns 404. Blank content, unknown types, empty updates, and extra fields return 422; disabled memory writes return 403.
+
+### `GET /api/v1/memories/{id}`
+
+Returns one owned, non-expired memory with 200. Unknown or other users' IDs return 404.
+
+### `PATCH /api/v1/memories/{id}`
+
+Updates one or more of `content`, `memory_type`, and `source_message_id`; returns 200 with the updated memory. Empty/null-only bodies, invalid types, blank content, and extra fields return 422. Disabled memory writes return 403; unknown or other users' IDs return 404.
+
+### `DELETE /api/v1/memories/{id}`
+
+Deletes one owned memory and returns 204. Deletion remains available while memory writes are disabled. Unknown or other users' IDs return 404.
+
+### `POST /api/v1/memories/purge`
+
+Deletes all owned memories outside the user's retention window. Returns 200:
+
+```json
+{ "deleted": 0, "retention_days": 30 }
+```
+
+### `POST /api/v1/memories/clear`
+
+Deletes all owned memories regardless of age. Returns 200 with `{ "deleted": <count> }`.
+
+All settings and memory audit records contain only IDs, types, counts, retention days, and changed field names; memory content is never audited.
+
 ### `WS /ws/chat?token=<session_token>`
 
 WebSocket chat stream. Client sends:
@@ -91,7 +170,7 @@ Server emits `token` events, then `done` with conversation ID and timing, or `er
 ## Planned (not implemented)
 
 - `POST /api/v1/speech/synthesize` — internal Sesame audio endpoint with timeouts and cleanup.
-- Task, memory, reminder, and device endpoints.
+- Task, reminder, and device endpoints.
 
 ## Conventions
 

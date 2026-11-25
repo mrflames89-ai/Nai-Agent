@@ -2,7 +2,7 @@
 
 NAI is a locally hosted, privacy-focused AI assistant. The long-term goal is a natural voice assistant built from independently upgradeable components: speech recognition, a local language model, conversation memory, controlled task execution, and **Sesame CSM** for speech generation.
 
-> **Current state (2026-11-25):** Phases 0–3 are complete for the implemented scope: local text inference with Ollama, web chat/history/settings/status, and local English speech recognition with whisper.cpp are verified. Sesame speech generation, the complete audible voice loop, wake word, memory, task execution, Nigerian-language evaluation, and device integration are **not** operational. Do not treat UI placeholders as completed features.
+> **Current state (2026-11-25):** Phases 0–3 and Phase 7 are complete for the implemented scope: local text inference with Ollama, web chat/history/settings/status, local English speech recognition with whisper.cpp, and per-user memory/retention controls are verified. Sesame speech generation, the complete audible voice loop, wake word, task execution, Nigerian-language evaluation, and device integration are **not** operational. Do not treat UI placeholders as completed features.
 
 ## Design principles
 
@@ -54,6 +54,8 @@ npm.cmd run dev
 For real local generation, install Ollama, pull `qwen3:4b`, and set `NAI_AI_PROVIDER=ollama`. Speech recognition defaults to `NAI_STT_PROVIDER=whisper_cpp`; `mock` is for automated tests only and `none` disables it. Production rejects both mock providers. Keep Ollama and whisper.cpp server-side/loopback only.
 
 The browser records microphone audio with MediaRecorder, decodes and resamples it to 16 kHz mono WAV, and posts it to `POST /api/v1/speech/transcribe`. Uploads are authenticated and limited to 16-bit PCM WAV, 30 seconds, and 12 MB. Raw audio is never persisted; only metadata is audited. The embedded verification browser denied OS microphone permission, so that flow was verified with a synthetic local speech stream through the real recording pipeline.
+
+Phase 7 adds authenticated per-user settings and memory endpoints with retention controls. Users can disable memory writes, set a retention window, add/edit/delete entries, purge expired entries, and clear all their own memories. Every query is ownership-scoped; audit records contain IDs, types, counts, and changed field names, never memory content. See `docs/api/API.md` and `reports/browser_phase7.json`.
 
 ## Sesame CSM
 
