@@ -1,6 +1,6 @@
 # NAI — Test Report
 
-_Last updated 2026-11-25 after Phase 7 (Memory) verification._
+_Last updated 2026-11-25 after Phase 8 (allow-listed task execution) verification._
 
 No result below is claimed unless the command was actually executed on this host.
 
@@ -52,10 +52,10 @@ Hugging Face `ETag`/`xetHash` values are not file SHA-256 digests; the LFS `oid`
 Command:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest backend/tests nai-runtime/text_to_speech/tests -q
+.\.venv\Scripts\python.exe -m pytest backend/tests nai-runtime/text_to_speech/tests nai-runtime/task_engine/tests -q
 ```
 
-Result: **43 passed, 1 warning in 7.32s** on the final Phase 7 verification run. Earlier runs were 35 passed (Phase 4 readiness), 22 passed after production guards, and 33 passed after Phase 3 STT tests.
+Result: **54 passed, 1 warning in 9.54s** on the final Phase 8 verification run. Earlier runs were 43 passed (Phase 7), 35 passed (Phase 4 readiness), 22 passed after production guards, and 33 passed after Phase 3 STT tests.
 
 The warning is a `StarletteDeprecationWarning` recommending `httpx2` for `TestClient`; it did not affect results.
 
@@ -72,6 +72,7 @@ Covered:
 - TTS chunking, WAV helpers/temporary-file cleanup, and honest Sesame "not verified" status.
 - Sesame readiness diagnostics: pinned checkout check, CUDA/Python/ffmpeg/HF-cache detection, boolean-only token presence, blocker recording, and no audio generation.
 - Phase 7: authenticated settings defaults/updates, user-owned memory CRUD, retention filtering/purge/clear, disabled-memory write blocks, cross-user 404 isolation, source-message ownership, request validation, metadata-only audits, unauthenticated 401s, and concurrent first-use settings creation.
+- Phase 8: allow-listed tool discovery, bounded AST arithmetic, argument validation, immediate read-only execution, staged side effects, explicit confirmation, double-conflict/cancel behaviour, cross-user 404 isolation, pending bounds, payload clearing, and metadata-only audits.
 
 Resolved during this session:
 
@@ -100,7 +101,7 @@ No browser console errors were observed. **This does not satisfy Sprint 2 accept
 
 Commands: `npm.cmd run typecheck` and `npm.cmd run build`.
 
-Result: typecheck clean; build succeeded with Next.js 15.5.29. Nine static pages generated: `/`, `/_not-found`, `/chat`, `/login`, `/register`, `/settings`, `/status`. No console errors were observed in the Phase 2 or Phase 3 browser flows. The Phase 7 settings page was rechecked after replacing native dialogs; no `prompt()` error remained in the final inline-edit flow.
+Result: typecheck clean; build succeeded with Next.js 15.5.29. Ten static pages were generated, including `/tasks` alongside `/`, `/_not-found`, `/chat`, `/login`, `/register`, `/settings`, and `/status`. No application console errors were observed in the Phase 2, Phase 3, Phase 7, or Phase 8 browser flows. The Phase 7 settings page was rechecked after replacing native dialogs; no `prompt()` error remained in the final inline-edit flow. The only console 401 in Phase 8 came from a deliberate unauthenticated task-access probe.
 
 ## Installed dependency versions observed
 
@@ -279,10 +280,23 @@ Full evidence: `reports/browser_phase7.json`. The backend ran with `NAI_AI_PROVI
 - Unauthenticated `GET /api/v1/memories` returned 401. A second registered user saw their own profile and the `No saved memories.` empty state.
 - No session token, password, raw audio, or synthetic memory text was written to the report or repository.
 
+## Phase 8 allow-listed task browser verification (executed)
+
+Full evidence: `reports/browser_phase8.json`. The backend ran with `NAI_AI_PROVIDER=mock` and `NAI_STT_PROVIDER=mock`; no LLM or STT inference was under test, so these mock providers are not real-provider acceptance evidence. The frontend ran at `http://127.0.0.1:3000`.
+
+- The Tasks navigation link opened `/tasks`, and `GET /api/v1/tasks/tools` returned HTTP 200 with exactly `clock`, `calculate`, `conversation.summary`, `reminder.create`, and `note.create`; mutating tools were marked as requiring confirmation.
+- `calculate` completed immediately with HTTP 201 and a completed history row. This exercises only the bounded arithmetic tool, not an LLM planner.
+- `reminder.create` returned HTTP 201 with `awaiting_confirmation` and showed the explicit confirmation panel. Nothing was applied until the separate confirmation request.
+- Cancel returned HTTP 204, removed the confirmation panel, and changed the history row to `cancelled`.
+- A second staged reminder was confirmed with HTTP 200, changed to `completed`, and returned a created resource ID.
+- A deliberate `GET /api/v1/tasks` probe without credentials returned HTTP 401. A second registered user saw their own empty task history rather than the first user's tasks.
+- No application console errors were observed. No session token, password, reminder/note text, raw audio, database file, or model weight was written to the report or repository.
+
 ## Not yet verified
 
 - Physical microphone capture and OS permission in a real user session.
 - Different human English accents or non-English languages (only two en-US synthesis voices are installed).
 - Sesame CSM official example, generated audio, latency/RAM/GPU, and the complete audible voice loop.
 - PostgreSQL deployment and Docker Compose (Docker not installed).
-- Task allow-listing, load tests, Nigerian-language evaluation, and device/IoT integration.
+- Automatic LLM-driven tool selection from conversation text and prompt-injection resistance for such a planner (not enabled).
+- Load/concurrency tests, Nigerian-language evaluation, and device/IoT integration.

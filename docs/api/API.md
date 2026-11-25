@@ -157,6 +157,42 @@ Deletes all owned memories regardless of age. Returns 200 with `{ "deleted": <co
 
 All settings and memory audit records contain only IDs, types, counts, retention days, and changed field names; memory content is never audited.
 
+### `GET /api/v1/tasks/tools`
+
+Returns the authenticated user's available tool catalog. The current allow-list is exactly `clock`, `calculate`, `conversation.summary`, `reminder.create`, and `note.create`. Each entry includes a description, parameter contract, and `requires_confirmation`. Returns 401 when unauthenticated.
+
+### `GET /api/v1/tasks`
+
+Returns the authenticated user's most recent 50 task records, newest first. Responses include ID, tool, status, confirmation requirement, optional result, and timestamps. Stored arguments/side-effect payloads are never returned. Returns 401 when unauthenticated.
+
+### `POST /api/v1/tasks`
+
+Submits one allow-listed tool. Requires authentication. Body:
+
+```json
+{ "tool": "calculate", "arguments": { "expression": "2 + 3 * 4" } }
+```
+
+Unknown tools, unexpected/missing arguments, overlong text, out-of-range values, invalid arithmetic, or an unknown conversation return 422/404 as appropriate. Read-only tools (`clock`, `calculate`, `conversation.summary`) execute immediately and return HTTP 201 with `status: "completed"` and a result object. `calculate` uses a bounded AST evaluator, never `eval`.
+
+Mutating tools (`reminder.create`, `note.create`) return HTTP 201 with `status: "awaiting_confirmation"` and no applied side effect. The backend stores the side-effect plan privately, bounds each user to `NAI_TASK_MAX_PENDING` pending records, and rejects memory creation while memory writes are disabled (403).
+
+### `POST /api/v1/tasks/{id}/confirm`
+
+Applies a pending mutating task. Requires authentication and exactly this body:
+
+```json
+{ "confirm": true }
+```
+
+Any other body returns 422. The stored side effect is revalidated against the current allow-list before execution; unknown or tampered payloads fail closed. Success returns HTTP 200 with `status: "completed"` and a resource ID. Unknown or other users' IDs return 404. Confirming a non-pending task returns 409. Failed confirmations are stored as `failed`, clear the payload, and return the underlying error without leaving the task `running`.
+
+### `DELETE /api/v1/tasks/{id}`
+
+Cancels one pending task owned by the authenticated user and clears its stored payload. Returns HTTP 204. Unknown or other users' IDs return 404; cancelling a non-pending task returns 409.
+
+Task audit records contain only tool name, status, confirmation requirement, target ID, and correlation metadata. No reminder text, note content, or raw argument object is audited.
+
 ### `WS /ws/chat?token=<session_token>`
 
 WebSocket chat stream. Client sends:
@@ -170,7 +206,8 @@ Server emits `token` events, then `done` with conversation ID and timing, or `er
 ## Planned (not implemented)
 
 - `POST /api/v1/speech/synthesize` — internal Sesame audio endpoint with timeouts and cleanup.
-- Task, reminder, and device endpoints.
+- Automatic LLM-driven tool planning from conversation text.
+- Device/MQTT command endpoints.
 
 ## Conventions
 

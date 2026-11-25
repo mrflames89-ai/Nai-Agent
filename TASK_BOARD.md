@@ -14,7 +14,7 @@ Status values: BACKLOG · TODO · IN PROGRESS · IN REVIEW · TESTING · BLOCKED
 | NAI-008 | Text conversation endpoint and persistence | AI agent | High | 1 | COMPLETED | NAI-005, NAI-007 | Auth user sends message and gets stored local response |
 | NAI-009 | Frontend foundation (Next.js, TypeScript, Tailwind, themes) | AI agent | High | 2 | COMPLETED | NAI-002 | `npm run build` succeeds |
 | NAI-010 | Frontend chat with WebSocket streaming | AI agent | High | 1/2 | COMPLETED | NAI-008, NAI-009 | Browser streaming verified against live Ollama-backed backend |
-| NAI-011 | Automated tests and verification report | AI agent | High | 0/1/3/4/7 | COMPLETED | NAI-004…010, NAI-025…030, NAI-031…034 | 43 backend/runtime tests pass; results recorded in `TEST_REPORT.md` |
+| NAI-011 | Automated tests and verification report | AI agent | High | 0/1/3/4/7/8 | COMPLETED | NAI-004…010, NAI-025…030, NAI-031…037 | 54 backend/runtime tests pass; results recorded in `TEST_REPORT.md` |
 | NAI-012 | Install Ollama and benchmark Qwen3 4B | AI agent | High | 1/2 | COMPLETED | — | Ollama v0.40.18 installed; `qwen3:4b` pulled; measured latency/tokens/s in `reports/ollama_benchmark.json` |
 | NAI-022 | Harden Ollama adapter error handling | AI agent | High | 2 | COMPLETED | NAI-007 | Connection/timeout/model-missing errors explicit; tests pass |
 | NAI-023 | Live backend + Ollama end-to-end check | AI agent | High | 2 | COMPLETED | NAI-012 | `scripts/live_integration_check.py` passes 12/12 with `NAI_AI_PROVIDER=ollama` |
@@ -34,7 +34,10 @@ Status values: BACKLOG · TODO · IN PROGRESS · IN REVIEW · TESTING · BLOCKED
 | NAI-033 | Memory settings and management UI | AI agent | High | 7 | COMPLETED | NAI-031, NAI-032 | Enable/disable, retention save, add/list/inline-edit/delete, purge, two-step clear |
 | NAI-034 | Phase 7 browser and automated verification | AI agent | High | 7 | COMPLETED | NAI-031…033 | 43 backend/runtime tests; typecheck/build; `reports/browser_phase7.json` |
 | NAI-017 | Memory and retention controls | Team | — | 7 | COMPLETED | Phase 2 | User-controlled memory operations verified; see NAI-031…034 |
-| NAI-018 | Allow-listed task engine | Team | — | 8 | BACKLOG | Phase 7 | No unrestricted command execution |
+| NAI-018 | Allow-listed task engine | Team | — | 8 | COMPLETED | Phase 7 | Five explicit tools; bounded AST arithmetic; staged confirmation; no unrestricted command execution. See NAI-035…037 |
+| NAI-035 | Runtime tool allow-list and validator | AI agent | High | 8 | COMPLETED | NAI-018 | Unknown tools/arguments rejected; bounded AST evaluator; runtime-neutral tests pass |
+| NAI-036 | Authenticated task API and confirmation service | AI agent | High | 8 | COMPLETED | NAI-035 | Tools/list/create/confirm/cancel; ownership 404s; pending bounds; payload revalidation/clearing; metadata-only audits |
+| NAI-037 | Task UI and Phase 8 verification | AI agent | High | 8 | COMPLETED | NAI-035, NAI-036 | `/tasks` page; typecheck/build; browser evidence with explicit mock-provider disclosure in `reports/browser_phase8.json` |
 | NAI-019 | Load/concurrency testing | Team | — | 10 | BACKLOG | Phase 5 | Results recorded |
 | NAI-020 | Nigerian language evaluation | Team | — | 11 | BACKLOG | Phase 5 | Per-model capability report |
 | NAI-021 | IoT/robotics integration layer | Team | — | 12 | BACKLOG | Phase 10 | Device auth and emergency stop |
@@ -45,3 +48,4 @@ Status values: BACKLOG · TODO · IN PROGRESS · IN REVIEW · TESTING · BLOCKED
 - Sesame tasks remain isolated from application code; see `third_party/csm/` and `nai-runtime/text_to_speech/sesame/`.
 - Phase 3 physical microphone permission could not be granted by the embedded browser; synthetic local speech through the real recording pipeline is documented in `reports/browser_phase3.json`.
 - Phase 7 browser verification used mock AI/STT providers because no inference was under test; see `reports/browser_phase7.json`.
+- Phase 8 browser verification used mock AI/STT providers for the same reason; no LLM planner was active and no text or speech inference was under test. See `reports/browser_phase8.json`.

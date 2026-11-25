@@ -2,7 +2,7 @@
 
 NAI is a locally hosted, privacy-focused AI assistant. The long-term goal is a natural voice assistant built from independently upgradeable components: speech recognition, a local language model, conversation memory, controlled task execution, and **Sesame CSM** for speech generation.
 
-> **Current state (2026-11-25):** Phases 0–3 and Phase 7 are complete for the implemented scope: local text inference with Ollama, web chat/history/settings/status, local English speech recognition with whisper.cpp, and per-user memory/retention controls are verified. Sesame speech generation, the complete audible voice loop, wake word, task execution, Nigerian-language evaluation, and device integration are **not** operational. Do not treat UI placeholders as completed features.
+> **Current state (2026-11-25):** Phases 0–3, 7, and 8 are complete for the implemented scope: local text inference with Ollama, web chat/history/settings/status, local English speech recognition with whisper.cpp, per-user memory/retention controls, and explicit allow-listed task execution are verified. Sesame speech generation, the complete audible voice loop, wake word, automatic LLM-driven tool planning, Nigerian-language evaluation, and device integration are **not** operational. Do not treat UI placeholders as completed features.
 
 ## Design principles
 
@@ -56,6 +56,8 @@ For real local generation, install Ollama, pull `qwen3:4b`, and set `NAI_AI_PROV
 The browser records microphone audio with MediaRecorder, decodes and resamples it to 16 kHz mono WAV, and posts it to `POST /api/v1/speech/transcribe`. Uploads are authenticated and limited to 16-bit PCM WAV, 30 seconds, and 12 MB. Raw audio is never persisted; only metadata is audited. The embedded verification browser denied OS microphone permission, so that flow was verified with a synthetic local speech stream through the real recording pipeline.
 
 Phase 7 adds authenticated per-user settings and memory endpoints with retention controls. Users can disable memory writes, set a retention window, add/edit/delete entries, purge expired entries, and clear all their own memories. Every query is ownership-scoped; audit records contain IDs, types, counts, and changed field names, never memory content. See `docs/api/API.md` and `reports/browser_phase7.json`.
+
+Phase 8 adds an explicit task allow-list at `/tasks`: `clock`, `calculate`, `conversation.summary`, `reminder.create`, and `note.create`. Read-only tools complete immediately; mutating tools are staged and do not change anything until a separate confirmation is submitted. There is no shell, arbitrary Python, unrestricted database access, or automatic LLM-driven tool execution. Arithmetic uses a bounded AST evaluator rather than `eval`, pending confirmations are bounded per user, and task audits remain metadata-only. See `nai-runtime/task_engine/README.md`, `docs/api/API.md`, and `reports/browser_phase8.json`.
 
 ## Sesame CSM
 

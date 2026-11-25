@@ -10,6 +10,9 @@ import type {
   MemoryUpdateInput,
   MessageRecord,
   STTHealthResponse,
+  TaskCreateInput,
+  TaskRecord,
+  ToolCatalog,
   TranscriptionResponse,
   User,
   UserSettings,
@@ -224,6 +227,42 @@ export async function purgeMemories(token: string): Promise<MemoryPurgeResult> {
 export async function clearMemories(token: string): Promise<MemoryBulkResult> {
   return apiFetch<MemoryBulkResult>("/api/v1/memories/clear", {
     method: "POST",
+    headers: authHeaders(token),
+  });
+}
+
+export async function getTaskTools(token: string): Promise<ToolCatalog> {
+  return apiFetch<ToolCatalog>("/api/v1/tasks/tools", {
+    headers: authHeaders(token),
+  });
+}
+
+export async function listTasks(token: string): Promise<TaskRecord[]> {
+  return apiFetch<TaskRecord[]>("/api/v1/tasks", { headers: authHeaders(token) });
+}
+
+export async function createTask(
+  token: string,
+  input: TaskCreateInput,
+): Promise<TaskRecord> {
+  return apiFetch<TaskRecord>("/api/v1/tasks", {
+    method: "POST",
+    headers: authHeaders(token),
+    body: JSON.stringify(input),
+  });
+}
+
+export async function confirmTask(token: string, taskId: string): Promise<TaskRecord> {
+  return apiFetch<TaskRecord>(`/api/v1/tasks/${encodeURIComponent(taskId)}/confirm`, {
+    method: "POST",
+    headers: authHeaders(token),
+    body: JSON.stringify({ confirm: true }),
+  });
+}
+
+export async function cancelTask(token: string, taskId: string): Promise<void> {
+  await apiFetch<void>(`/api/v1/tasks/${encodeURIComponent(taskId)}`, {
+    method: "DELETE",
     headers: authHeaders(token),
   });
 }

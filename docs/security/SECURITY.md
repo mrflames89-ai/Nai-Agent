@@ -25,6 +25,11 @@ NAI is a multi-user local server with access to personal conversations and, even
 - Disabling memory blocks create/update while preserving read/delete/purge/clear so users can remove stored data.
 - Memory audits use an explicit metadata whitelist and a sensitive-key deny-list; content, text, tokens, passwords, transcripts, and audio are never written to audit details.
 - `audio_storage_enabled` is read-only false; no raw audio retention path exists.
+- Task execution uses a fixed runtime allow-list; every tool name and argument is validated before planning or execution.
+- `calculate` uses a bounded AST evaluator with depth/length/magnitude limits instead of `eval`; there is no shell, arbitrary Python, or unrestricted database access path.
+- Mutating tools are staged as pending records and execute only after a separate authenticated `{"confirm": true}` request; cancel and confirm clear stored payloads.
+- Pending confirmations are bounded per user, task records are ownership-scoped, cross-user IDs return 404, and stored side effects are revalidated on confirmation.
+- Task audits and list responses expose metadata/results only; reminder and note content is never returned from stored payloads or written to audit details.
 
 ## Controls still required before production
 
@@ -32,7 +37,7 @@ NAI is a multi-user local server with access to personal conversations and, even
 - PostgreSQL hardening, backup encryption, and retention enforcement.
 - Formal dependency vulnerability scanning.
 - Strict session rotation and CSRF strategy for cookie-authenticated state changes.
-- Prompt-injection testing and explicit tool allow-listing before Phase 8.
+- Prompt-injection testing before enabling any future LLM-driven tool planner (Phase 8 tools currently require explicit invocation).
 - Device authentication, authorization, and emergency stop before Phase 12.
 - Consent verification for any voice adaptation/cloning.
 - User-visible microphone permission for future voice-adaptation features; raw-audio non-storage is implemented for Phase 3 STT, and memory-retention controls are implemented for Phase 7, but both must be re-reviewed before any voice cloning.

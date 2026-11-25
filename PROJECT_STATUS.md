@@ -1,6 +1,6 @@
 # NAI — Project Status
 
-_Last updated: 2026-11-25 after Phase 7 (Memory) verification._
+_Last updated: 2026-11-25 after Phase 8 (allow-listed task execution) verification._
 
 ## Current phase
 
@@ -16,9 +16,11 @@ _Last updated: 2026-11-25 after Phase 7 (Memory) verification._
 
 **Phase 7 — Memory (COMPLETED — verified with authenticated per-user APIs, retention controls, and browser evidence)**
 
+**Phase 8 — Task Execution (COMPLETED — verified with an explicit allow-list, staged confirmation, and browser evidence)**
+
 ## Current milestone
 
-Phase 7 memory and retention controls are implemented and accepted: authenticated settings/memory APIs, ownership-scoped CRUD, retention filtering/purge/clear, disabled-write controls, metadata-only audits, 43 passing backend/runtime tests, frontend typecheck/build, and browser verification with mock providers. No LLM inference was under test in that browser run; the mock providers are explicitly recorded in `reports/browser_phase7.json`. Speech recognition from Phase 3 remains accepted with the documented physical-microphone limitation.
+Phase 8 allow-listed task execution is implemented and accepted: five explicit tools, bounded AST arithmetic, immediate read-only results, staged mutating actions requiring a separate `{"confirm": true}` request, cancellation, ownership isolation, bounded pending records, payload clearing, metadata-only audits, 54 passing backend/runtime tests, frontend typecheck/build, and browser verification with mock providers. No LLM planner selected tools and no inference was under test; the mock configuration is explicitly recorded in `reports/browser_phase8.json`. Phase 7 memory and Phase 3 speech recognition remain accepted with their documented mock-provider and physical-microphone limitations.
 
 ## Completed
 
@@ -37,16 +39,17 @@ Phase 7 memory and retention controls are implemented and accepted: authenticate
 - Ollama v0.40.18 installed from the verified signed installer; `qwen3:4b` pulled and verified (ID `359d7dd4bcda`, 2.5 GB, Q4_K_M, Apache-2.0).
 - Phase 4: non-generating readiness diagnostic (`scripts/check_sesame_readiness.py`) records six concrete blockers in `reports/sesame_readiness.json`; no dependencies, weights, example run, or audio are claimed.
 - Phase 7: settings and memory APIs, per-user ownership, retention controls, metadata-only audits, and management UI; browser evidence in `reports/browser_phase7.json`.
-- Tests: **43 passed, 1 warning in 7.32s**; Next.js typecheck and production build succeeded. See `TEST_REPORT.md`.
+- Phase 8: runtime tool allow-list, bounded arithmetic, authenticated task APIs with staged confirmation/cancel, per-user task history, metadata-only audits, `/tasks` UI, and browser evidence in `reports/browser_phase8.json`.
+- Tests: **54 passed, 1 warning in 9.54s**; Next.js typecheck and production build succeeded with 10 static pages. See `TEST_REPORT.md`.
 
 ## In progress
 
-- Reassessing Phase 8 allow-listed task execution after the Phase 7 commit; Sesame-controlled phases remain blocked.
+- No implementation phase is currently in progress. Sesame-controlled phases remain blocked.
 
 ## Pending
 
 - Sesame standalone example run and resource measurement.
-- Complete voice pipeline, wake word, controlled task execution, performance/load testing, Nigerian languages, IoT/robotics.
+- Complete voice pipeline, wake word, automatic LLM-driven tool planning, performance/load testing, Nigerian languages, IoT/robotics.
 
 ## Blockers
 
@@ -59,15 +62,16 @@ Phase 7 memory and retention controls are implemented and accepted: authenticate
 
 ## Latest working build
 
-- Backend/runtime tests: `.\.venv\Scripts\python.exe -m pytest backend/tests nai-runtime/text_to_speech/tests -q` → **43 passed, 1 warning**.
+- Backend/runtime tests: `.\.venv\Scripts\python.exe -m pytest backend/tests nai-runtime/text_to_speech/tests nai-runtime/task_engine/tests -q` → **54 passed, 1 warning in 9.54s**.
 - Live backend checks: `scripts/live_integration_check.py` → **12/12 passed** with `NAI_AI_PROVIDER=ollama`.
 - Live STT checks: `scripts/live_stt_check.py` → **11/11 passed** with `NAI_STT_PROVIDER=whisper_cpp`.
 - STT evaluation: `scripts/evaluate_stt.py --model base.en --model small.en` → base.en WER 8.1% / RTF 0.592; small.en WER 8.94% / RTF 2.352.
-- Frontend: `npm.cmd run typecheck` clean; `npm.cmd run build` succeeded with 9 static pages.
+- Frontend: `npm.cmd run typecheck` clean; `npm.cmd run build` succeeded with 10 static pages including `/tasks`.
 - Browser flow against the live backend: status panel shows `whisper_cpp/base.en`; registration; real transcription; editable draft; streamed Ollama answer `Paris`; manual stop/cancel; no console errors.
 - Phase 7 browser flow: settings retention save, memory create/inline-edit/delete, disabled-memory controls, purge, clear, unauthenticated 401, and second-user isolation.
+- Phase 8 browser flow: tool catalog, immediate calculation, staged reminder, cancel, explicit confirm, unauthenticated 401, second-user isolation, and no application console errors.
 - Text chat and speech recognition respond end-to-end through real local providers; voice generation is intentionally disabled.
 
 ## Next milestone
 
-Reassess and implement Phase 8 allow-listed task execution, then keep Sesame CSM compatibility (SESAME-02/03) and the complete voice pipeline blocked until real audio generation is verified. Phase 3 was not accepted on mock STT evidence; no speech generation claim is made.
+Reassess Phase 9 role-model scope and Phase 10 performance prerequisites while keeping Sesame CSM compatibility (SESAME-02/03) and the complete voice pipeline blocked until real audio generation is verified. Phase 8 is accepted only for explicit allow-listed tools; no automatic LLM command execution is claimed. Phase 3 was not accepted on mock STT evidence; no speech generation claim is made.

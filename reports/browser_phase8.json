@@ -1,0 +1,65 @@
+{
+  "generated_at": "2026-11-25",
+  "browser": "Embedded Chromium (OpenCode desktop) against http://127.0.0.1:3000 and backend http://127.0.0.1:8000",
+  "backend_configuration": {
+    "ai_provider": "mock",
+    "stt_provider": "mock"
+  },
+  "scope": "Phase 8 allow-listed task execution. No text or speech inference was under test; mock providers are explicitly disclosed and are not acceptance evidence for Ollama or whisper.cpp.",
+  "checks": [
+    {
+      "check": "header_navigation_and_tool_catalog",
+      "passed": true,
+      "detail": "The Tasks link opened /tasks. GET /api/v1/tasks/tools returned HTTP 200 with exactly clock, calculate, conversation.summary, reminder.create, and note.create; mutating tools were marked as requiring confirmation."
+    },
+    {
+      "check": "read_only_tool_immediate_result",
+      "passed": true,
+      "detail": "Running calculate completed immediately with HTTP 201 and showed a completed history row with a numeric result."
+    },
+    {
+      "check": "sensitive_tool_staged_not_applied",
+      "passed": true,
+      "detail": "Submitting reminder.create returned HTTP 201 with status awaiting_confirmation, showed the explicit confirmation panel, and did not display a completed result until confirmation."
+    },
+    {
+      "check": "cancel_pending_task",
+      "passed": true,
+      "detail": "Cancel returned HTTP 204; the confirmation panel disappeared and the history row changed to cancelled."
+    },
+    {
+      "check": "explicit_confirm_applies_once",
+      "passed": true,
+      "detail": "A second staged reminder was confirmed with HTTP 200; the history row changed to completed and displayed a created resource ID."
+    },
+    {
+      "check": "unauthenticated_task_access",
+      "passed": true,
+      "detail": "A fetch to GET /api/v1/tasks with credentials omitted returned HTTP 401 and 'Authentication required'. This deliberate probe was the only source of a console 401 entry."
+    },
+    {
+      "check": "second_user_isolation",
+      "passed": true,
+      "detail": "A second registered browser user loaded the same tool catalog but saw 'No tasks yet.' rather than the first user's task history."
+    },
+    {
+      "check": "browser_console_errors",
+      "passed": true,
+      "detail": "No application console errors were observed during registration, tool loading, read-only execution, staging, cancellation, confirmation, or the second-user flow."
+    }
+  ],
+  "network_evidence": [
+    "GET /api/v1/tasks/tools → 200",
+    "GET /api/v1/tasks → 200",
+    "POST /api/v1/tasks (calculate) → 201 completed",
+    "POST /api/v1/tasks (reminder.create) → 201 awaiting_confirmation",
+    "DELETE /api/v1/tasks/{id} → 204 cancelled",
+    "POST /api/v1/tasks/{id}/confirm → 200 completed",
+    "GET /api/v1/tasks without authentication → 401"
+  ],
+  "limitations": [
+    "The backend ran with NAI_AI_PROVIDER=mock and NAI_STT_PROVIDER=mock. No LLM or STT inference was under test.",
+    "The UI exposes one pending confirmation at a time; the backend still bounds each user to NAI_TASK_MAX_PENDING pending records.",
+    "No session token, password, reminder/note text, raw audio, database file, or model weight is included in this report or committed to the repository."
+  ]
+}

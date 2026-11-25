@@ -104,3 +104,35 @@ export interface MemoryBulkResult {
 export interface MemoryPurgeResult extends MemoryBulkResult {
   retention_days: number;
 }
+
+export interface ToolParameterDefinition {
+  type: string;
+  required: boolean;
+  description: string;
+}
+
+export interface ToolDefinition {
+  name: string;
+  description: string;
+  requires_confirmation: boolean;
+  parameters: Record<string, ToolParameterDefinition>;
+}
+
+export interface ToolCatalog {
+  tools: ToolDefinition[];
+}
+
+export interface TaskRecord {
+  id: string;
+  tool: string;
+  status: string;
+  requires_confirmation: boolean;
+  result: Record<string, unknown> | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TaskCreateInput {
+  tool: string;
+  arguments: Record<string, unknown>;
+}

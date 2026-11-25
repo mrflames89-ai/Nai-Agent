@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -246,3 +246,43 @@ class MemoryBulkResult(BaseModel):
 
 class MemoryPurgeResult(MemoryBulkResult):
     retention_days: int
+
+
+class ToolParameterRead(BaseModel):
+    type: str
+    required: bool
+    description: str
+
+
+class ToolDefinitionRead(BaseModel):
+    name: str
+    description: str
+    requires_confirmation: bool
+    parameters: dict[str, ToolParameterRead]
+
+
+class ToolCatalogRead(BaseModel):
+    tools: list[ToolDefinitionRead]
+
+
+class TaskCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    tool: str = Field(min_length=1, max_length=64)
+    arguments: dict[str, Any] = Field(default_factory=dict)
+
+
+class TaskConfirm(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    confirm: Literal[True]
+
+
+class TaskRead(ORMModel):
+    id: str
+    tool: str
+    status: str
+    requires_confirmation: bool
+    result: dict[str, Any] | None = None
+    created_at: datetime
+    updated_at: datetime

@@ -71,6 +71,9 @@ class Settings(BaseSettings):
     stt_rate_limit: int = 20
     stt_rate_window_seconds: int = 60
 
+    # Phase 8 task engine: bounded explicit-confirmation queue.
+    task_max_pending: int = 10
+
     @model_validator(mode="after")
     def validate_runtime_limits(self) -> "Settings":
         positive = {
@@ -80,6 +83,7 @@ class Settings(BaseSettings):
             "whisper_timeout_seconds": self.whisper_timeout_seconds,
             "whisper_threads": self.whisper_threads,
             "tts_provider_timeout": self.sesame_timeout_seconds,
+            "task_max_pending": self.task_max_pending,
         }
         for name, value in positive.items():
             if value <= 0:

@@ -12,7 +12,7 @@ Phases are deliberately incremental. A phase is not complete until its acceptanc
 | 5 | Complete Voice Pipeline | Phases 3 + 4 | Mic → STT → LLM → Sesame → audible answer | BLOCKED (Sesame generation unverified) |
 | 6 | Wake Word | Phase 5, openWakeWord | "Hey NAI" activation tested; false activations measured | BACKLOG |
 | 7 | Memory | Phases 1 + 2 | Per-user memory store/retrieve, permissions, retention controls | COMPLETED (verified 2026-11-25) |
-| 8 | Task Execution | Phase 7 | Allow-listed tools only; confirmation for sensitive actions | BACKLOG |
+| 8 | Task Execution | Phase 7 | Allow-listed tools only; confirmation for sensitive actions | COMPLETED (verified 2026-11-25) |
 | 9 | Multi-User | Phase 2 | Roles, isolation tests, session protection | PARTIAL (auth/isolation verified; role model not implemented) |
 | 10 | Performance | Phase 5 | Queue, concurrency limits, load tests, resource monitoring | BACKLOG |
 | 11 | Nigerian Languages | Phase 5 | Independent STT/NLU/TTS evaluation per language | BACKLOG |
@@ -21,6 +21,8 @@ Phases are deliberately incremental. A phase is not complete until its acceptanc
 Phase 3 acceptance used locally synthesized English speech through the real browser recording pipeline, authenticated upload, whisper.cpp, and Ollama. The embedded browser denied `getUserMedia` permission, so physical microphone capture remains a documented tool limitation rather than a claimed verification. See `TEST_REPORT.md` and `reports/browser_phase3.json`.
 
 Phase 7 acceptance used authenticated per-user settings and memory endpoints, retention filtering/purge/clear, disabled-write controls, cross-user isolation, metadata-only audits, 43 passing backend/runtime tests, frontend typecheck/build, and browser verification with mock providers. The mock configuration was used only because no inference was under test; it is not real-provider evidence. See `TEST_REPORT.md` and `reports/browser_phase7.json`.
+
+Phase 8 acceptance used an explicit runtime allow-list, bounded arithmetic evaluation, immediate read-only tools, staged side effects with separate authenticated confirmation, cancellation, ownership isolation, bounded pending records, metadata-only audits, 54 passing backend/runtime tests, frontend typecheck/build, and browser verification with mock providers. No LLM planner selected tools, and no text or speech inference was under test; the mock configuration is not real-provider evidence. See `TEST_REPORT.md` and `reports/browser_phase8.json`.
 
 ## Dedicated Sesame track
 

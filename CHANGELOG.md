@@ -2,6 +2,35 @@
 
 ## 2026-11-25
 
+### Phase 8 — Allow-listed task execution (completed)
+
+#### Added
+
+- `nai-runtime/task_engine/tools.py` with an explicit five-tool allow-list: `clock`, `calculate`, `conversation.summary`, `reminder.create`, and `note.create`.
+- Bounded AST arithmetic evaluation: no `eval`, arbitrary Python, shell commands, or unrestricted database access.
+- `GET /api/v1/tasks/tools`, `GET /api/v1/tasks`, `POST /api/v1/tasks`, `POST /api/v1/tasks/{id}/confirm`, and `DELETE /api/v1/tasks/{id}`, all authenticated and scoped to the current user.
+- Two-stage execution: read-only tools complete immediately; mutating tools are staged as pending `TaskRecord` rows and execute only after a separate `{"confirm": true}` request.
+- `/tasks` page with tool selection, argument forms, explicit confirmation/cancel control, and per-user history.
+- `backend/tests/test_tasks.py`, `nai-runtime/task_engine/tests/test_tools.py`, and `reports/browser_phase8.json`.
+
+#### Changed
+
+- Stored side-effect payloads are revalidated through the allow-list on confirmation and cleared after confirm or cancel; list responses never expose stored payloads or arguments.
+- Each user is bounded to `NAI_TASK_MAX_PENDING` pending confirmations; failed confirmations are committed before the error is raised so tasks cannot remain stuck as `running`.
+- Task audit records contain only tool name, status, confirmation requirement, target ID, and correlation metadata; no reminder/note content is audited.
+
+#### Verified
+
+- Backend/runtime tests: **54 passed, 1 warning in 9.54s**.
+- `npm.cmd run typecheck` clean; `npm.cmd run build` succeeded with 10 static pages including `/tasks`.
+- Browser checks covered the tool catalog, immediate calculation, staged reminder, cancel, explicit confirm, unauthenticated 401, second-user isolation, and no application console errors.
+- Browser backend used `NAI_AI_PROVIDER=mock` and `NAI_STT_PROVIDER=mock`; no text or speech inference was under test.
+
+#### Known limitations
+
+- Tools must be invoked explicitly; no LLM-driven planner automatically selects tools from conversation text.
+- The UI exposes one pending confirmation at a time; the backend still bounds each user to `NAI_TASK_MAX_PENDING` pending records.
+
 ### Phase 7 — Memory and retention controls (completed)
 
 #### Added
