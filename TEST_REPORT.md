@@ -1,6 +1,6 @@
 # NAI — Test Report
 
-_Last updated 2026-11-25 after Phase 8 (allow-listed task execution) verification._
+_Last updated 2026-11-25 after Phase 9 (multi-user roles and sessions) verification._
 
 No result below is claimed unless the command was actually executed on this host.
 
@@ -55,7 +55,7 @@ Command:
 .\.venv\Scripts\python.exe -m pytest backend/tests nai-runtime/text_to_speech/tests nai-runtime/task_engine/tests -q
 ```
 
-Result: **54 passed, 1 warning in 9.54s** on the final Phase 8 verification run. Earlier runs were 43 passed (Phase 7), 35 passed (Phase 4 readiness), 22 passed after production guards, and 33 passed after Phase 3 STT tests.
+Result: **58 passed, 1 warning in 12.24s** on the final Phase 9 verification run. Earlier runs were 54 passed (Phase 8), 43 passed (Phase 7), 35 passed (Phase 4 readiness), 22 passed after production guards, and 33 passed after Phase 3 STT tests.
 
 The warning is a `StarletteDeprecationWarning` recommending `httpx2` for `TestClient`; it did not affect results.
 
@@ -73,6 +73,7 @@ Covered:
 - Sesame readiness diagnostics: pinned checkout check, CUDA/Python/ffmpeg/HF-cache detection, boolean-only token presence, blocker recording, and no audio generation.
 - Phase 7: authenticated settings defaults/updates, user-owned memory CRUD, retention filtering/purge/clear, disabled-memory write blocks, cross-user 404 isolation, source-message ownership, request validation, metadata-only audits, unauthenticated 401s, and concurrent first-use settings creation.
 - Phase 8: allow-listed tool discovery, bounded AST arithmetic, argument validation, immediate read-only execution, staged side effects, explicit confirmation, double-conflict/cancel behaviour, cross-user 404 isolation, pending bounds, payload clearing, and metadata-only audits.
+- Phase 9: server-side admin bootstrap, role enforcement, self-update conflict, session listing/revocation, current-session protection, revoked-token rejection, and Bearer-header precedence over a stale cookie.
 
 Resolved during this session:
 
@@ -101,7 +102,7 @@ No browser console errors were observed. **This does not satisfy Sprint 2 accept
 
 Commands: `npm.cmd run typecheck` and `npm.cmd run build`.
 
-Result: typecheck clean; build succeeded with Next.js 15.5.29. Ten static pages were generated, including `/tasks` alongside `/`, `/_not-found`, `/chat`, `/login`, `/register`, `/settings`, and `/status`. No application console errors were observed in the Phase 2, Phase 3, Phase 7, or Phase 8 browser flows. The Phase 7 settings page was rechecked after replacing native dialogs; no `prompt()` error remained in the final inline-edit flow. The only console 401 in Phase 8 came from a deliberate unauthenticated task-access probe.
+Result: typecheck clean; build succeeded with Next.js 15.5.29. Eleven static pages were generated, including `/admin` and `/tasks` alongside `/`, `/_not-found`, `/chat`, `/login`, `/register`, `/settings`, and `/status`. No application console errors were observed in the final Phase 2, Phase 3, Phase 7, Phase 8, or Phase 9 browser flows. The Phase 7 settings page was rechecked after replacing native dialogs; no `prompt()` error remained in the final inline-edit flow. Earlier deliberate non-admin 403 probes during Phase 9 verification are recorded as deliberate probes, not application faults.
 
 ## Installed dependency versions observed
 
@@ -291,6 +292,18 @@ Full evidence: `reports/browser_phase8.json`. The backend ran with `NAI_AI_PROVI
 - A second staged reminder was confirmed with HTTP 200, changed to `completed`, and returned a created resource ID.
 - A deliberate `GET /api/v1/tasks` probe without credentials returned HTTP 401. A second registered user saw their own empty task history rather than the first user's tasks.
 - No application console errors were observed. No session token, password, reminder/note text, raw audio, database file, or model weight was written to the report or repository.
+
+## Phase 9 roles and sessions browser verification (executed)
+
+Full evidence: `reports/browser_phase9.json`. The backend ran with `NAI_AI_PROVIDER=mock` and `NAI_STT_PROVIDER=mock`; role and session controls do not perform text or speech inference, so the mock configuration is not real-provider acceptance evidence. The frontend ran at `http://127.0.0.1:3000`.
+
+- A registration using the server-configured bootstrap email returned `role=admin`; a normal registration returned `role=user`.
+- The admin session saw the Admin header link and `GET /api/v1/admin/users` returned HTTP 200 with the user list. A non-admin session had no Admin link and a direct API request returned HTTP 403 with `Admin role required`.
+- The administrator's own row had Role, Access, and Save disabled; direct self-update is rejected by the API with HTTP 409.
+- Changing another user's role to admin and toggling their access to disabled then active produced three HTTP 200 PATCH responses with the expected field values.
+- A user with two browser sessions saw one marked `current` (Revoke disabled) and one older session (Revoke enabled). Revoking the older session returned HTTP 204, updated the row to `revoked`, and a direct fetch with that token returned HTTP 401.
+- During verification a stale shared cookie was observed taking precedence over an explicit bearer token. `extract_token()` was changed to prefer the Authorization header and a regression test was added; the final browser flows used the corrected build.
+- No session token, password, or test-user content was written to the report or repository.
 
 ## Not yet verified
 

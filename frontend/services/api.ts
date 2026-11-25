@@ -1,4 +1,6 @@
 import type {
+  AdminUser,
+  AdminUserUpdate,
   AIHealthResponse,
   AuthResponse,
   ConversationSummary,
@@ -9,6 +11,7 @@ import type {
   MemoryRecord,
   MemoryUpdateInput,
   MessageRecord,
+  SessionRecord,
   STTHealthResponse,
   TaskCreateInput,
   TaskRecord,
@@ -75,10 +78,12 @@ export function storedToken(): string | null {
 
 export function saveToken(token: string): void {
   window.sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
+  window.dispatchEvent(new Event("nai-auth-changed"));
 }
 
 export function clearToken(): void {
   window.sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+  window.dispatchEvent(new Event("nai-auth-changed"));
 }
 
 export async function register(input: {
@@ -264,5 +269,36 @@ export async function cancelTask(token: string, taskId: string): Promise<void> {
   await apiFetch<void>(`/api/v1/tasks/${encodeURIComponent(taskId)}`, {
     method: "DELETE",
     headers: authHeaders(token),
+  });
+}
+
+export async function listSessions(token: string): Promise<SessionRecord[]> {
+  return apiFetch<SessionRecord[]>("/api/v1/auth/sessions", {
+    headers: authHeaders(token),
+  });
+}
+
+export async function revokeSession(token: string, sessionId: string): Promise<void> {
+  await apiFetch<void>(`/api/v1/auth/sessions/${encodeURIComponent(sessionId)}`, {
+    method: "DELETE",
+    headers: authHeaders(token),
+  });
+}
+
+export async function listAdminUsers(token: string): Promise<AdminUser[]> {
+  return apiFetch<AdminUser[]>("/api/v1/admin/users", {
+    headers: authHeaders(token),
+  });
+}
+
+export async function updateAdminUser(
+  token: string,
+  userId: string,
+  patch: AdminUserUpdate,
+): Promise<AdminUser> {
+  return apiFetch<AdminUser>(`/api/v1/admin/users/${encodeURIComponent(userId)}`, {
+    method: "PATCH",
+    headers: authHeaders(token),
+    body: JSON.stringify(patch),
   });
 }

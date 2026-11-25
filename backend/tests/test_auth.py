@@ -63,3 +63,27 @@ def test_validation_rejects_weak_password(client) -> None:
         json={"email": _email(), "password": "short", "display_name": "Tester"},
     )
     assert response.status_code == 422
+
+
+def test_authorization_header_takes_precedence_over_cookie(client) -> None:
+    first_email = _email()
+    first = client.post(
+        "/api/v1/auth/register",
+        json={"email": first_email, "password": "a-long-test-password", "display_name": "First"},
+    )
+    assert first.status_code == 201
+    first_token = first.json()["access_token"]
+
+    second_email = _email()
+    second = client.post(
+        "/api/v1/auth/register",
+        json={"email": second_email, "password": "a-long-test-password", "display_name": "Second"},
+    )
+    assert second.status_code == 201
+
+    assert client.get("/api/v1/auth/me").json()["email"] == second_email
+    explicit = client.get(
+        "/api/v1/auth/me", headers={"Authorization": f"Bearer {first_token}"}
+    )
+    assert explicit.status_code == 200
+    assert explicit.json()["email"] == first_email

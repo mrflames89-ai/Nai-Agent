@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 _EMAIL = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 _MEMORY_TYPES = frozenset({"fact", "preference", "instruction", "note"})
+UserRole = Literal["user", "admin"]
 
 
 def _normalise_memory_type(value: str) -> str:
@@ -59,8 +60,42 @@ class UserPublic(ORMModel):
     id: str
     email: str
     display_name: str
-    role: str
+    role: UserRole
     created_at: datetime
+
+
+class AdminUserRead(ORMModel):
+    id: str
+    email: str
+    display_name: str
+    role: UserRole
+    is_active: bool
+    created_at: datetime
+
+
+class AdminUserUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    role: UserRole | None = None
+    is_active: bool | None = None
+
+    @model_validator(mode="after")
+    def require_at_least_one_field(self) -> "AdminUserUpdate":
+        if not self.model_fields_set:
+            raise ValueError("at least one field must be provided")
+        if "role" in self.model_fields_set and self.role is None:
+            raise ValueError("role cannot be null")
+        if "is_active" in self.model_fields_set and self.is_active is None:
+            raise ValueError("is_active cannot be null")
+        return self
+
+
+class SessionRead(BaseModel):
+    id: str
+    created_at: datetime
+    expires_at: datetime
+    revoked_at: datetime | None
+    is_current: bool
 
 
 class AuthResponse(UserPublic):

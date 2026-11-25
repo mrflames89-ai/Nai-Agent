@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdminLink } from "./AdminLink";
 import { ThemeToggle } from "./ThemeToggle";
 
 export function Header() {
@@ -15,6 +16,7 @@ export function Header() {
         <nav className="flex items-center gap-3 text-sm sm:gap-5">
           <Link href="/chat" className="hover:text-accent">Chat</Link>
           <Link href="/tasks" className="hover:text-accent">Tasks</Link>
+          <AdminLink />
           <Link href="/status" className="hidden hover:text-accent sm:inline">Status</Link>
           <Link href="/settings" className="hidden hover:text-accent sm:inline">Settings</Link>
           <ThemeToggle />

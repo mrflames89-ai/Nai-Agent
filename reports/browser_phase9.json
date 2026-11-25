@@ -1,0 +1,78 @@
+{
+  "generated_at": "2026-11-25",
+  "browser": "Embedded Chromium (OpenCode desktop) against http://127.0.0.1:3000 and backend http://127.0.0.1:8000",
+  "backend_configuration": {
+    "ai_provider": "mock",
+    "stt_provider": "mock",
+    "bootstrap_admin_note": "NAI_BOOTSTRAP_ADMIN_EMAILS was configured for the backend process; bootstrap is server-side only."
+  },
+  "scope": "Phase 9 administrator roles and session management. No text or speech inference was under test; mock providers are explicitly disclosed and are not acceptance evidence for Ollama or whisper.cpp.",
+  "checks": [
+    {
+      "check": "bootstrap_admin_registration",
+      "passed": true,
+      "detail": "A browser registration using the configured bootstrap email returned role=admin in /api/v1/auth/me and from POST /api/v1/auth/register. No client field can assign the admin role."
+    },
+    {
+      "check": "admin_link_and_user_list",
+      "passed": true,
+      "detail": "After admin authentication the header showed Admin. Navigating to /admin rendered the user list from GET /api/v1/admin/users (HTTP 200)."
+    },
+    {
+      "check": "self_controls_disabled",
+      "passed": true,
+      "detail": "The administrator's own row had both selects and Save disabled, matching the backend 409 rule against self-modification."
+    },
+    {
+      "check": "role_update_via_ui",
+      "passed": true,
+      "detail": "Changing a non-admin user's Role select to admin and clicking Save produced PATCH /api/v1/admin/users/{id} HTTP 200 with role=admin and the notice 'Updated Phase9 Final Admin.'"
+    },
+    {
+      "check": "access_toggle_via_ui",
+      "passed": true,
+      "detail": "Changing a non-admin user's Access select to disabled and back to active produced two HTTP 200 PATCH responses with is_active=false then true; only field names are audited."
+    },
+    {
+      "check": "non_admin_role_gate",
+      "passed": true,
+      "detail": "A non-admin browser session had no Admin header link. A direct fetch of GET /api/v1/admin/users with that session returned HTTP 403 and 'Admin role required'."
+    },
+    {
+      "check": "session_listing",
+      "passed": true,
+      "detail": "A user with two active browser sessions saw two rows in Settings: one marked current with Revoke disabled, and one older session with Revoke enabled."
+    },
+    {
+      "check": "session_revoke_via_ui",
+      "passed": true,
+      "detail": "Clicking Revoke on the older session produced DELETE /api/v1/auth/sessions/{id} with HTTP 204, refreshed the list to show 'revoked', and displayed 'Session revoked. Its token can no longer authenticate.' The current session's Revoke button remained disabled."
+    },
+    {
+      "check": "revoked_token_rejected",
+      "passed": true,
+      "detail": "A direct server-side fetch using the revoked session token returned HTTP 401 'Authentication required' from GET /api/v1/auth/me."
+    },
+    {
+      "check": "browser_console_errors",
+      "passed": true,
+      "detail": "Final admin and session-management flows had no browser console errors. Earlier 403 console entries were deliberate non-admin probes during verification, not application faults."
+    }
+  ],
+  "network_evidence": [
+    "GET /api/v1/admin/users → 200 (admin)",
+    "PATCH /api/v1/admin/users/{id} role → 200",
+    "PATCH /api/v1/admin/users/{id} is_active=false → 200",
+    "PATCH /api/v1/admin/users/{id} is_active=true → 200",
+    "GET /api/v1/admin/users → 403 (non-admin)",
+    "GET /api/v1/auth/sessions → 200 (two sessions)",
+    "DELETE /api/v1/auth/sessions/{id} → 204 (older session)",
+    "GET /api/v1/auth/me with revoked token → 401"
+  ],
+  "implementation_note": "During browser verification a stale shared session cookie took precedence over an explicit Authorization header. extract_token() was changed to prefer the Bearer header and a regression test was added; this keeps per-tab frontend tokens authoritative.",
+  "limitations": [
+    "The backend ran with NAI_AI_PROVIDER=mock and NAI_STT_PROVIDER=mock. No LLM or STT inference was under test.",
+    "Session tokens, passwords, and test-user content are deliberately omitted from this report and are not committed.",
+    "Administrators are bootstrapped only from server environment configuration; no public self-assignment endpoint exists."
+  ]
+}

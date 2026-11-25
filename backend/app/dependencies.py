@@ -24,13 +24,10 @@ _UNAUTHORIZED = HTTPException(
 
 
 def extract_token(request: Request) -> str | None:
-    cookie = request.cookies.get(settings.session_cookie_name)
-    if cookie:
-        return cookie
     header = request.headers.get("authorization", "")
     if header.lower().startswith("bearer "):
         return header[7:].strip()
-    return None
+    return request.cookies.get(settings.session_cookie_name)
 
 
 async def authenticate_token(token: str | None, db: AsyncSession) -> User:
@@ -57,6 +54,14 @@ async def get_current_user(
 ) -> AsyncIterator[User]:
     user = await authenticate_token(extract_token(request), db)
     yield user
+
+
+def require_admin(user: User = Depends(get_current_user)) -> User:
+    """Require an authenticated user with the admin role."""
+
+    if user.role != "admin":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin role required")
+    return user
 
 
 async def get_ai_service(request: Request):

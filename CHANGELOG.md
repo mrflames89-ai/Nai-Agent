@@ -2,6 +2,34 @@
 
 ## 2026-11-25
 
+### Phase 9 — Multi-user roles and sessions (completed)
+
+#### Added
+
+- Server-side admin bootstrap from `NAI_BOOTSTRAP_ADMIN_EMAILS`; no client-facing role assignment.
+- `require_admin` dependency and role-restricted `GET /api/v1/admin/users` / `PATCH /api/v1/admin/users/{id}`.
+- `GET /api/v1/auth/sessions` and `DELETE /api/v1/auth/sessions/{session_id}` with current-session protection.
+- `/admin` page, role-gated header link that reacts to auth changes, and session management controls in `/settings`.
+- `backend/tests/test_admin.py`, Phase 9 auth regression tests, and `reports/browser_phase9.json`.
+
+#### Changed
+
+- Explicit `Authorization: Bearer` tokens now take precedence over a stale session cookie in `extract_token()`.
+- Administrators cannot modify their own account through the admin endpoint; doing so returns HTTP 409.
+- Revoking a session is immediately effective; the revoked token returns HTTP 401 on subsequent requests.
+
+#### Verified
+
+- Backend/runtime tests: **58 passed, 1 warning in 12.24s**.
+- `npm.cmd run typecheck` clean; `npm.cmd run build` succeeded with 11 static pages including `/admin`.
+- Browser checks covered bootstrap role, role-gated link, user list, self-controls, role/access updates, non-admin 403, session list/revoke, revoked-token 401, and no final-flow console errors.
+- Browser backend used `NAI_AI_PROVIDER=mock` and `NAI_STT_PROVIDER=mock`; no text or speech inference was under test.
+
+#### Known limitations
+
+- Admin bootstrapping depends on server environment configuration and registration/login with an exact listed email.
+- Session listing shows creation/expiry/revocation metadata but no device names.
+
 ### Phase 8 — Allow-listed task execution (completed)
 
 #### Added

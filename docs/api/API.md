@@ -2,7 +2,7 @@
 
 Base URL: `http://127.0.0.1:8000`
 
-Authentication uses an HTTP-only session cookie set by `POST /api/v1/auth/login`. Registration and login also return the opaque token as `access_token` so a separate-origin browser client can send `Authorization: Bearer <token>`. Session tokens are hashed in the database and can be revoked with logout.
+Authentication uses an HTTP-only session cookie set by `POST /api/v1/auth/login`. Registration and login also return the opaque token as `access_token` so a separate-origin browser client can send `Authorization: Bearer <token>`. When both are present, the explicit Bearer header takes precedence over the cookie. Session tokens are hashed in the database and can be revoked with logout or the session endpoint.
 
 ## Endpoints
 
@@ -41,6 +41,22 @@ Revokes the current session.
 ### `GET /api/v1/auth/me`
 
 Returns the authenticated user.
+
+### `GET /api/v1/auth/sessions`
+
+Lists the authenticated user's sessions with creation, expiry, revocation, and `is_current` metadata. No token values are returned.
+
+### `DELETE /api/v1/auth/sessions/{session_id}`
+
+Revokes one of the authenticated user's sessions. The current session cannot be revoked here and returns HTTP 409.
+
+### `GET /api/v1/admin/users`
+
+Requires the `admin` role. Lists all users with id, email, display name, role, active state, and creation time. Non-admins receive HTTP 403.
+
+### `PATCH /api/v1/admin/users/{user_id}`
+
+Requires the `admin` role. Body: `{ "role": "user" | "admin", "is_active": true | false }`. At least one field is required. Updating the authenticated administrator's own record returns HTTP 409. Only changed field names are audited.
 
 ### `POST /api/v1/chat`
 

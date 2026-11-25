@@ -11,7 +11,7 @@ Browser (Next.js)
    │  HTTPS/WS
    ▼
 NAI Backend Gateway (FastAPI)
-   ├── Auth / sessions / user isolation
+   ├── Auth / sessions / role-gated admin / user isolation
    ├── Conversation + message persistence
    ├── Rate limiting / validation / audit log
    ├── Allow-listed task engine (staged confirmation)
@@ -45,7 +45,7 @@ Backend and AI runtimes are separate processes. The Sesame service is internal-o
 | Service | Responsibility | Status |
 | --- | --- | --- |
 | Web client | Auth UI, chat, history, settings, status, task confirmation | Implemented for text/settings/memory/tasks; physical mic permission unverified |
-| Backend gateway | Auth, validation, routing, conversations, rate limits, audit | Implemented for active phases; production hardening still required |
+| Backend gateway | Auth, roles, sessions, validation, routing, conversations, rate limits, audit | Implemented for active phases; production hardening still required |
 | STT runtime | English audio → text | Verified with local whisper.cpp; physical mic capture unverified |
 | LLM runtime | Text generation/streaming via Ollama | Verified with local Ollama |
 | NLU/context | Intent handling and user context | Basic conversation context; no automatic tool planner |
@@ -65,6 +65,7 @@ Every user-owned row carries `user_id`. All repository queries must filter by th
 - Internal model services are not exposed to untrusted networks.
 - The LLM cannot execute shell commands or arbitrary SQL. Phase 8 tools are invoked explicitly from a fixed allow-list; mutating side effects require separate confirmation, and arithmetic uses a bounded AST evaluator rather than `eval`.
 - Auth endpoints have an in-process rate limit for development; production needs a shared limiter.
+- Admin role is assigned only server-side; every admin endpoint rechecks the role. Explicit bearer tokens take precedence over cookies.
 - Timeouts are required for all model-service calls.
 - Audio generation, when implemented, must include cleanup and correlation IDs.
 

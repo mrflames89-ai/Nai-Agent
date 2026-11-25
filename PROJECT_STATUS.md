@@ -1,6 +1,6 @@
 # NAI — Project Status
 
-_Last updated: 2026-11-25 after Phase 8 (allow-listed task execution) verification._
+_Last updated: 2026-11-25 after Phase 9 (multi-user roles and sessions) verification._
 
 ## Current phase
 
@@ -18,9 +18,11 @@ _Last updated: 2026-11-25 after Phase 8 (allow-listed task execution) verificati
 
 **Phase 8 — Task Execution (COMPLETED — verified with an explicit allow-list, staged confirmation, and browser evidence)**
 
+**Phase 9 — Multi-User (COMPLETED — verified with role-gated admin controls and session revocation)**
+
 ## Current milestone
 
-Phase 8 allow-listed task execution is implemented and accepted: five explicit tools, bounded AST arithmetic, immediate read-only results, staged mutating actions requiring a separate `{"confirm": true}` request, cancellation, ownership isolation, bounded pending records, payload clearing, metadata-only audits, 54 passing backend/runtime tests, frontend typecheck/build, and browser verification with mock providers. No LLM planner selected tools and no inference was under test; the mock configuration is explicitly recorded in `reports/browser_phase8.json`. Phase 7 memory and Phase 3 speech recognition remain accepted with their documented mock-provider and physical-microphone limitations.
+Phase 9 multi-user controls are implemented and accepted: server-side admin bootstrap, role-gated user listing/updating, self-modification protection, session listing/revocation, current-session protection, explicit Bearer-token precedence over a stale cookie, 58 passing backend/runtime tests, frontend typecheck/build, and browser verification with mock providers. No inference was under test; the mock configuration is recorded in `reports/browser_phase9.json`. Earlier Phase 7, Phase 8, and Phase 3 acceptances remain valid with their documented limitations.
 
 ## Completed
 
@@ -40,16 +42,17 @@ Phase 8 allow-listed task execution is implemented and accepted: five explicit t
 - Phase 4: non-generating readiness diagnostic (`scripts/check_sesame_readiness.py`) records six concrete blockers in `reports/sesame_readiness.json`; no dependencies, weights, example run, or audio are claimed.
 - Phase 7: settings and memory APIs, per-user ownership, retention controls, metadata-only audits, and management UI; browser evidence in `reports/browser_phase7.json`.
 - Phase 8: runtime tool allow-list, bounded arithmetic, authenticated task APIs with staged confirmation/cancel, per-user task history, metadata-only audits, `/tasks` UI, and browser evidence in `reports/browser_phase8.json`.
-- Tests: **54 passed, 1 warning in 9.54s**; Next.js typecheck and production build succeeded with 10 static pages. See `TEST_REPORT.md`.
+- Phase 9: admin bootstrap, `require_admin`, `/admin` user role/access controls, session list/revoke endpoints, `/settings` session management, role-gated header link, and browser evidence in `reports/browser_phase9.json`.
+- Tests: **58 passed, 1 warning in 12.24s**; Next.js typecheck and production build succeeded with 11 static pages including `/admin`. See `TEST_REPORT.md`.
 
 ## In progress
 
-- No implementation phase is currently in progress. Sesame-controlled phases remain blocked.
+- No implementation phase is currently in progress. Phase 11 Nigerian language discovery is the next implementation target. Sesame-controlled phases remain blocked.
 
 ## Pending
 
 - Sesame standalone example run and resource measurement.
-- Complete voice pipeline, wake word, automatic LLM-driven tool planning, performance/load testing, Nigerian languages, IoT/robotics.
+- Complete voice pipeline, wake word, automatic LLM-driven tool planning, performance/load testing, Nigerian language integration, IoT/robotics.
 
 ## Blockers
 
@@ -62,16 +65,17 @@ Phase 8 allow-listed task execution is implemented and accepted: five explicit t
 
 ## Latest working build
 
-- Backend/runtime tests: `.\.venv\Scripts\python.exe -m pytest backend/tests nai-runtime/text_to_speech/tests nai-runtime/task_engine/tests -q` → **54 passed, 1 warning in 9.54s**.
+- Backend/runtime tests: `.\.venv\Scripts\python.exe -m pytest backend/tests nai-runtime/text_to_speech/tests nai-runtime/task_engine/tests -q` → **58 passed, 1 warning in 12.24s**.
 - Live backend checks: `scripts/live_integration_check.py` → **12/12 passed** with `NAI_AI_PROVIDER=ollama`.
 - Live STT checks: `scripts/live_stt_check.py` → **11/11 passed** with `NAI_STT_PROVIDER=whisper_cpp`.
 - STT evaluation: `scripts/evaluate_stt.py --model base.en --model small.en` → base.en WER 8.1% / RTF 0.592; small.en WER 8.94% / RTF 2.352.
-- Frontend: `npm.cmd run typecheck` clean; `npm.cmd run build` succeeded with 10 static pages including `/tasks`.
+- Frontend: `npm.cmd run typecheck` clean; `npm.cmd run build` succeeded with 11 static pages including `/admin` and `/tasks`.
 - Browser flow against the live backend: status panel shows `whisper_cpp/base.en`; registration; real transcription; editable draft; streamed Ollama answer `Paris`; manual stop/cancel; no console errors.
 - Phase 7 browser flow: settings retention save, memory create/inline-edit/delete, disabled-memory controls, purge, clear, unauthenticated 401, and second-user isolation.
 - Phase 8 browser flow: tool catalog, immediate calculation, staged reminder, cancel, explicit confirm, unauthenticated 401, second-user isolation, and no application console errors.
+- Phase 9 browser flow: bootstrap admin role, role-gated Admin link, user list, self-controls disabled, role/access updates, non-admin 403, session list/revoke, revoked token 401, and no final-flow console errors.
 - Text chat and speech recognition respond end-to-end through real local providers; voice generation is intentionally disabled.
 
 ## Next milestone
 
-Reassess Phase 9 role-model scope and Phase 10 performance prerequisites while keeping Sesame CSM compatibility (SESAME-02/03) and the complete voice pipeline blocked until real audio generation is verified. Phase 8 is accepted only for explicit allow-listed tools; no automatic LLM command execution is claimed. Phase 3 was not accepted on mock STT evidence; no speech generation claim is made.
+Begin Phase 11 Nigerian language model discovery, registry, evaluation, and integration without fabricating accuracy or generated-audio results. Keep Sesame CSM compatibility (SESAME-02/03) and the complete voice pipeline blocked until real audio generation is verified. Phase 8 is accepted only for explicit allow-listed tools; no automatic LLM command execution is claimed. Phase 3 was not accepted on mock STT evidence; no speech generation claim is made.

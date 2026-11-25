@@ -1,9 +1,33 @@
+export type UserRole = "user" | "admin";
+
 export interface User {
   id: string;
   email: string;
   display_name: string;
-  role: string;
+  role: UserRole;
   created_at: string;
+}
+
+export interface AdminUser {
+  id: string;
+  email: string;
+  display_name: string;
+  role: UserRole;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface AdminUserUpdate {
+  role?: UserRole;
+  is_active?: boolean;
+}
+
+export interface SessionRecord {
+  id: string;
+  created_at: string;
+  expires_at: string;
+  revoked_at: string | null;
+  is_current: boolean;
 }
 
 export interface AuthResponse extends User {

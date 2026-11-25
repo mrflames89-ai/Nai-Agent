@@ -59,6 +59,8 @@ Phase 7 adds authenticated per-user settings and memory endpoints with retention
 
 Phase 8 adds an explicit task allow-list at `/tasks`: `clock`, `calculate`, `conversation.summary`, `reminder.create`, and `note.create`. Read-only tools complete immediately; mutating tools are staged and do not change anything until a separate confirmation is submitted. There is no shell, arbitrary Python, unrestricted database access, or automatic LLM-driven tool execution. Arithmetic uses a bounded AST evaluator rather than `eval`, pending confirmations are bounded per user, and task audits remain metadata-only. See `nai-runtime/task_engine/README.md`, `docs/api/API.md`, and `reports/browser_phase8.json`.
 
+Phase 9 adds server-side administrator bootstrap, a role-gated `/admin` page, and session management in `/settings`. Administrators can view and change other users' role/access state but cannot modify their own account there; users can revoke other sessions but not the current one. See `docs/api/API.md`, `docs/security/SECURITY.md`, and `reports/browser_phase9.json`.
+
 ## Sesame CSM
 
 The official repository is cloned to `third_party/csm/` at commit `daed31e6d42cf71873999075de204fa37d2acec3`. It is **not** installed or verified on this machine yet. The official example has not been run. A non-generating readiness check is available with `.\.venv\Scripts\python.exe scripts\check_sesame_readiness.py`; it records six blockers in `reports/sesame_readiness.json` and never fabricates audio. Requirements, hardware limitations, and model-access findings are recorded in [`docs/sesame/SESAME_COMPATIBILITY.md`](docs/sesame/SESAME_COMPATIBILITY.md).

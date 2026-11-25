@@ -11,13 +11,15 @@ import {
   deleteMemory,
   getSettings,
   listMemories,
+  listSessions,
   logout,
   purgeMemories,
+  revokeSession,
   storedToken,
   updateMemory,
   updateSettings,
 } from "@/services/api";
-import type { MemoryRecord, MemoryType, User, UserSettings } from "@/services/types";
+import type { MemoryRecord, MemoryType, SessionRecord, User, UserSettings } from "@/services/types";
 
 const MEMORY_TYPES: MemoryType[] = ["fact", "preference", "instruction", "note"];
 
@@ -86,6 +88,7 @@ export function SettingsPanel() {
   const [user, setUser] = useState<User | null>(null);
   const [settings, setSettings] = useState<UserSettings | null>(null);
   const [memories, setMemories] = useState<MemoryRecord[]>([]);
+  const [sessions, setSessions] = useState<SessionRecord[]>([]);
   const [memoryContent, setMemoryContent] = useState("");
   const [memoryType, setMemoryType] = useState<MemoryType>("note");
   const [retentionDraft, setRetentionDraft] = useState("30");
@@ -103,13 +106,19 @@ export function SettingsPanel() {
       return;
     }
     let cancelled = false;
-    Promise.all([currentUser(token), getSettings(token), listMemories(token)])
-      .then(([profile, prefs, savedMemories]) => {
+    Promise.all([
+      currentUser(token),
+      getSettings(token),
+      listMemories(token),
+      listSessions(token),
+    ])
+      .then(([profile, prefs, savedMemories, activeSessions]) => {
         if (cancelled) return;
         setUser(profile);
         setSettings(prefs);
         setRetentionDraft(String(prefs.retention_days));
         setMemories(savedMemories);
+        setSessions(activeSessions);
       })
       .catch(() => {
         if (!cancelled) setError("Session expired. Please sign in again.");
@@ -151,6 +160,14 @@ export function SettingsPanel() {
     }
     clearToken();
     router.push("/login");
+  }
+
+  async function removeSession(sessionId: string) {
+    const ok = await run(async (token) => {
+      await revokeSession(token, sessionId);
+      setSessions(await listSessions(token));
+    });
+    if (ok) setNotice("Session revoked. Its token can no longer authenticate.");
   }
 
   async function toggleMemory() {
@@ -297,6 +314,41 @@ export function SettingsPanel() {
         >
           Sign out
         </button>
+      </div>
+
+      <div className="rounded-2xl border border-slate-200 bg-panel p-6 dark:border-slate-800">
+        <h2 className="text-lg font-semibold">Sessions</h2>
+        <p className="mt-1 text-sm text-muted">
+          Tokens are hashed at rest. Revoking another session ends it immediately; the current session cannot be revoked here.
+        </p>
+        <div className="mt-4 divide-y divide-slate-200 dark:divide-slate-800">
+          {sessions.length === 0 ? (
+            <p className="py-4 text-sm text-muted">No sessions found.</p>
+          ) : (
+            sessions.map((session) => (
+              <div key={session.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <div>
+                  <p className="text-sm font-medium">
+                    Session {session.id.slice(0, 8)}…
+                    {session.is_current && <span className="ml-2 text-xs text-accent">current</span>}
+                    {session.revoked_at && <span className="ml-2 text-xs text-muted">revoked</span>}
+                  </p>
+                  <p className="text-xs text-muted">
+                    Expires {new Date(session.expires_at).toLocaleString()}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void removeSession(session.id)}
+                  disabled={busy || session.is_current || Boolean(session.revoked_at)}
+                  className="rounded-lg border border-slate-300 px-3 py-1 text-xs hover:border-red-500 hover:text-red-600 dark:border-slate-700 disabled:opacity-60"
+                >
+                  Revoke
+                </button>
+              </div>
+            ))
+          )}
+        </div>
       </div>
 
       <div className="rounded-2xl border border-slate-200 bg-panel p-6 dark:border-slate-800">

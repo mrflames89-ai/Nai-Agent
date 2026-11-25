@@ -50,6 +50,9 @@ class Settings(BaseSettings):
     session_cookie_name: str = "nai_session"
     session_ttl_hours: int = 24
     cookie_secure: bool = False
+    # Phase 9 bootstrap: comma-separated emails promoted to admin on
+    # registration/login. Never exposed through health or API responses.
+    bootstrap_admin_emails: str = ""
 
     auth_rate_limit: int = 10
     auth_rate_window_seconds: int = 60
@@ -93,6 +96,14 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+    @property
+    def bootstrap_admin_email_set(self) -> frozenset[str]:
+        return frozenset(
+            item.strip().lower()
+            for item in self.bootstrap_admin_emails.split(",")
+            if item.strip()
+        )
 
     def require_production_secrets(self) -> None:
         if self.env.lower() != "production":

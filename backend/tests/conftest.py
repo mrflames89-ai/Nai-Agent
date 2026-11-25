@@ -17,6 +17,9 @@ os.environ["NAI_AI_PROVIDER"] = "mock"
 os.environ["NAI_STT_PROVIDER"] = "mock"
 os.environ["NAI_SECRET_KEY"] = "test-only-secret-key-1234567890"
 os.environ["NAI_COOKIE_SECURE"] = "false"
+os.environ["NAI_BOOTSTRAP_ADMIN_EMAILS"] = (
+    "admin@example.test,admin-deactivate@example.test"
+)
 
 
 @pytest.fixture

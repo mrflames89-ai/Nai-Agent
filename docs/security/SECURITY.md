@@ -30,6 +30,11 @@ NAI is a multi-user local server with access to personal conversations and, even
 - Mutating tools are staged as pending records and execute only after a separate authenticated `{"confirm": true}` request; cancel and confirm clear stored payloads.
 - Pending confirmations are bounded per user, task records are ownership-scoped, cross-user IDs return 404, and stored side effects are revalidated on confirmation.
 - Task audits and list responses expose metadata/results only; reminder and note content is never returned from stored payloads or written to audit details.
+- Administrator roles are granted only by server-side bootstrap from `NAI_BOOTSTRAP_ADMIN_EMAILS`; registration cannot send a role field.
+- Every admin endpoint uses `require_admin`; direct API calls are role-gated even when navigation is hidden.
+- Administrators cannot modify their own account through the admin user endpoint.
+- Sessions can be listed and revoked by their owner; the current session is protected from self-revocation, and revoked tokens fail immediately.
+- An explicit `Authorization: Bearer` token takes precedence over a stale session cookie.
 
 ## Controls still required before production
 
