@@ -1,6 +1,6 @@
 # NAI — Project Status
 
-_Last updated: 2026-11-25 after Phase 6 wake-word discovery, fail-closed interfaces, and the live chat SQLite lock fix._
+_Last updated: 2026-11-26 after Phase 6 isolated wake runtime, evidence-first evaluator, browser status disclosure, and the pure-Python SQLAlchemy fix._
 
 ## Current phase
 
@@ -14,7 +14,7 @@ _Last updated: 2026-11-25 after Phase 6 wake-word discovery, fail-closed interfa
 
 **Phase 4 — Sesame Speech Generation (BLOCKED — non-generating readiness diagnostic completed)**
 
-**Phase 6 — Wake Word (BLOCKED — discovery and fail-closed interfaces complete; no activation evidence)**
+**Phase 6 — Wake Word (BLOCKED — discovery, isolated runtime, fail-closed interfaces, and evaluation tooling complete; no activation evidence)**
 
 **Phase 7 — Memory (COMPLETED — verified with authenticated per-user APIs, retention controls, and browser evidence)**
 
@@ -46,14 +46,14 @@ Phase 9 multi-user controls are implemented and accepted: server-side admin boot
 - Phase 8: runtime tool allow-list, bounded arithmetic, authenticated task APIs with staged confirmation/cancel, per-user task history, metadata-only audits, `/tasks` UI, and browser evidence in `reports/browser_phase8.json`.
 - Phase 9: admin bootstrap, `require_admin`, `/admin` user role/access controls, session list/revoke endpoints, `/settings` session management, role-gated header link, and browser evidence in `reports/browser_phase9.json`.
 - Phase 11: primary-source discovery and comparison for all five target varieties; allow-listed model catalogue and manager; operator CLI with progress, hash checks, disk/limit checks, removal, and isolated no-shell load/unload; language/route APIs; real NaijaVox CPU smoke (`COMPLETED_SMOKE`, 10 samples, strict WER 0.7652, RTF 5.23×–17.94×, acceptance failed); `83 passed` backend/runtime tests. See `docs/models/` and `reports/naijavox_evaluation.json`.
-- Phase 6: discovery-first wake-word contract with disabled/fail-closed providers, configuration and health exposure, authenticated metadata-only WAV evaluation API, readiness diagnostic (`6 blockers`), and honest docs. No detector, model, audio, activation, or false-alarm result is claimed. See `docs/wake_word/WAKE_WORD_DISCOVERY.md` and `reports/wake_word_readiness.json`.
+- Phase 6: discovery-first wake-word contract with disabled/fail-closed providers, configuration and health exposure, authenticated metadata-only WAV evaluation API, and honest docs. An isolated Python 3.11.9 runtime (`.venv-wakeword/`) pins `numpy==1.26.4`/`onnxruntime==1.32.0`/`openwakeword==0.6.0`; the runtime-aware readiness diagnostic now reports **4** capability blockers. The local evaluator requires a pinned model hash and real positive/negative WAVs and fails closed. No detector, model, audio, activation, or false-alarm result is claimed. See `docs/wake_word/WAKE_WORD_DISCOVERY.md`, `docs/wake_word/WAKE_WORD_EVALUATION.md`, and `reports/wake_word_readiness.json`.
 - Live chat reliability: user messages are committed before local LLM generation so a second request cannot hit a SQLite `database is locked` error; two concurrent real Ollama chats passed.
-- Tests: **92 passed, 1 warning in 49.20s**; from `frontend/`, Next.js typecheck clean and production build succeeded with 11 static pages. See `TEST_REPORT.md`.
+- Tests: **92 passed, 1 warning in 22.65s**; from `frontend/`, Next.js typecheck clean and production build succeeded with 11 static pages. See `TEST_REPORT.md`.
 
 ## In progress
 
 - No Phase 11 work is pending: discovery, secure management, and the real local smoke are recorded. Acceptance gates remain open because measured WER and CPU latency are poor; no model-card score was adopted as a local result.
-- Phase 6 interfaces and readiness evidence are complete, but activation acceptance cannot start until runtime, model, and audio blockers are cleared.
+- Phase 6 interfaces, isolated runtime, and evaluation tooling are complete, but activation acceptance cannot start until a pinned `hey nai` model and real positive/negative audio are available. The remaining 4 blockers are capability blockers, not missing-package blockers.
 - Sesame-controlled phases remain blocked.
 
 ## Pending
@@ -70,16 +70,18 @@ Phase 9 multi-user controls are implemented and accepted: server-side admin boot
 5. **Accent coverage unavailable.** Only `Microsoft David Desktop` and `Microsoft Zira Desktop`, both en-US, are installed for fixture synthesis.
 6. **Docker unavailable.** `docker-compose.yml` and Dockerfile are templates, not verified on this host.
 7. **NaijaVox-2.0 smoke failed acceptance.** Local strict WER is 0.7652 over ten samples and CPU RTF is 5.23×–17.94×; the model is integrity-verified only, and no Nigerian-language ASR route is enabled.
-8. **Wake word has no runtime, model, or audio evidence.** openWakeWord has no `hey nai` model, pretrained weights are English-only/CC BY-NC-SA 4.0, and `onnxruntime` has no wheel for Python 3.15. Six blockers are recorded in `reports/wake_word_readiness.json`.
+8. **Wake word has no model or audio evidence.** The isolated Python 3.11 runtime is installed and imports cleanly, but openWakeWord has no `hey nai` model and pretrained weights are English-only/CC BY-NC-SA 4.0. Four capability blockers (provider `none`, no model, no activation test, no false-alarm measurement) are recorded in `reports/wake_word_readiness.json`. The backend's Python 3.15 still has no `onnxruntime` wheel, so detection stays fail-closed there by design.
 
 ## Latest working build
 
-- Backend/runtime tests: `.\.venv\Scripts\python.exe -m pytest backend/tests nai-runtime/text_to_speech/tests nai-runtime/task_engine/tests -q` → **92 passed, 1 warning in 49.20s**.
+- Backend/runtime tests: `.\.venv\Scripts\python.exe -m pytest backend/tests nai-runtime/text_to_speech/tests nai-runtime/task_engine/tests -q` → **92 passed, 1 warning in 22.65s**.
 - Live backend checks: `scripts/live_integration_check.py` → **12/12 passed** with `NAI_AI_PROVIDER=ollama`.
 - Live STT checks: `scripts/live_stt_check.py` → **11/11 passed** with `NAI_STT_PROVIDER=whisper_cpp`.
 - STT evaluation: `scripts/evaluate_stt.py --model base.en --model small.en` → base.en WER 8.1% / RTF 0.592; small.en WER 8.94% / RTF 2.352.
 - Phase 11 local smoke: `scripts/evaluate_nigerian_asr.py` → `COMPLETED_SMOKE`, 10/10 hashed publisher samples, strict WER 0.7652, RTF 5.23×–17.94× on CPU float16; acceptance failed, no route promoted. See `reports/naijavox_evaluation.json`.
-- Phase 6 readiness: `scripts/check_wake_word_readiness.py` → `acceptance_ready=False`, 6 blockers, no activation or false-alarm claim. Targeted wake/config/health tests: 14 passed. Two concurrent live Ollama chats both returned HTTP 200 after the SQLite lock fix.
+- Phase 6 readiness: `scripts/check_wake_word_readiness.py --python .venv-wakeword\Scripts\python.exe` → `acceptance_ready=False`, 4 capability blockers, packages imported at real versions (`onnxruntime=1.32.0`, `openwakeword=0.6.0`, `numpy=1.26.4`), no activation or false-alarm claim. Evaluator fail path: `measurement_complete=false blockers=1`. Targeted wake/config/health tests: 14 passed. Two concurrent live Ollama chats both returned HTTP 200 after the SQLite lock fix.
+- Phase 6 browser verification: live Status page showed `DISABLED — Wake word detection is disabled; no activation has been tested.` and `Unavailable`; all four health endpoints returned 200 with no console errors (`reports/browser_phase6.json`).
+- Local environment note: SQLAlchemy was moved from 2.1.9 to the pure-Python 2.0.58 wheel after Windows Application Control blocked the 2.1.9 compiled extension; full suite and live health passed afterwards.
 - Frontend: `npm.cmd run typecheck` clean; `npm.cmd run build` succeeded with 11 static pages including `/admin` and `/tasks`.
 - Browser flow against the live backend: status panel shows `whisper_cpp/base.en`; registration; real transcription; editable draft; streamed Ollama answer `Paris`; manual stop/cancel; no console errors.
 - Phase 7 browser flow: settings retention save, memory create/inline-edit/delete, disabled-memory controls, purge, clear, unauthenticated 401, and second-user isolation.
@@ -89,4 +91,4 @@ Phase 9 multi-user controls are implemented and accepted: server-side admin boot
 
 ## Next milestone
 
-Phase 11 evaluation is recorded honestly: the candidate completed a local CPU smoke but failed accuracy and latency acceptance, so no Nigerian-language route is enabled. Next steps are a larger licensed evaluation set, an accelerated runtime, and manual listening for tone/Pidgin code-switching. Keep Sesame CSM compatibility (SESAME-02/03) and the complete voice pipeline blocked until real audio generation is verified. Phase 6 is blocked until a compatible runtime, a pinned `hey nai` model, and real positive/negative audio exist; status endpoints must not be read as activation evidence. Phase 8 is accepted only for explicit allow-listed tools; no automatic LLM command execution is claimed. Phase 3 was not accepted on mock STT evidence; no speech generation claim is made.
+Phase 11 evaluation is recorded honestly: the candidate completed a local CPU smoke but failed accuracy and latency acceptance, so no Nigerian-language route is enabled. Next steps are a larger licensed evaluation set, an accelerated runtime, and manual listening for tone/Pidgin code-switching. Keep Sesame CSM compatibility (SESAME-02/03) and the complete voice pipeline blocked until real audio generation is verified. Phase 6 is blocked until a pinned `hey nai` model and real positive/negative audio exist; the isolated runtime is ready but status endpoints must not be read as activation evidence. Phase 8 is accepted only for explicit allow-listed tools; no automatic LLM command execution is claimed. Phase 3 was not accepted on mock STT evidence; no speech generation claim is made.

@@ -55,6 +55,7 @@ NAI is a multi-user local server with access to personal conversations and, even
 - Wake-word audit records contain only provider, model, status, detection flag, duration, sample rate, channel count, and mock flag. No audio, transcript, or filename is written.
 - The readiness diagnostic inspects configuration and imports only; it does not install packages, download weights, open a microphone, or evaluate audio.
 - No pretrained English wake-word model is relabelled as `hey nai`, and the CC BY-NC-SA 4.0 pretrained-model licence is documented rather than silently adopted.
+- The optional evaluator requires an exact pinned model SHA-256 and records each audio-file hash. It never downloads models, opens a microphone, persists audio, or sends audio externally; synthetic audio can only be a smoke test, not real-world acceptance.
 
 ## Controls still required before production
 

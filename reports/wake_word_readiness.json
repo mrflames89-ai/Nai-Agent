@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-25T16:39:12.513080+00:00",
+  "generated_at": "2026-11-26T14:43:14.572471+00:00",
   "purpose": "Readiness diagnostic only; no dependencies installed, models downloaded, microphone opened, audio evaluated, or detection claimed.",
   "detection_enabled": false,
   "activation_tested": false,
@@ -12,15 +12,27 @@
     },
     "python": {
       "status": "info",
-      "value": "3.15.1"
+      "value": "3.11.9",
+      "executable": "C:\\Users\\CYBER LAB\\Downloads\\NAI\\.venv-wakeword\\Scripts\\python.exe",
+      "error": null
     },
     "openwakeword_installed": {
-      "status": "block",
-      "value": false
+      "status": "pass",
+      "value": true,
+      "version": "0.6.0",
+      "error": null
     },
     "onnxruntime_installed": {
-      "status": "block",
-      "value": false
+      "status": "pass",
+      "value": true,
+      "version": "1.32.0",
+      "error": null
+    },
+    "numpy": {
+      "status": "pass",
+      "value": true,
+      "version": "1.26.4",
+      "error": null
     },
     "hey_nai_model": {
       "status": "block",
@@ -34,13 +46,12 @@
   },
   "blockers": [
     "Configured wake-word provider is 'none', not 'openwakeword'",
-    "openWakeWord package is not installed",
-    "onnxruntime package is not installed for this Python runtime",
     "No local 'hey nai' model file is present",
     "No 'hey nai' activation test has been run on real local audio",
     "No false-activation rate has been measured"
   ],
   "notes": [
+    "The selected interpreter may be an isolated wake-word environment; it is not the backend interpreter unless explicitly chosen.",
     "Code licence is Apache-2.0; pretrained models are CC BY-NC-SA 4.0.",
     "No activation, confidence, latency, or false-alarm figure is reported."
   ]

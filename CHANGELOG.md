@@ -1,5 +1,31 @@
 # NAI — Changelog
 
+## 2026-11-26
+
+### Phase 6 — Wake word continuation (runtime and evidence tooling; acceptance still blocked)
+
+#### Added
+
+- `scripts/setup_wakeword.ps1`: reproducible, isolated Python 3.11.9 wake runtime pinned to `pip==26.3`, `numpy==1.26.4`, `onnxruntime==1.32.0`, and `openwakeword==0.6.0`; verifies the signed installer SHA-256 when bootstrapping and downloads no model.
+- `scripts/evaluate_wake_word.py`: local-only evaluator requiring an exact model SHA-256, validating 16 kHz/16-bit mono WAVs, measuring activation rate (Wilson 95%), false activations/hour, and frame latency, writing per-clip hashes and `capability_claimed=false`.
+- `docs/wake_word/WAKE_WORD_EVALUATION.md` with the measurement command and acceptance gates; `.env.example`, `SECURITY.md`, and discovery docs updated for the isolated runtime and synthetic-audio limitation.
+- `reports/browser_phase6.json`: live Status page showed `Wake word: DISABLED — Wake word detection is disabled; no activation has been tested.` / `Unavailable`; four health endpoints returned 200 and console errors were empty.
+
+#### Changed
+
+- `scripts/check_wake_word_readiness.py` now probes a selected `--python` interpreter by actually importing packages (catching corrupted installs), reports real versions, and uses a 120 s timeout for cold openWakeWord imports.
+- Backend SQLAlchemy moved from 2.1.9 to the pure-Python 2.0.58 wheel after Windows Application Control blocked the 2.1.9 native `_processors_cy` extension; the `>=2.0,<3` requirement was unchanged.
+
+#### Verified
+
+- Isolated runtime imports: `onnxruntime=1.32.0`, `openwakeword=0.6.0`, `numpy=1.26.4`; readiness report now `acceptance_ready=false` with **4** honest capability blockers (provider `none`, no `hey nai` model, no activation test, no false-alarm measurement).
+- Evaluator fail path with a fake hash and missing model/audio: `measurement_complete=false blockers=1` in `reports/wake_word_evaluation.json`.
+- Backend health restored with `ollama` + `whisper_cpp`; full backend/runtime suite **92 passed, 1 warning in 22.65s**.
+
+#### Known limitations
+
+- No `hey nai` model, real positive/negative audio set, activation test, or false-alarm measurement exists. Phase 6 remains BLOCKED; no detection, confidence, latency, or false-alarm figure is claimed.
+
 ## 2026-11-25
 
 ### Phase 6 — Wake word (discovery and fail-closed interfaces; acceptance blocked)
@@ -10,7 +36,7 @@
 - Runtime-neutral wake-word contract with disabled, fail-closed `openwakeword`, and tests-only mock providers; the mock never returns a positive detection.
 - Wake-word configuration, public status fields, `GET /api/v1/health/wake-word`, a wake-word check in `GET /api/v1/health`, and Status-panel disclosure.
 - Authenticated `POST /api/v1/wake-word/evaluate` with PCM WAV validation, per-user rate limiting, no raw-audio retention, and metadata-only audit records.
-- `scripts/check_wake_word_readiness.py` and `reports/wake_word_readiness.json` (`acceptance_ready=false`, 6 blockers).
+- `scripts/check_wake_word_readiness.py` and `reports/wake_word_readiness.json` (initially `acceptance_ready=false`, 6 blockers).
 
 #### Changed
 
@@ -18,13 +44,13 @@
 
 #### Verified
 
-- Readiness diagnostic: 6 blockers; no packages installed, models downloaded, microphones opened, or audio evaluated.
-- Targeted wake/config/health tests: **14 passed, 1 warning in 6.87s**; full backend/runtime suite: **92 passed, 1 warning in 49.20s**. From `frontend/`, `npm.cmd run typecheck` was clean and `npm.cmd run build` succeeded with 11 static pages.
+- Initial readiness diagnostic: 6 blockers; no packages installed, models downloaded, microphones opened, or audio evaluated at that stage.
+- Targeted wake/config/health tests: **14 passed, 1 warning in 6.87s**; full backend/runtime suite: **92 passed, 1 warning in 22.65s**. From `frontend/`, `npm.cmd run typecheck` was clean and `npm.cmd run build` succeeded with 11 static pages.
 - Live concurrency check: two simultaneous real `qwen3:4b` chats returned HTTP 200 after the SQLite lock fix.
 
 #### Known limitations
 
-- No `hey nai` model, compatible `onnxruntime`, positive/negative audio set, activation test, or false-alarm measurement exists. Phase 6 remains BLOCKED; no confidence, latency, or activation figure is claimed.
+- No `hey nai` model, positive/negative audio set, activation test, or false-alarm measurement exists; `onnxruntime` was unavailable to the Python 3.15 backend at this stage. Phase 6 remains BLOCKED; no confidence, latency, or activation figure is claimed.
 
 ### Phase 11 — Nigerian languages (discovery and local smoke complete; acceptance failed)
 

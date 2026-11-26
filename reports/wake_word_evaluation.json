@@ -1,0 +1,23 @@
+{
+  "generated_at": "2026-11-26T14:40:46.339984+00:00",
+  "purpose": "Local wake-word measurement only. No model download, install, microphone capture, external inference, or audio persistence occurred.",
+  "model": {
+    "path": "data\\models\\openwakeword\\hey_nai.onnx",
+    "expected_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "actual_sha256": null,
+    "hash_verified": false
+  },
+  "configuration": {
+    "threshold": 0.5,
+    "sample_rate": 16000,
+    "frame_samples": 1280,
+    "inference_framework": "onnx"
+  },
+  "activation_tested": false,
+  "false_alarm_rate_measured": false,
+  "measurement_complete": false,
+  "capability_claimed": false,
+  "blockers": [
+    "model file is missing"
+  ]
+}

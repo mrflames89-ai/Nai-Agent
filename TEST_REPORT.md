@@ -55,7 +55,7 @@ Command:
 .\.venv\Scripts\python.exe -m pytest backend/tests nai-runtime/text_to_speech/tests nai-runtime/task_engine/tests -q
 ```
 
-Result: **92 passed, 1 warning in 49.20s** on the final Phase 6 verification run. Earlier runs were 83 passed (Phase 11), 58 passed (Phase 9), 54 passed (Phase 8), 43 passed (Phase 7), 35 passed (Phase 4 readiness), 22 passed after production guards, and 33 passed after Phase 3 STT tests.
+Result: **92 passed, 1 warning in 22.65s** on the final Phase 6 verification run. Earlier runs were 83 passed (Phase 11), 58 passed (Phase 9), 54 passed (Phase 8), 43 passed (Phase 7), 35 passed (Phase 4 readiness), 22 passed after production guards, and 33 passed after Phase 3 STT tests.
 
 The warning is a `StarletteDeprecationWarning` recommending `httpx2` for `TestClient`; it did not affect results.
 
@@ -324,15 +324,25 @@ Full evidence: `reports/browser_phase9.json`. The backend ran with `NAI_AI_PROVI
 
 - Discovery used the official openWakeWord README and the `openwakeword==0.6.0` wheel metadata. Code is Apache-2.0; pretrained models are CC BY-NC-SA 4.0; the pretrained list is English-only and contains no `hey nai`; `onnxruntime<2,>=1.10.0` is required.
 - Local checks: `pip index versions openwakeword` found 0.6.0, `pip index versions onnxruntime` found no matching distribution, `find_spec` reported both `openwakeword=False` and `onnxruntime=False`, and `py -0p` listed only Python 3.15.
-- `.\.venv\Scripts\python.exe scripts/check_wake_word_readiness.py` exited 0 with `acceptance_ready=False`, `detection_enabled=False`, `activation_tested=False`, `false_alarm_rate_measured=False`, and **6 blockers**. Evidence: `reports/wake_word_readiness.json`. No package was installed, no model downloaded, no microphone opened, and no audio evaluated.
+- During discovery on 2026-11-25, `.\.venv\Scripts\python.exe scripts/check_wake_word_readiness.py` exited 0 with `acceptance_ready=False`, `detection_enabled=False`, `activation_tested=False`, `false_alarm_rate_measured=False`, and **6 blockers**. No package was installed, no model downloaded, no microphone opened, and no audio evaluated at that stage.
 - The wake-word contract, configuration, public health endpoints, and authenticated metadata-only WAV evaluation API were added. Tests cover disabled/openwakeword/mock fail-closed results, production mock rejection, health disclosure, WAV/content-type/duration validation, authentication, and metadata-only audits: **14 passed, 1 warning in 6.87s** for `test_wake_word.py`, `test_config.py`, and `test_health.py`.
 - No activation rate, confidence, latency, or false-alarm rate is reported; Phase 6 remains BLOCKED. See `docs/wake_word/WAKE_WORD_DISCOVERY.md`.
+- Browser verification on 2026-11-26: the live Status page showed `Wake word: DISABLED — Wake word detection is disabled; no activation has been tested.` and `Unavailable`. `/api/v1/health`, `/health/ai`, `/health/stt`, and `/health/wake-word` all returned HTTP 200; console errors were empty. Evidence: `reports/browser_phase6.json`. This is disclosure evidence only.
+
+## Phase 6 wake word isolated runtime and evaluator (executed 2026-11-26)
+
+- The Python 3.15 backend cannot load `onnxruntime` (no wheel). uv-managed Python 3.11.18 was downloaded but its interpreter was blocked by Windows Application Control when loading native modules. A signed Python 3.11.9 installer was downloaded from python.org with verified SHA-256 `5EE42C4EEE1E6B4464BB23722F90B45303F79442DF63083F05322F1785F5FDDE` and installed user-local without changing PATH.
+- `scripts/setup_wakeword.ps1` builds `.venv-wakeword/` with pinned `pip==26.3`, `numpy==1.26.4`, `onnxruntime==1.32.0`, `openwakeword==0.6.0`. An interrupted install corrupted `numpy` and `tqdm` (null bytes), so the environment was deleted and rebuilt cleanly. Verified imports: `onnxruntime=1.32.0`, `openwakeword=0.6.0`, `numpy=1.26.4` (plus `sklearn`, `scipy`, `tqdm`). No model or audio was downloaded.
+- `scripts/check_wake_word_readiness.py --python .venv-wakeword\Scripts\python.exe` now imports packages in the selected interpreter and reports real versions. An earlier 30 s probe timeout falsely produced 10 blockers; after raising it to 120 s the report shows `acceptance_ready=False` with **4** honest capability blockers: provider `none`, no local `hey nai` model, no activation test, and no false-alarm measurement. Evidence: `reports/wake_word_readiness.json`.
+- `scripts/evaluate_wake_word.py` was exercised on its fail path with a fake model hash and missing directories: `measurement_complete=false blockers=1`, `capability_claimed=false` in `reports/wake_word_evaluation.json`. No detector, model, or audio was used. The script requires an exact pinned SHA-256, valid 16 kHz/16-bit mono WAVs, and both positive and negative sets before it will report measurements.
+- These are runtime and tooling checks only. No activation, confidence, latency, or false-alarm figure was measured, and no capability is claimed. See `docs/wake_word/WAKE_WORD_EVALUATION.md`.
 
 ## Live chat SQLite lock fix (executed)
 
 - A live chat returned HTTP 500 with `sqlalchemy.exc.OperationalError: database is locked` while inserting a user message. Cause: the HTTP and WebSocket chat paths held a SQLite write transaction open across slow local Ollama generation, blocking a second write.
 - Both paths now commit the user message before inference and commit the assistant message plus audit after inference. Regression check: two simultaneous real `qwen3:4b` chats through the live server both returned HTTP 200 with non-empty answers; `backend/tests/test_chat.py` and `backend/tests/test_health.py` passed 5/5 after the change.
 - This does not change provider behaviour: the live backend still used `NAI_AI_PROVIDER=ollama` and `NAI_STT_PROVIDER=whisper_cpp`.
+- On 2026-11-26 a backend restart failed because Windows Application Control blocked the SQLAlchemy 2.1.9 compiled extension (`_processors_cy`). SQLAlchemy was reinstalled as the pure-Python `2.0.58` wheel, still within the repository's `>=2.0,<3` constraint. Import, live health, and the full **92-test** suite passed afterwards; no application code changed.
 
 ## Not yet verified
 
@@ -343,4 +353,4 @@ Full evidence: `reports/browser_phase9.json`. The backend ran with `NAI_AI_PROVI
 - Automatic LLM-driven tool selection from conversation text and prompt-injection resistance for such a planner (not enabled).
 - Load/concurrency tests, Nigerian-language acceptance evaluation (only a candidate smoke test is available), and device/IoT integration.
 - Automatic language identification and any Nigerian-language TTS output.
-- Wake-word activation, false-alarm rate, latency, and any `hey nai` model evaluation (runtime/model/audio blockers remain open).
+- Wake-word activation, false-alarm rate, latency, and any `hey nai` model evaluation (the isolated runtime is ready; a pinned model and real positive/negative audio remain unavailable).

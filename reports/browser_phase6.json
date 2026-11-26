@@ -1,0 +1,27 @@
+{
+  "generated_at": "2026-11-26T14:26:17.8870733Z",
+  "purpose": "Browser verification that the Status page discloses the Phase 6 wake-word state without claiming activation.",
+  "url": "http://127.0.0.1:3000/status",
+  "backend": "http://127.0.0.1:8000",
+  "providers": {
+    "ai": "ollama",
+    "stt": "whisper_cpp/base.en",
+    "wake_word": "none"
+  },
+  "observed_rows": {
+    "Gateway": "Online / OK",
+    "Database": "ok / OK",
+    "AI provider": "ollama / OK",
+    "Speech recognition": "whisper_cpp/base.en — whisper.cpp version: 1.9.6 / OK",
+    "Wake word": "DISABLED — Wake word detection is disabled; no activation has been tested. / Unavailable"
+  },
+  "health_requests": [
+    "/api/v1/health: 200",
+    "/api/v1/health/ai: 200",
+    "/api/v1/health/stt: 200",
+    "/api/v1/health/wake-word: 200"
+  ],
+  "console_errors": [],
+  "activation_claimed": false,
+  "false_alarm_rate_claimed": false
+}

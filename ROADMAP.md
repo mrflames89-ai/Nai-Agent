@@ -36,11 +36,14 @@ per-language acceptance sets, latency/resource targets, and TTS audio evidence
 exist; the current status is therefore intentionally conservative.
 
 Phase 6 is discovery-first. `docs/wake_word/WAKE_WORD_DISCOVERY.md` records the
-official openWakeWord findings: no `hey nai` pretrained model, English-only
-CC BY-NC-SA 4.0 pretrained weights, and no `onnxruntime` wheel for this host's
-Python 3.15. A disabled/fail-closed service contract, configuration, health
-endpoints, metadata-only WAV evaluation API, and readiness report were added,
-but no detection was run. See `reports/wake_word_readiness.json` (6 blockers).
+official openWakeWord findings: no `hey nai` pretrained model and English-only
+CC BY-NC-SA 4.0 pretrained weights. The Python 3.15 backend has no `onnxruntime`
+wheel, so a fail-closed service contract, configuration, health endpoints,
+and a metadata-only WAV evaluation API were added. An isolated Python 3.11.9
+runtime with pinned `onnxruntime==1.32.0` and an evidence-first evaluator now
+exist, but no detection was run and no model was downloaded. See
+`reports/wake_word_readiness.json` (4 capability blockers) and
+`docs/wake_word/WAKE_WORD_EVALUATION.md`.
 
 ## Dedicated Sesame track
 
