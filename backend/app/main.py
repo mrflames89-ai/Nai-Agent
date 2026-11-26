@@ -17,6 +17,7 @@ from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .api import admin, auth, chat, conversations, health, languages, memory, speech, tasks
+from .api import wake_word as wake_word_api
 from .api import settings as settings_api
 from . import config
 from .config import get_settings
@@ -31,6 +32,7 @@ from .services.language import parse_language_model_map, resolve_llm_model
 from .services.models.manager import ModelManager
 from .services.stt.factory import create_stt_service
 from .services.tts.factory import create_tts_service
+from .services.wake_word.factory import create_wake_word_service
 
 logger = logging.getLogger("nai")
 settings = get_settings()
@@ -43,6 +45,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.ai_service = create_ai_service(settings)
     app.state.stt_service = create_stt_service(settings)
     app.state.tts_service = create_tts_service(settings)
+    app.state.wake_word_service = create_wake_word_service(settings)
     app.state.model_manager = ModelManager(
         config.resolve_project_path(settings.model_root),
         max_download_bytes=settings.model_max_download_bytes,
@@ -50,9 +53,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     )
     app.state.stt_semaphore = asyncio.Semaphore(settings.stt_max_concurrent)
     logger.info(
-        "NAI gateway started with provider=%s and stt=%s",
+        "NAI gateway started with provider=%s, stt=%s, and wake_word=%s",
         settings.ai_provider,
         settings.stt_provider,
+        settings.wake_word_provider,
     )
     yield
     close = getattr(app.state.ai_service, "aclose", None)
@@ -121,6 +125,7 @@ app.include_router(memory.router)
 app.include_router(tasks.router)
 app.include_router(admin.router)
 app.include_router(languages.router)
+app.include_router(wake_word_api.router)
 
 
 @app.websocket("/ws/chat")
@@ -163,6 +168,8 @@ async def websocket_chat(
                     role="user",
                     content=payload.message,
                 )
+                # Release the SQLite write lock before long local generation.
+                await db.commit()
                 context = await load_context(db, conversation.id, user.id)
                 model = resolve_llm_model(
                     payload.language,

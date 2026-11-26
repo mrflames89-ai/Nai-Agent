@@ -1,0 +1,47 @@
+{
+  "generated_at": "2026-11-25T16:39:12.513080+00:00",
+  "purpose": "Readiness diagnostic only; no dependencies installed, models downloaded, microphone opened, audio evaluated, or detection claimed.",
+  "detection_enabled": false,
+  "activation_tested": false,
+  "false_alarm_rate_measured": false,
+  "acceptance_ready": false,
+  "checks": {
+    "provider": {
+      "status": "block",
+      "value": "none"
+    },
+    "python": {
+      "status": "info",
+      "value": "3.15.1"
+    },
+    "openwakeword_installed": {
+      "status": "block",
+      "value": false
+    },
+    "onnxruntime_installed": {
+      "status": "block",
+      "value": false
+    },
+    "hey_nai_model": {
+      "status": "block",
+      "name": "hey_nai.onnx",
+      "present": false
+    },
+    "pretrained_model_coverage": {
+      "status": "block",
+      "detail": "openWakeWord pretrained models are English-only and contain no 'hey nai' model; a custom model must be trained and evaluated."
+    }
+  },
+  "blockers": [
+    "Configured wake-word provider is 'none', not 'openwakeword'",
+    "openWakeWord package is not installed",
+    "onnxruntime package is not installed for this Python runtime",
+    "No local 'hey nai' model file is present",
+    "No 'hey nai' activation test has been run on real local audio",
+    "No false-activation rate has been measured"
+  ],
+  "notes": [
+    "Code licence is Apache-2.0; pretrained models are CC BY-NC-SA 4.0.",
+    "No activation, confidence, latency, or false-alarm figure is reported."
+  ]
+}

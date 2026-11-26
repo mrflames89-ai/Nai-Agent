@@ -8,9 +8,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..config import get_settings
 from ..database import get_db
-from ..dependencies import get_stt_service
+from ..dependencies import get_stt_service, get_wake_word_service
 from ..schemas import AIHealthResponse, HealthResponse
 from ..services.stt.base import STTService
+from ..services.wake_word.base import WakeWordService
 
 router = APIRouter(prefix="/api/v1/health", tags=["health"])
 
@@ -20,6 +21,7 @@ async def health(
     request: Request,
     db: AsyncSession = Depends(get_db),
     stt: STTService = Depends(get_stt_service),
+    wake_word: WakeWordService = Depends(get_wake_word_service),
 ) -> HealthResponse:
     settings = get_settings()
     try:
@@ -30,6 +32,14 @@ async def health(
 
     tts = "not_implemented" if settings.tts_provider == "none" else "configured"
     stt_result = await stt.check_health()
+    wake_result = await wake_word.check_health()
+    wake_status = {
+        "DISABLED": "not_implemented",
+        "BLOCKED": "blocked",
+        "MOCK": "mock",
+        "TESTED": "ok",
+        "VERIFIED": "ok",
+    }.get(wake_result.status, "unavailable")
     speech_recognition = "ok" if stt_result.available else "unavailable"
     return HealthResponse(
         status="ok" if database == "ok" else "degraded",
@@ -38,6 +48,7 @@ async def health(
             "authentication": "ok",
             "text_to_speech": tts,
             "speech_recognition": speech_recognition,
+            "wake_word": wake_status,
         },
         configuration=settings.public_dict(),
     )

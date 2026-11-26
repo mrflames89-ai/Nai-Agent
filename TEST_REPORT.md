@@ -1,6 +1,6 @@
 # NAI — Test Report
 
-_Last updated 2026-11-25 after Phase 9 (multi-user roles and sessions) verification._
+_Last updated 2026-11-25 after Phase 6 wake-word discovery, fail-closed interfaces, and the live chat SQLite lock fix._
 
 No result below is claimed unless the command was actually executed on this host.
 
@@ -55,7 +55,7 @@ Command:
 .\.venv\Scripts\python.exe -m pytest backend/tests nai-runtime/text_to_speech/tests nai-runtime/task_engine/tests -q
 ```
 
-Result: **58 passed, 1 warning in 12.24s** on the final Phase 9 verification run. Earlier runs were 54 passed (Phase 8), 43 passed (Phase 7), 35 passed (Phase 4 readiness), 22 passed after production guards, and 33 passed after Phase 3 STT tests.
+Result: **92 passed, 1 warning in 49.20s** on the final Phase 6 verification run. Earlier runs were 83 passed (Phase 11), 58 passed (Phase 9), 54 passed (Phase 8), 43 passed (Phase 7), 35 passed (Phase 4 readiness), 22 passed after production guards, and 33 passed after Phase 3 STT tests.
 
 The warning is a `StarletteDeprecationWarning` recommending `httpx2` for `TestClient`; it did not affect results.
 
@@ -74,6 +74,7 @@ Covered:
 - Phase 7: authenticated settings defaults/updates, user-owned memory CRUD, retention filtering/purge/clear, disabled-memory write blocks, cross-user 404 isolation, source-message ownership, request validation, metadata-only audits, unauthenticated 401s, and concurrent first-use settings creation.
 - Phase 8: allow-listed tool discovery, bounded AST arithmetic, argument validation, immediate read-only execution, staged side effects, explicit confirmation, double-conflict/cancel behaviour, cross-user 404 isolation, pending bounds, payload clearing, and metadata-only audits.
 - Phase 9: server-side admin bootstrap, role enforcement, self-update conflict, session listing/revocation, current-session protection, revoked-token rejection, and Bearer-header precedence over a stale cookie.
+- Phase 6: disabled/fail-closed wake-word providers, blocked `openwakeword` detail, tests-only mock that never detects, production mock rejection, health/status disclosure, WAV/content-type/duration validation, authentication, and metadata-only audits.
 
 Resolved during this session:
 
@@ -319,6 +320,20 @@ Full evidence: `reports/browser_phase9.json`. The backend ran with `NAI_AI_PROVI
 - Measured smoke results: overall strict WER **0.7652**, normalised WER **0.7495**; per-language strict WER means Pidgin 0.1266, Nigerian English 1.3947, Yoruba 1.0147, Hausa 0.8688, Igbo 0.4214; mean RTF 5.23×–17.94×. These are two samples per language and **fail acceptance**; `mark-verified` was not run and no language route was promoted.
 - Ten published samples are a smoke test only. The full report includes per-sample references, hypotheses, hashes, durations, inference seconds, WER/CER/RTF, dtype reason, and resource snapshot. No score from a failed or blocked run was fabricated.
 
+## Phase 6 wake word discovery and fail-closed interfaces (executed)
+
+- Discovery used the official openWakeWord README and the `openwakeword==0.6.0` wheel metadata. Code is Apache-2.0; pretrained models are CC BY-NC-SA 4.0; the pretrained list is English-only and contains no `hey nai`; `onnxruntime<2,>=1.10.0` is required.
+- Local checks: `pip index versions openwakeword` found 0.6.0, `pip index versions onnxruntime` found no matching distribution, `find_spec` reported both `openwakeword=False` and `onnxruntime=False`, and `py -0p` listed only Python 3.15.
+- `.\.venv\Scripts\python.exe scripts/check_wake_word_readiness.py` exited 0 with `acceptance_ready=False`, `detection_enabled=False`, `activation_tested=False`, `false_alarm_rate_measured=False`, and **6 blockers**. Evidence: `reports/wake_word_readiness.json`. No package was installed, no model downloaded, no microphone opened, and no audio evaluated.
+- The wake-word contract, configuration, public health endpoints, and authenticated metadata-only WAV evaluation API were added. Tests cover disabled/openwakeword/mock fail-closed results, production mock rejection, health disclosure, WAV/content-type/duration validation, authentication, and metadata-only audits: **14 passed, 1 warning in 6.87s** for `test_wake_word.py`, `test_config.py`, and `test_health.py`.
+- No activation rate, confidence, latency, or false-alarm rate is reported; Phase 6 remains BLOCKED. See `docs/wake_word/WAKE_WORD_DISCOVERY.md`.
+
+## Live chat SQLite lock fix (executed)
+
+- A live chat returned HTTP 500 with `sqlalchemy.exc.OperationalError: database is locked` while inserting a user message. Cause: the HTTP and WebSocket chat paths held a SQLite write transaction open across slow local Ollama generation, blocking a second write.
+- Both paths now commit the user message before inference and commit the assistant message plus audit after inference. Regression check: two simultaneous real `qwen3:4b` chats through the live server both returned HTTP 200 with non-empty answers; `backend/tests/test_chat.py` and `backend/tests/test_health.py` passed 5/5 after the change.
+- This does not change provider behaviour: the live backend still used `NAI_AI_PROVIDER=ollama` and `NAI_STT_PROVIDER=whisper_cpp`.
+
 ## Not yet verified
 
 - Physical microphone capture and OS permission in a real user session.
@@ -328,3 +343,4 @@ Full evidence: `reports/browser_phase9.json`. The backend ran with `NAI_AI_PROVI
 - Automatic LLM-driven tool selection from conversation text and prompt-injection resistance for such a planner (not enabled).
 - Load/concurrency tests, Nigerian-language acceptance evaluation (only a candidate smoke test is available), and device/IoT integration.
 - Automatic language identification and any Nigerian-language TTS output.
+- Wake-word activation, false-alarm rate, latency, and any `hey nai` model evaluation (runtime/model/audio blockers remain open).

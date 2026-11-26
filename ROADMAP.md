@@ -10,7 +10,7 @@ Phases are deliberately incremental. A phase is not complete until its acceptanc
 | 3 | Speech Recognition | Phase 2, Whisper.cpp | Spoken English transcribed and displayed; mic/silence failures handled | COMPLETED (verified 2026-11-25; embedded-browser OS mic permission not granted) |
 | 4 | Sesame Speech Generation | SESAME-01…03 complete | Official example runs; adapter returns audio; backend serves audio; playback controls | BLOCKED (readiness diagnostic executed; 6 blockers; no audio generated) |
 | 5 | Complete Voice Pipeline | Phases 3 + 4 | Mic → STT → LLM → Sesame → audible answer | BLOCKED (Sesame generation unverified) |
-| 6 | Wake Word | Phase 5, openWakeWord | "Hey NAI" activation tested; false activations measured | BACKLOG |
+| 6 | Wake Word | Phase 5, openWakeWord | "Hey NAI" activation tested; false activations measured | BLOCKED (discovery and fail-closed interfaces complete; no runtime/model/audio evidence) |
 | 7 | Memory | Phases 1 + 2 | Per-user memory store/retrieve, permissions, retention controls | COMPLETED (verified 2026-11-25) |
 | 8 | Task Execution | Phase 7 | Allow-listed tools only; confirmation for sensitive actions | COMPLETED (verified 2026-11-25) |
 | 9 | Multi-User | Phase 2 | Roles, isolation tests, session protection | COMPLETED (verified 2026-11-25) |
@@ -34,6 +34,13 @@ ten publisher samples (`COMPLETED_SMOKE`) but failed acceptance: strict WER
 0.7652 and RTF 5.23×–17.94×. The phase cannot be marked COMPLETED until
 per-language acceptance sets, latency/resource targets, and TTS audio evidence
 exist; the current status is therefore intentionally conservative.
+
+Phase 6 is discovery-first. `docs/wake_word/WAKE_WORD_DISCOVERY.md` records the
+official openWakeWord findings: no `hey nai` pretrained model, English-only
+CC BY-NC-SA 4.0 pretrained weights, and no `onnxruntime` wheel for this host's
+Python 3.15. A disabled/fail-closed service contract, configuration, health
+endpoints, metadata-only WAV evaluation API, and readiness report were added,
+but no detection was run. See `reports/wake_word_readiness.json` (6 blockers).
 
 ## Dedicated Sesame track
 

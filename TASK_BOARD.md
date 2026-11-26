@@ -28,7 +28,7 @@ Status values: BACKLOG · TODO · IN PROGRESS · IN REVIEW · TESTING · BLOCKED
 | NAI-013 | Sesame environment compatibility proof | Team | Medium | 4 | BLOCKED | CUDA GPU or approved CPU plan | Official example runs successfully; 6 blockers recorded in `reports/sesame_readiness.json` |
 | NAI-014 | Sesame NAI adapter interface | Team | Medium | 4 | BLOCKED | SESAME-03 | Non-generating contract exists; real `generate_speech` requires the official example to pass |
 | NAI-015 | Whisper.cpp speech recognition | Team | — | 3 | COMPLETED | Phase 2 | English transcription acceptance met; see NAI-025…029 |
-| NAI-016 | Wake word "Hey NAI" | Team | — | 6 | BACKLOG | Phase 5 | Activation and false-activation measurements |
+| NAI-016 | Wake word "Hey NAI" | Team | — | 6 | BLOCKED | Phase 5, NAI-045, NAI-046 | Activation and false-activation measurements not run; 6 blockers in `reports/wake_word_readiness.json` |
 | NAI-031 | User settings API and secure defaults | AI agent | High | 7 | COMPLETED | Phase 2 | Authenticated GET/PATCH settings; read-only audio-storage flag; validated retention; concurrent first-use bootstrap |
 | NAI-032 | Per-user memory API and retention service | AI agent | High | 7 | COMPLETED | NAI-031 | CRUD, ownership 404s, source-message validation, retention filtering, purge/clear, metadata-only audits |
 | NAI-033 | Memory settings and management UI | AI agent | High | 7 | COMPLETED | NAI-031, NAI-032 | Enable/disable, retention save, add/list/inline-edit/delete, purge, two-step clear |
@@ -46,6 +46,9 @@ Status values: BACKLOG · TODO · IN PROGRESS · IN REVIEW · TESTING · BLOCKED
 | NAI-042 | Allow-listed secure model manager and CLI | AI agent | High | 11 | COMPLETED | NAI-041 | Pinned URL/SHA-256 plan, progress, disk/limit checks, removal, isolated no-shell load/unload, manager tests |
 | NAI-043 | Language routing and honest status APIs | AI agent | High | 11 | COMPLETED | NAI-042 | `/languages`, `/models`, `/health/tts`, metadata-only code-switch analysis, 83 backend/runtime tests |
 | NAI-044 | NaijaVox-2.0 local evaluation | AI agent | High | 11 | COMPLETED | NAI-042 | Real isolated CPU smoke on 10 hashed samples: strict WER 0.7652, RTF 5.23×–17.94×, acceptance failed; `reports/naijavox_evaluation.json` |
+| NAI-045 | Wake word discovery and readiness evidence | AI agent | High | 6 | COMPLETED | NAI-016 | Primary-source discovery, wheel metadata, licence/runtime blockers, and `reports/wake_word_readiness.json` with 6 blockers |
+| NAI-046 | Wake-word contract, status, and metadata-only evaluation API | AI agent | High | 6 | COMPLETED | NAI-045 | Disabled/fail-closed providers, config and health exposure, authenticated WAV validation, metadata-only audit, tests |
+| NAI-047 | Fix SQLite lock during long local chat generation | AI agent | High | 1/2 | COMPLETED | NAI-010 | Commit user message before inference; two concurrent real Ollama chats returned HTTP 200 |
 | NAI-020 | Nigerian language evaluation | Team | — | 11 | IN PROGRESS | Phase 5, NAI-044 | Smoke recorded but acceptance gates remain open; English baseline preserved, TTS blocked |
 | NAI-021 | IoT/robotics integration layer | Team | — | 12 | BACKLOG | Phase 10 | Device auth and emergency stop |
 
@@ -59,3 +62,4 @@ Status values: BACKLOG · TODO · IN PROGRESS · IN REVIEW · TESTING · BLOCKED
 - Phase 9 browser verification used mock AI/STT providers because role and session controls do not perform inference. See `reports/browser_phase9.json`.
 - Phase 11 model management is operator-driven via CLI; the HTTP API never installs models. A downloaded file is not a verified capability. See `docs/models/MODEL_MANAGEMENT.md`.
 - Phase 11 language routing uses no language identifier: `auto` falls back to the configured English route and manual selections are labelled unverified.
+- Phase 6 interfaces and status are implemented, but no wake-word detector, model, positive/negative audio set, activation test, or false-alarm measurement exists. The phase remains BLOCKED.

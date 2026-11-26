@@ -50,7 +50,7 @@ Backend and AI runtimes are separate processes. The Sesame service is internal-o
 | LLM runtime | Text generation/streaming via Ollama | Verified with local Ollama |
 | NLU/context | Intent handling and user context | Basic conversation context; no automatic tool planner |
 | Sesame TTS adapter | Text → audio through isolated Sesame checkout | Non-generating; engine not verified |
-| Wake word | Always-on "Hey NAI" detection | Not started |
+| Wake word | Always-on "Hey NAI" detection | BLOCKED: fail-closed contract and status/metadata-only evaluation only; no detector, model, or audio evidence |
 | Task engine | Allow-listed actions only | Implemented with explicit tools and staged confirmation |
 | Audio manager | Playback/interruption lifecycle | Not started |
 | Database | Users, settings, sessions, conversations, messages, reminders, tasks, memories, audit logs | Implemented for active phases |
@@ -72,6 +72,7 @@ Every user-owned row carries `user_id`. All repository queries must filter by th
 ## Replacement points
 
 - `backend/app/services/ai/base.py` — swap LLM providers.
+- `backend/app/services/wake_word/base.py` — add a real wake-word detector without changing the gateway; it must stay fail-closed until evidence exists.
 - `nai-runtime/text_to_speech/base.py` — swap TTS engines without changing the gateway.
 - `backend/app/config.py` — central configuration.
 - `nai-runtime/task_engine/tools.py` — change the tool allow-list and argument contracts.

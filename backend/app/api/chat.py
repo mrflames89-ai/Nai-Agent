@@ -42,6 +42,9 @@ async def chat(
         role="user",
         content=payload.message,
     )
+    # Commit before the slow local LLM call: holding a SQLite write transaction
+    # across inference blocks other users' writes and causes "database is locked".
+    await db.commit()
     context = await load_context(db, conversation.id, user.id)
     model = resolve_llm_model(
         payload.language,

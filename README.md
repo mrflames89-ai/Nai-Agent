@@ -2,7 +2,7 @@
 
 NAI is a locally hosted, privacy-focused AI assistant. The long-term goal is a natural voice assistant built from independently upgradeable components: speech recognition, a local language model, conversation memory, controlled task execution, and **Sesame CSM** for speech generation.
 
-> **Current state (2026-11-25):** Phases 0–3, 7, and 8 are complete for the implemented scope: local text inference with Ollama, web chat/history/settings/status, local English speech recognition with whisper.cpp, per-user memory/retention controls, and explicit allow-listed task execution are verified. Sesame speech generation, the complete audible voice loop, wake word, automatic LLM-driven tool planning, Nigerian-language acceptance (a local smoke failed accuracy and latency), and device integration are **not** operational. Do not treat UI placeholders as completed features.
+> **Current state (2026-11-25):** Phases 0–3, 7, 8, and 9 are complete for the implemented scope: local text inference with Ollama, web chat/history/settings/status, local English speech recognition with whisper.cpp, per-user memory/retention controls, explicit allow-listed task execution, and role/session controls are verified. Sesame speech generation, the complete audible voice loop, automatic LLM-driven tool planning, Nigerian-language acceptance (a local smoke failed accuracy and latency), and device integration are **not** operational. Phase 6 wake word has discovery, fail-closed interfaces, and blocker evidence only — no activation or false-alarm result is claimed. Do not treat UI placeholders as completed features.
 
 ## Design principles
 

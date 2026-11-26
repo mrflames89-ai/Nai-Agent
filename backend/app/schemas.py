@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 _EMAIL = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 _MEMORY_TYPES = frozenset({"fact", "preference", "instruction", "note"})
 UserRole = Literal["user", "admin"]
+WakeWordStatus = Literal["DISABLED", "BLOCKED", "MOCK", "TESTED", "VERIFIED"]
 
 
 def _normalise_memory_type(value: str) -> str:
@@ -188,6 +189,35 @@ class TTSHealthResponse(BaseModel):
     available: bool
     detail: str
     model: str | None = None
+
+
+class WakeWordHealthResponse(BaseModel):
+    provider: str
+    available: bool
+    status: WakeWordStatus
+    detail: str
+    model: str | None = None
+    phrase: str | None = None
+    activation_tested: bool = False
+    false_alarm_rate_measured: bool = False
+
+
+class WakeWordEvaluationResponse(BaseModel):
+    provider: str
+    model: str | None
+    phrase: str
+    status: WakeWordStatus
+    available: bool
+    detected: bool
+    confidence: float | None = None
+    detail: str
+    audio_duration_seconds: float
+    sample_rate: int
+    channels: int
+    elapsed_ms: float
+    activation_tested: bool = False
+    false_alarm_rate_measured: bool = False
+    metadata: dict[str, Any] = Field(default_factory=dict)
 
 
 class LanguageRead(BaseModel):

@@ -155,6 +155,17 @@ export interface TTSHealthResponse {
   model: string | null;
 }
 
+export interface WakeWordHealthResponse {
+  provider: string;
+  available: boolean;
+  status: "DISABLED" | "BLOCKED" | "MOCK" | "TESTED" | "VERIFIED";
+  detail: string;
+  model: string | null;
+  phrase: string | null;
+  activation_tested: boolean;
+  false_alarm_rate_measured: boolean;
+}
+
 export type MemoryType = "fact" | "preference" | "instruction" | "note";
 export type ThemeName = "system" | "light" | "dark";
 

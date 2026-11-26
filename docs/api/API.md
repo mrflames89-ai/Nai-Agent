@@ -8,7 +8,7 @@ Authentication uses an HTTP-only session cookie set by `POST /api/v1/auth/login`
 
 ### `GET /api/v1/health`
 
-Returns application status, database status, configured AI provider, TTS provider, and STT provider/model. No authentication required.
+Returns application status, database status, configured AI provider, TTS provider, STT provider/model, and wake-word provider/phrase/model. The `wake_word` check is `not_implemented` by default and never reports activation evidence on mock data. No authentication required.
 
 ### `GET /api/v1/health/ai`
 
@@ -21,6 +21,14 @@ Reports the configured STT provider, selected model (for whisper.cpp, the model 
 ### `GET /api/v1/health/tts`
 
 Reports the TTS provider (currently `none`), availability (`false`), and an honest detail string. No authentication required. Sesame CSM is isolated and non-generating; no Nigerian-language audio is claimed.
+
+### `GET /api/v1/health/wake-word`
+
+Reports the wake-word provider, status (`DISABLED`, `BLOCKED`, `MOCK`, `TESTED`, or `VERIFIED`), availability, phrase, optional model name, and two explicit booleans: `activation_tested` and `false_alarm_rate_measured`. Both are `false` in Phase 6. No authentication required.
+
+### `POST /api/v1/wake-word/evaluate`
+
+Requires authentication. Accepts the `audio` multipart field with the same 16-bit PCM WAV rules as transcription (default 2 MB / 5 s, rate-limited per user). The service validates audio in memory and returns metadata only: provider, model, phrase, status, `detected=false`, `confidence=null`, duration/sample-rate/channel information, and the two evidence booleans. It does **not** run a detector in Phase 6, and raw audio is never persisted or audited. Errors: `401`, `413`, `415`, `422`, `429`.
 
 ### `GET /api/v1/languages`
 

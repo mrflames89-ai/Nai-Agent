@@ -1,8 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { aiHealth, health, sttHealth } from "@/services/api";
-import type { AIHealthResponse, HealthResponse, STTHealthResponse } from "@/services/types";
+import { aiHealth, health, sttHealth, wakeWordHealth } from "@/services/api";
+import type {
+  AIHealthResponse,
+  HealthResponse,
+  STTHealthResponse,
+  WakeWordHealthResponse,
+} from "@/services/types";
 
 function Pill({ ok, label }: { ok: boolean; label: string }) {
   return (
@@ -20,18 +25,21 @@ export function StatusPanel() {
   const [system, setSystem] = useState<HealthResponse | null>(null);
   const [ai, setAi] = useState<AIHealthResponse | null>(null);
   const [stt, setStt] = useState<STTHealthResponse | null>(null);
+  const [wake, setWake] = useState<WakeWordHealthResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const [systemResult, aiResult, sttResult] = await Promise.all([
+      const [systemResult, aiResult, sttResult, wakeResult] = await Promise.all([
         health(),
         aiHealth(),
         sttHealth(),
+        wakeWordHealth(),
       ]);
       setSystem(systemResult);
       setAi(aiResult);
       setStt(sttResult);
+      setWake(wakeResult);
       setError(null);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Status unavailable");
@@ -59,6 +67,13 @@ export function StatusPanel() {
       stt
         ? `${stt.provider ?? "unknown"}/${stt.model ?? "unknown"} — ${stt.detail}`
         : "Checking local whisper.cpp…",
+    ],
+    [
+      "Wake word",
+      Boolean(wake?.available),
+      wake
+        ? `${wake.status} — ${wake.detail}`
+        : "Checking local wake word status…",
     ],
   ];
 

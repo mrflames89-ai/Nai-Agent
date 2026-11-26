@@ -80,6 +80,17 @@ class Settings(BaseSettings):
     stt_rate_limit: int = 20
     stt_rate_window_seconds: int = 60
 
+    # Phase 6 wake word. Discovery-first: "none" is the default and no
+    # provider in this phase may claim activation or false-alarm evidence.
+    wake_word_provider: Literal["none", "mock", "openwakeword"] = "none"
+    wake_word_phrase: str = "hey nai"
+    wake_word_model_path: str = "data/models/openwakeword/hey_nai.onnx"
+    wake_word_threshold: float = 0.5
+    wake_word_max_upload_bytes: int = 2 * 1024 * 1024
+    wake_word_max_duration_seconds: float = 5.0
+    wake_word_rate_limit: int = 10
+    wake_word_rate_window_seconds: int = 60
+
     # Phase 8 task engine: bounded explicit-confirmation queue.
     task_max_pending: int = 10
 
@@ -101,10 +112,18 @@ class Settings(BaseSettings):
             "task_max_pending": self.task_max_pending,
             "model_max_download_bytes": self.model_max_download_bytes,
             "model_min_free_bytes": self.model_min_free_bytes,
+            "wake_word_max_upload_bytes": self.wake_word_max_upload_bytes,
+            "wake_word_max_duration_seconds": self.wake_word_max_duration_seconds,
+            "wake_word_rate_limit": self.wake_word_rate_limit,
+            "wake_word_rate_window_seconds": self.wake_word_rate_window_seconds,
         }
         for name, value in positive.items():
             if value <= 0:
                 raise ValueError(f"{name} must be positive")
+        if not 0 < self.wake_word_threshold <= 1:
+            raise ValueError("wake_word_threshold must be between 0 and 1")
+        if not self.wake_word_phrase.strip():
+            raise ValueError("wake_word_phrase cannot be blank")
         return self
 
     @property
@@ -142,6 +161,8 @@ class Settings(BaseSettings):
             raise RuntimeError("NAI_AI_PROVIDER=mock is not allowed in production")
         if self.stt_provider != "whisper_cpp":
             raise RuntimeError("Production requires NAI_STT_PROVIDER=whisper_cpp")
+        if self.wake_word_provider == "mock":
+            raise RuntimeError("NAI_WAKE_WORD_PROVIDER=mock is not allowed in production")
 
     def public_dict(self) -> dict[str, object]:
         """Values safe to expose on a status endpoint."""
@@ -156,6 +177,11 @@ class Settings(BaseSettings):
             "stt_model": Path(self.whisper_model_path).stem.removeprefix("ggml-")
             if self.stt_provider == "whisper_cpp"
             else self.stt_provider,
+            "wake_word_provider": self.wake_word_provider,
+            "wake_word_phrase": self.wake_word_phrase,
+            "wake_word_model": Path(self.wake_word_model_path).stem
+            if self.wake_word_provider == "openwakeword"
+            else self.wake_word_provider,
         }
 
 

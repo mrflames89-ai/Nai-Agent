@@ -47,6 +47,15 @@ NAI is a multi-user local server with access to personal conversations and, even
 - `/api/v1/models` is read-only for authenticated users; verify/remove/load/unload require `require_admin`. `/api/v1/languages` discloses unverified routes and fallback reasons instead of claiming language identification.
 - Evaluation dependencies live in the git-ignored `.venv-nlp` environment; the backend never imports PyTorch or Transformers. Model weights, audio samples, and `data/models/state.json` are never committed.
 
+## Phase 6 wake-word controls
+
+- Wake word detection is disabled by default (`NAI_WAKE_WORD_PROVIDER=none`); production rejects `mock`.
+- `openwakeword` is a fail-closed candidate only. It never returns a positive detection, confidence score, or false-alarm figure until a real local model and audio evaluation exist.
+- Evaluation uploads require authentication, a per-user rate limit, and the same 16-bit PCM WAV validation used by STT. Audio is read in memory and never persisted.
+- Wake-word audit records contain only provider, model, status, detection flag, duration, sample rate, channel count, and mock flag. No audio, transcript, or filename is written.
+- The readiness diagnostic inspects configuration and imports only; it does not install packages, download weights, open a microphone, or evaluate audio.
+- No pretrained English wake-word model is relabelled as `hey nai`, and the CC BY-NC-SA 4.0 pretrained-model licence is documented rather than silently adopted.
+
 ## Controls still required before production
 
 - Replace in-memory rate limiting with a shared store (e.g. Redis) and add per-user limits.

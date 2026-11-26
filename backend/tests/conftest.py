@@ -17,6 +17,7 @@ os.environ["NAI_DATABASE_URL"] = (
 os.environ["NAI_MODEL_ROOT"] = str(_TEST_DIR / "models")
 os.environ["NAI_AI_PROVIDER"] = "mock"
 os.environ["NAI_STT_PROVIDER"] = "mock"
+os.environ["NAI_WAKE_WORD_PROVIDER"] = "none"
 os.environ["NAI_SECRET_KEY"] = "test-only-secret-key-1234567890"
 os.environ["NAI_COOKIE_SECURE"] = "false"
 os.environ["NAI_BOOTSTRAP_ADMIN_EMAILS"] = (
@@ -30,9 +31,11 @@ def client() -> Iterator:
 
     from backend.app.api.auth import _limiter as auth_limiter
     from backend.app.api.speech import _transcription_limiter
+    from backend.app.api.wake_word import _evaluation_limiter
     from backend.app.main import app
 
     auth_limiter.reset()
     _transcription_limiter.reset()
+    _evaluation_limiter.reset()
     with TestClient(app) as test_client:
         yield test_client

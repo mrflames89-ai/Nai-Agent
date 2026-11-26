@@ -2,6 +2,30 @@
 
 ## 2026-11-25
 
+### Phase 6 — Wake word (discovery and fail-closed interfaces; acceptance blocked)
+
+#### Added
+
+- `docs/wake_word/WAKE_WORD_DISCOVERY.md` with official openWakeWord findings, licence/runtime constraints, and explicit rejection of relabelling a pretrained English phrase as `hey nai`.
+- Runtime-neutral wake-word contract with disabled, fail-closed `openwakeword`, and tests-only mock providers; the mock never returns a positive detection.
+- Wake-word configuration, public status fields, `GET /api/v1/health/wake-word`, a wake-word check in `GET /api/v1/health`, and Status-panel disclosure.
+- Authenticated `POST /api/v1/wake-word/evaluate` with PCM WAV validation, per-user rate limiting, no raw-audio retention, and metadata-only audit records.
+- `scripts/check_wake_word_readiness.py` and `reports/wake_word_readiness.json` (`acceptance_ready=false`, 6 blockers).
+
+#### Changed
+
+- Chat HTTP and WebSocket paths commit the user message before local LLM inference and commit the assistant message/audit afterwards. This prevents a long Ollama generation from holding a SQLite write transaction and causing `database is locked` on a second message.
+
+#### Verified
+
+- Readiness diagnostic: 6 blockers; no packages installed, models downloaded, microphones opened, or audio evaluated.
+- Targeted wake/config/health tests: **14 passed, 1 warning in 6.87s**; full backend/runtime suite: **92 passed, 1 warning in 49.20s**. From `frontend/`, `npm.cmd run typecheck` was clean and `npm.cmd run build` succeeded with 11 static pages.
+- Live concurrency check: two simultaneous real `qwen3:4b` chats returned HTTP 200 after the SQLite lock fix.
+
+#### Known limitations
+
+- No `hey nai` model, compatible `onnxruntime`, positive/negative audio set, activation test, or false-alarm measurement exists. Phase 6 remains BLOCKED; no confidence, latency, or activation figure is claimed.
+
 ### Phase 11 — Nigerian languages (discovery and local smoke complete; acceptance failed)
 
 #### Added

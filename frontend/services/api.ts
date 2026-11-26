@@ -16,6 +16,7 @@ import type {
   LanguageCatalog,
   ModelStatus,
   TTSHealthResponse,
+  WakeWordHealthResponse,
   TaskCreateInput,
   TaskRecord,
   ToolCatalog,
@@ -132,6 +133,10 @@ export async function sttHealth(): Promise<STTHealthResponse> {
 
 export async function ttsHealth(): Promise<TTSHealthResponse> {
   return apiFetch<TTSHealthResponse>("/api/v1/health/tts");
+}
+
+export async function wakeWordHealth(): Promise<WakeWordHealthResponse> {
+  return apiFetch<WakeWordHealthResponse>("/api/v1/health/wake-word");
 }
 
 export async function getLanguages(token: string): Promise<LanguageCatalog> {

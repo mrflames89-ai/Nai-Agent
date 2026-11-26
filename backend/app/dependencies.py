@@ -72,5 +72,9 @@ def get_stt_service(request: Request):
     return request.app.state.stt_service
 
 
+def get_wake_word_service(request: Request):
+    return request.app.state.wake_word_service
+
+
 def new_expiry() -> datetime:
     return datetime.now(timezone.utc) + timedelta(hours=settings.session_ttl_hours)
