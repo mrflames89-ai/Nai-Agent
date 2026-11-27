@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import array
 import io
+import math
 import os
 import tempfile
 import wave
@@ -26,6 +28,22 @@ def wav_duration_seconds(data: bytes) -> float:
         if rate <= 0:
             raise ValueError("invalid sample rate in WAV header")
         return frames / rate
+
+
+def wav_rms(data: bytes) -> float:
+    """Return the RMS amplitude of a 16-bit mono WAV, for non-silence checks."""
+
+    if not is_wav(data):
+        raise ValueError("data is not a WAV file")
+    with wave.open(io.BytesIO(data), "rb") as wav:
+        if wav.getsampwidth() != 2 or wav.getnchannels() != 1:
+            raise ValueError("expected 16-bit mono PCM WAV")
+        frames = wav.readframes(wav.getnframes())
+    samples = array.array("h")
+    samples.frombytes(frames)
+    if not samples:
+        return 0.0
+    return math.sqrt(sum(sample * sample for sample in samples) / len(samples))
 
 
 @contextmanager

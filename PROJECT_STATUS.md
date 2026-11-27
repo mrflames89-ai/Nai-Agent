@@ -28,7 +28,7 @@ Phase 9 multi-user controls are implemented and accepted: server-side admin boot
 
 ## Local deployment (ready for manual testing)
 
-`.\scripts\start_local.cmd` starts the backend (`127.0.0.1:8000`, real `ollama` + `whisper_cpp` providers) and web client (`127.0.0.1:3000`), prints live health, and supports `-Status` and `-Stop`. Open `http://127.0.0.1:3000` and register an account. Text chat with `qwen3:4b` is verified live; speech recognition reports `unavailable` because this host's Smart App Control blocks the unsigned whisper.cpp DLL, and no TTS or wake-word capability is claimed. See `reports/browser_deployment.json` and `TEST_REPORT.md`.
+`.\scripts\start_local.cmd` starts the backend (`127.0.0.1:8000`, real `ollama` + `whisper_cpp` providers) and web client (`127.0.0.1:3000`), prints live health, and supports `-Status` and `-Stop`. Open `http://127.0.0.1:3000` and register an account. Text chat with `qwen3:4b` is verified live; speech recognition reports `unavailable` because this host's Smart App Control blocks the unsigned whisper.cpp DLL, and no TTS or wake-word capability is claimed. On a CUDA laptop, the optional Sesame path is `scripts/setup_sesame.ps1` → `scripts/evaluate_sesame.py` → `scripts/start_sesame.cmd` → `NAI_TTS_PROVIDER=sesame`; it remains gated until real local audio evidence is produced. See `reports/browser_deployment.json`, `docs/sesame/SESAME_DEPLOYMENT.md`, and `TEST_REPORT.md`.
 
 ## Completed
 
@@ -52,7 +52,9 @@ Phase 9 multi-user controls are implemented and accepted: server-side admin boot
 - Phase 11: primary-source discovery and comparison for all five target varieties; allow-listed model catalogue and manager; operator CLI with progress, hash checks, disk/limit checks, removal, and isolated no-shell load/unload; language/route APIs; real NaijaVox CPU smoke (`COMPLETED_SMOKE`, 10 samples, strict WER 0.7652, RTF 5.23×–17.94×, acceptance failed); `83 passed` backend/runtime tests. See `docs/models/` and `reports/naijavox_evaluation.json`.
 - Phase 6: discovery-first wake-word contract with disabled/fail-closed providers, configuration and health exposure, authenticated metadata-only WAV evaluation API, and honest docs. An isolated Python 3.11.9 runtime (`.venv-wakeword/`) pins `numpy==1.26.4`/`onnxruntime==1.32.0`/`openwakeword==0.6.0`; the runtime-aware readiness diagnostic now reports **4** capability blockers. The local evaluator requires a pinned model hash and real positive/negative WAVs and fails closed. No detector, model, audio, activation, or false-alarm result is claimed. See `docs/wake_word/WAKE_WORD_DISCOVERY.md`, `docs/wake_word/WAKE_WORD_EVALUATION.md`, and `reports/wake_word_readiness.json`.
 - Live chat reliability: user messages are committed before local LLM generation so a second request cannot hit a SQLite `database is locked` error; two concurrent real Ollama chats passed.
-- Tests: **92 passed, 1 warning in 22.65s**; from `frontend/`, Next.js typecheck clean and production build succeeded with 11 static pages. See `TEST_REPORT.md`.
+- Phase 4 infrastructure: isolated Python 3.10/CUDA setup, real-audio evidence gate, loopback-only Sesame service, backend HTTP adapter, and authenticated `/api/v1/tts/synthesize`; documented for a teammate's CUDA laptop in `docs/sesame/SESAME_DEPLOYMENT.md`. Generation remains fail-closed until real evidence exists.
+- Phase 10 coverage fixes: validated all positive runtime limits and added real tests for STT 429/503 and pending-task cap paths that were previously claimed without tests.
+- Tests: **153 passed, 1 warning in 21.65s**; from `frontend/`, Next.js typecheck clean and production build succeeded with 11 static pages. See `TEST_REPORT.md`.
 - Local deployment: one-command launcher with real providers, loopback binding, honest health output, and full process-tree shutdown; browser verification recorded in `reports/browser_deployment.json`. Stale footer claim about active speech recognition removed.
 
 ## In progress
@@ -68,7 +70,7 @@ Phase 9 multi-user controls are implemented and accepted: server-side admin boot
 
 ## Blockers
 
-1. **SESAME-02 readiness check reports 6 blockers.** No CUDA GPU, Python 3.15 vs recommended 3.10, no HF token/weights, no isolated Sesame environment, and no ffmpeg. No CUDA host: Sesame CSM officially requires a CUDA-compatible GPU; this machine has Intel integrated graphics only.
+1. **SESAME-02 readiness check reports 6 blockers.** No CUDA GPU, Python 3.15 vs recommended 3.10, no HF token/weights, no isolated Sesame environment, and no ffmpeg. The deployment infrastructure is now ready for a teammate's CUDA laptop (`docs/sesame/SESAME_DEPLOYMENT.md`), but it has not been executed here: this machine has Intel integrated graphics only. Generation stays fail-closed.
 2. **Python 3.15 only.** Sesame pins older PyTorch/transformers and recommends Python 3.10. Compatibility is unverified.
 3. **Hugging Face access not configured.** Weight availability for `sesame/csm-1b` was not tested; `meta-llama/Llama-3.2-1B` is gated.
 4. **Embedded-browser microphone permission denied.** `getUserMedia({audio:true})` returned `NotAllowedError: Permission denied`; no permission-grant tool is available. The recording pipeline was verified with a synthetic local speech stream, not a physical mic.
@@ -80,7 +82,7 @@ Phase 9 multi-user controls are implemented and accepted: server-side admin boot
 
 ## Latest working build
 
-- Backend/runtime tests: `.\.venv\Scripts\python.exe -m pytest backend/tests nai-runtime/text_to_speech/tests nai-runtime/task_engine/tests -q` → **92 passed, 1 warning in 22.65s**.
+- Backend/runtime tests: `.\.venv\Scripts\python.exe -m pytest backend/tests nai-runtime/text_to_speech/tests nai-runtime/task_engine/tests -q` → **153 passed, 1 warning in 21.65s**.
 - Live backend checks: `scripts/live_integration_check.py` → **12/12 passed, `failed=0`** with `NAI_AI_PROVIDER=ollama`; re-run on 2026-11-27 against the deployed stack.
 - Launcher lifecycle: `-Stop` killed both full service trees and a clean start re-established both listeners; status/health output matched the API and browser.
 - Live STT checks: `scripts/live_stt_check.py` → **11/11 passed** with `NAI_STT_PROVIDER=whisper_cpp`.

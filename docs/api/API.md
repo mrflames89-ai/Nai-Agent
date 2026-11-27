@@ -20,7 +20,7 @@ Reports the configured STT provider, selected model (for whisper.cpp, the model 
 
 ### `GET /api/v1/health/tts`
 
-Reports the TTS provider (currently `none`), availability (`false`), and an honest detail string. No authentication required. Sesame CSM is isolated and non-generating; no Nigerian-language audio is claimed.
+Reports the configured TTS provider (default `none`), availability, and an honest detail string. No authentication required. With `NAI_TTS_PROVIDER=none` the provider is unavailable and generation is refused. With `NAI_TTS_PROVIDER=sesame`, the backend checks the loopback Sesame service, which reports `available=true` only when CUDA and real local SESAME-03 audio evidence are present. No Nigerian-language audio is claimed by this endpoint.
 
 ### `GET /api/v1/health/wake-word`
 
@@ -121,6 +121,18 @@ Success response:
 ```
 
 Errors: `401` unauthenticated, `413` over size limit, `415` wrong content type, `422` malformed/truncated/over-duration WAV, `429` rate limit, `503` queue full or STT backend unavailable. Silence is not an error; whisper.cpp may return `You` or `[BLANK_AUDIO]`.
+
+### `POST /api/v1/tts/synthesize`
+
+Requires authentication. Accepts JSON with `text` (1–1000 characters) and an optional `language` string. Returns real `audio/wav` bytes from the configured provider with an `X-TTS-Provider` response header. The default provider is `none`, so this endpoint returns `503` until a verified provider is configured.
+
+```json
+{ "text": "Hello from local voice generation.", "language": null }
+```
+
+When `NAI_TTS_PROVIDER=sesame`, the backend calls the loopback-only Sesame service at `NAI_SESAME_SERVICE_URL` (default `http://127.0.0.1:9010`). That service refuses generation unless a locally produced SESAME-03 report confirms real audio from the pinned checkout; no external inference API is used. The audit log records only provider/model/text length/language metadata — never the request text or audio bytes.
+
+Errors: `401` unauthenticated, `422` invalid JSON/text length, `503` no verified provider, service unavailable, or generation gate closed. See [`docs/sesame/SESAME_DEPLOYMENT.md`](../sesame/SESAME_DEPLOYMENT.md) for the CUDA-host setup sequence. No frontend playback control is wired yet.
 
 ### `GET /api/v1/settings`
 

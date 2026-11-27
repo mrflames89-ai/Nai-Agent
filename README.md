@@ -74,6 +74,10 @@ Phase 8 adds an explicit task allow-list at `/tasks`: `clock`, `calculate`, `con
 
 Phase 9 adds server-side administrator bootstrap, a role-gated `/admin` page, and session management in `/settings`. Administrators can view and change other users' role/access state but cannot modify their own account there; users can revoke other sessions but not the current one. See `docs/api/API.md`, `docs/security/SECURITY.md`, and `reports/browser_phase9.json`.
 
+## Phase 4 — Sesame CSM deployment infrastructure
+
+Sesame speech generation is still **BLOCKED on the development host** (no CUDA GPU, Python 3.15, no HF token/weights). The infrastructure for a CUDA laptop is in place: `scripts/setup_sesame.ps1` creates an isolated Python 3.10 environment, `scripts/evaluate_sesame.py` produces real local audio evidence, `scripts/start_sesame.cmd` runs a loopback-only service, and `POST /api/v1/tts/synthesize` is the authenticated backend endpoint. Generation is fail-closed until the evidence gate passes. See [`docs/sesame/SESAME_DEPLOYMENT.md`](docs/sesame/SESAME_DEPLOYMENT.md). No audio, weights, tokens, or raw recordings are committed.
+
 ## Phase 11 — Nigerian languages
 
 Phase 11 is discovery-first: existing models are evaluated before any training or download. The registry, comparison, evaluation framework, and management design are in [`MODEL_REGISTRY.md`](MODEL_REGISTRY.md) and [`docs/models/`](docs/models/).

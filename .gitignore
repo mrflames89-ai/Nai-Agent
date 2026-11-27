@@ -5,6 +5,7 @@ __pycache__/
 .venv/
 .venv-nlp/
 .venv-wakeword/
+.venv-sesame/
 venv/
 .pytest_cache/
 .mypy_cache/
@@ -31,6 +32,7 @@ logs/
 *.log
 generate_audio/
 frontend/public/audio/
+reports/sesame_audio/
 
 # Third-party source is cloned by scripts/setup_sesame.ps1 and pinned in docs.
 third_party/csm/

@@ -168,6 +168,31 @@ def test_reminder_confirmation_is_explicit_and_single_use(client) -> None:
     assert _task_status(task["id"]) == "completed"
 
 
+def test_pending_task_cap_is_enforced(client) -> None:
+    """The DB-backed pending bound rejects the next staged side effect with 403."""
+    from backend.app.config import get_settings
+
+    _register(client, "PendingCap")
+    limit = get_settings().task_max_pending
+    for index in range(limit):
+        created = client.post(
+            "/api/v1/tasks",
+            json={
+                "tool": "reminder.create",
+                "arguments": {"content": f"Pending test {index}"},
+            },
+        )
+        assert created.status_code == 201, created.text
+        assert created.json()["status"] == "awaiting_confirmation"
+    blocked = client.post(
+        "/api/v1/tasks",
+        json={"tool": "reminder.create", "arguments": {"content": "One too many"}},
+    )
+    assert blocked.status_code == 403, blocked.text
+    assert blocked.json()["detail"] == "Too many tasks awaiting confirmation"
+    assert len(client.get("/api/v1/tasks").json()) == limit
+
+
 def test_task_isolation_and_cancel(client) -> None:
     owner_email = _register(client, "TaskOwner")
     created = client.post(

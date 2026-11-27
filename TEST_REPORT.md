@@ -55,7 +55,7 @@ Command:
 .\.venv\Scripts\python.exe -m pytest backend/tests nai-runtime/text_to_speech/tests nai-runtime/task_engine/tests -q
 ```
 
-Result: **92 passed, 1 warning in 22.65s** on the final Phase 6 verification run. Earlier runs were 83 passed (Phase 11), 58 passed (Phase 9), 54 passed (Phase 8), 43 passed (Phase 7), 35 passed (Phase 4 readiness), 22 passed after production guards, and 33 passed after Phase 3 STT tests.
+Result: **153 passed, 1 warning in 21.65s** on the latest run (2026-11-27, after Phase 10 coverage fixes and Sesame infrastructure). Earlier runs were 92 passed (Phase 6 final), 83 passed (Phase 11), 58 passed (Phase 9), 54 passed (Phase 8), 43 passed (Phase 7), 35 passed (Phase 4 readiness), 22 passed after production guards, and 33 passed after Phase 3 STT tests.
 
 The warning is a `StarletteDeprecationWarning` recommending `httpx2` for `TestClient`; it did not affect results.
 
@@ -104,6 +104,21 @@ No browser console errors were observed. **This does not satisfy Sprint 2 accept
 Commands: `npm.cmd run typecheck` and `npm.cmd run build`.
 
 Result: typecheck clean; build succeeded with Next.js 15.5.29. Eleven static pages were generated, including `/admin` and `/tasks` alongside `/`, `/_not-found`, `/chat`, `/login`, `/register`, `/settings`, and `/status`. No application console errors were observed in the final Phase 2, Phase 3, Phase 7, Phase 8, or Phase 9 browser flows. The Phase 7 settings page was rechecked after replacing native dialogs; no `prompt()` error remained in the final inline-edit flow. Earlier deliberate non-admin 403 probes during Phase 9 verification are recorded as deliberate probes, not application faults.
+
+## Phase 10 coverage fixes and Sesame infrastructure tests (executed 2026-11-27)
+
+| Check | Result |
+| --- | --- |
+| Runtime settings validation | All 20 positive limits now validated; parametrized tests reject `0` and `-1` for each field |
+| STT rate limit | Real in-process limiter with `limit=1`: first request 200, second 429 "Too many transcription requests" |
+| STT queue saturation | Deliberately busy semaphore plus bounded wait yields 503 "Transcription queue is full" |
+| Pending task bound | 10 staged reminders accepted, 11th returns 403; list length stays at 10 |
+| Sesame evidence gate | 7 tests: missing/invalid evidence, commit mismatch, unverified generation, missing audio hash, valid evidence, WAV duration/RMS helpers |
+| Sesame HTTP adapter | Mocked transport tests: loopback-only URL enforcement, fail-closed factory, health passthrough/failure, bearer token sent but never exposed, WAV/non-WAV/error synthesis paths |
+| TTS endpoint | 401 anonymous, 503 with the default disabled provider, 422 empty text |
+| Full suite | **153 passed, 1 warning in 21.65s** |
+
+No CUDA device, Python 3.10, HF token, weights, or generated audio were used. The Sesame tests are gate/adapter/endpoint tests with mocked transports, not generation evidence. SESAME-02/03 remain BLOCKED on this host; see `docs/sesame/SESAME_DEPLOYMENT.md`.
 
 ## Local deployment verification (executed 2026-11-27)
 

@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import asyncio
 import io
 import math
 import struct
 import uuid
 import wave
+
+from backend.app.api import speech as speech_api
 
 
 def make_wav(seconds: float = 0.5, rate: int = 16_000, channels: int = 1) -> bytes:
@@ -95,3 +98,41 @@ def test_stt_health_reports_mock_detail(client) -> None:
     assert body["provider"] == "mock"
     assert body["available"] is True
     assert "not real speech recognition" in body["detail"]
+
+
+def test_transcription_rate_limit_returns_429(client, monkeypatch) -> None:
+    """The real in-process limiter rejects requests beyond its configured limit."""
+    monkeypatch.setattr(speech_api._transcription_limiter, "limit", 1)
+    register(client)
+    assert client.post(
+        "/api/v1/speech/transcribe",
+        files={"audio": ("speech.wav", make_wav(), "audio/wav")},
+    ).status_code == 200
+    blocked = client.post(
+        "/api/v1/speech/transcribe",
+        files={"audio": ("speech.wav", make_wav(), "audio/wav")},
+    )
+    assert blocked.status_code == 429
+    assert blocked.json()["detail"] == "Too many transcription requests"
+
+
+def test_transcription_queue_timeout_returns_503(client, monkeypatch) -> None:
+    """A deliberately busy queue exercises the bounded wait and its 503 mapping."""
+
+    class BusySemaphore:
+        async def acquire(self) -> bool:
+            await asyncio.sleep(1.0)
+            return True
+
+        def release(self) -> None:
+            pass
+
+    monkeypatch.setattr(speech_api.settings, "stt_queue_timeout_seconds", 0.01)
+    client.app.state.stt_semaphore = BusySemaphore()
+    register(client)
+    blocked = client.post(
+        "/api/v1/speech/transcribe",
+        files={"audio": ("speech.wav", make_wav(), "audio/wav")},
+    )
+    assert blocked.status_code == 503
+    assert blocked.json()["detail"] == "Transcription queue is full"

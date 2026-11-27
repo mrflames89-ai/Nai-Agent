@@ -124,7 +124,7 @@ Browser microphone capture requires the browser's own OS permission grant. `loca
 .\scripts\setup_sesame.ps1
 ```
 
-See `docs/sesame/SESAME_COMPATIBILITY.md`. The official example must run before any integration claim is made. This machine currently lacks CUDA; expect this track to remain blocked until hardware or an approved CPU plan is available.
+`setup_sesame.ps1` now provisions a complete isolated Python 3.10/CUDA runtime (`.venv-sesame/`) and verifies the pinned checkout. For a teammate's CUDA laptop, follow [`docs/sesame/SESAME_DEPLOYMENT.md`](../sesame/SESAME_DEPLOYMENT.md): setup, `scripts/evaluate_sesame.py` for real audio evidence, `scripts/start_sesame.cmd` for the loopback service, then `NAI_TTS_PROVIDER=sesame`. Generation stays fail-closed until the evidence gate passes. See `docs/sesame/SESAME_COMPATIBILITY.md` for upstream facts. This development machine still lacks CUDA and Python 3.10, so SESAME-02/03 remain BLOCKED here; no audio is generated or claimed on this host.
 
 ## Common problems
 

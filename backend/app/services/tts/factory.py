@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from ...config import Settings
 from .base import TTSHealth, TTSService, TTSServiceError
+from .sesame_http import SesameHTTPService
 
 
 class DisabledTTSService(TTSService):
@@ -27,9 +28,17 @@ class DisabledTTSService(TTSService):
 
 
 def create_tts_service(settings: Settings) -> TTSService:
-    """Return a non-generating provider until a real evaluation passes."""
+    """Return a loopback Sesame client only when explicitly configured.
 
-    if settings.tts_provider != "none":
-        # Fail closed: an unverified generator must never silently start serving audio.
-        return DisabledTTSService()
+    The remote service is itself fail-closed, so configuring this adapter does
+    not enable generation. Invalid configuration falls back to the disabled
+    provider rather than starting an unverified generator.
+    """
+
+    if settings.tts_provider == "sesame":
+        try:
+            return SesameHTTPService(settings)
+        except TTSServiceError:
+            return DisabledTTSService()
+    # Fail closed: an unverified generator must never silently start serving audio.
     return DisabledTTSService()

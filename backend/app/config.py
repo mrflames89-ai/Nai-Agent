@@ -63,6 +63,7 @@ class Settings(BaseSettings):
     tts_provider: str = "none"
     sesame_service_url: str = "http://127.0.0.1:9010"
     sesame_timeout_seconds: float = 60.0
+    sesame_service_token: str = ""
 
     stt_provider: Literal["whisper_cpp", "mock", "none"] = "whisper_cpp"
     whisper_cli_path: str = "third_party/whispercpp/bin/whisper-cli.exe"
@@ -103,12 +104,19 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def validate_runtime_limits(self) -> "Settings":
         positive = {
+            "ollama_timeout_seconds": self.ollama_timeout_seconds,
+            "ollama_max_tokens": self.ollama_max_tokens,
+            "auth_rate_limit": self.auth_rate_limit,
+            "auth_rate_window_seconds": self.auth_rate_window_seconds,
+            "sesame_timeout_seconds": self.sesame_timeout_seconds,
             "stt_max_upload_bytes": self.stt_max_upload_bytes,
             "stt_max_duration_seconds": self.stt_max_duration_seconds,
             "stt_max_concurrent": self.stt_max_concurrent,
+            "stt_queue_timeout_seconds": self.stt_queue_timeout_seconds,
+            "stt_rate_limit": self.stt_rate_limit,
+            "stt_rate_window_seconds": self.stt_rate_window_seconds,
             "whisper_timeout_seconds": self.whisper_timeout_seconds,
             "whisper_threads": self.whisper_threads,
-            "tts_provider_timeout": self.sesame_timeout_seconds,
             "task_max_pending": self.task_max_pending,
             "model_max_download_bytes": self.model_max_download_bytes,
             "model_min_free_bytes": self.model_min_free_bytes,

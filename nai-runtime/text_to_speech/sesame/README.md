@@ -10,10 +10,14 @@ Speech generation is **disabled**. `SesameAdapter.generate_speech()` raises `Ses
 
 - `adapter.py` — NAI-facing `TextToSpeechService` implementation.
 - `client.py` — transport placeholder; wire format intentionally unspecified until the real engine API is confirmed.
-- `configuration.py` — loopback-only service URL, timeout, model/checkpoint metadata.
-- `audio_output.py` — WAV validation, duration measurement, and cleanup-safe temporary files.
+- `configuration.py` — loopback-only service URL, timeout, optional bearer token, model/checkpoint metadata.
+- `audio_output.py` — WAV validation, duration/RMS checks, and cleanup-safe temporary files.
+- `gate.py` — fail-closed check of local SESAME-03 evidence (pinned commit + real audio hash).
+- `engine.py` — lazy imports of the pinned upstream CSM engine; imported only inside `.venv-sesame`.
+- `service.py` — loopback-only HTTP service with `/health` and gated `/synthesize`.
 - `exceptions.py` — adapter-specific errors.
 - `scripts/check_sesame_readiness.py` — non-generating host/checkout diagnostic (see `reports/sesame_readiness.json`).
+- `scripts/evaluate_sesame.py`, `scripts/setup_sesame.ps1`, `scripts/start_sesame.ps1/.cmd` — CUDA-host deployment path documented in `docs/sesame/SESAME_DEPLOYMENT.md`.
 
 ## Readiness check
 

@@ -23,7 +23,31 @@
 #### Known limitations
 
 - Speech recognition is `unavailable` in this deployment: Smart App Control blocks unsigned `third_party/whispercpp/bin/ggml-base.dll` (Code Integrity Events 3077/3033, `VerifiedAndReputablePolicyState=1`), and the session user is not an administrator. Text chat and all other completed phases work; no STT capability is claimed. Earlier STT acceptance evidence remains historical, not a live claim here.
-- Phase 4/6/11 blockers and the backlog are unchanged; nothing was trained, downloaded, or promoted in this pass.
+- Phase 4/6/11 capability blockers remain unchanged; nothing was trained, downloaded, or promoted on this host in this pass.
+
+### Phase 10 coverage fixes and Sesame deployment infrastructure
+
+#### Added
+
+- Sesame infrastructure for a teammate's CUDA laptop: isolated `scripts/setup_sesame.ps1` (Python 3.10, CUDA torch wheels, pinned deps/checkout), `scripts/evaluate_sesame.py` (real local audio evidence), `scripts/start_sesame.ps1/.cmd` (loopback service), `gate.py`, `engine.py`, and `service.py`.
+- `SesameHTTPService` backend adapter (loopback-only, optional bearer token, no torch in the backend) and authenticated `POST /api/v1/tts/synthesize` with metadata-only audits.
+- `docs/sesame/SESAME_DEPLOYMENT.md` with the exact pull → setup → evidence → service → backend sequence and privacy boundaries.
+- Tests for the evidence gate, WAV helpers, the HTTP adapter with mocked transport, and the TTS endpoint; real tests for STT 429/503 and pending-task cap.
+
+#### Changed
+
+- All 20 positive runtime settings are now validated; previously unvalidated auth/STT/LLM rate, timeout, and token limits are covered by parametrized tests.
+- `.gitignore` excludes `.venv-sesame/` and `reports/sesame_audio/`; `.env.example` documents the optional Sesame variables.
+
+#### Verified
+
+- Full suite **153 passed, 1 warning in 21.65s**; PowerShell scripts pass parser checks; evaluator and service import cleanly in the backend venv without torch.
+- Gate tests confirm generation is refused with missing/invalid evidence, mismatched commit, unverified generation, or missing hash.
+- Adapter tests confirm loopback enforcement, fail-closed factory/health, token sent but never exposed, and WAV/error handling.
+
+#### Known limitations
+
+- SESAME-02/03 remain BLOCKED here: no CUDA GPU, Python 3.10, HF token, weights, or generated audio on this host. The service and adapter tests are mocked, not generation evidence. No frontend playback UI is wired yet.
 
 ## 2026-11-26
 

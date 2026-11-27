@@ -16,7 +16,7 @@ from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .api import admin, auth, chat, conversations, health, languages, memory, speech, tasks
+from .api import admin, auth, chat, conversations, health, languages, memory, speech, tasks, tts
 from .api import wake_word as wake_word_api
 from .api import settings as settings_api
 from . import config
@@ -65,6 +65,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     close_stt = getattr(app.state.stt_service, "aclose", None)
     if close_stt is not None:
         await close_stt()
+    close_tts = getattr(app.state.tts_service, "aclose", None)
+    if close_tts is not None:
+        await close_tts()
 
 
 app = FastAPI(
@@ -120,6 +123,7 @@ app.include_router(auth.router)
 app.include_router(chat.router)
 app.include_router(conversations.router)
 app.include_router(speech.router)
+app.include_router(tts.router)
 app.include_router(settings_api.router)
 app.include_router(memory.router)
 app.include_router(tasks.router)
