@@ -20,6 +20,24 @@ Copy-Item .env.example .env
 
 Generate a real `NAI_SECRET_KEY` before sharing the server with anyone.
 
+## One-command local deployment
+
+Once the backend venv, `frontend/node_modules`, and Ollama are installed:
+
+```powershell
+.\scripts\start_local.cmd
+```
+
+This starts the backend at `http://127.0.0.1:8000` with `NAI_AI_PROVIDER=ollama`
+and `NAI_STT_PROVIDER=whisper_cpp`, and the Next.js client at
+`http://127.0.0.1:3000`. It starts only services that are not already listening,
+writes logs and PID files under `logs/`, and prints live health for backend, STT,
+wake word, frontend, and Ollama. Use `-Status` to inspect and `-Stop` to stop
+services started by the launcher. It never enables the mock providers.
+
+The remaining sections describe the same setup manually and are useful when
+troubleshooting a component.
+
 ## 2. Backend
 
 ```powershell
@@ -116,7 +134,9 @@ See `docs/sesame/SESAME_COMPATIBILITY.md`. The official example must run before 
 | `No module named ...` | Confirm you are using `.venv\Scripts\python.exe` |
 | CORS error from browser | Add the frontend origin to `NAI_CORS_ORIGINS` |
 | Chat returns provider error | Check Ollama is running and the model tag is pulled; health endpoint reports availability |
-| `STT: unavailable` on status page | Run `scripts/setup_whisper.ps1`, check `NAI_WHISPER_CLI_PATH` / `NAI_WHISPER_MODEL_PATH`, then call `/api/v1/health/stt` |
+| `STT: unavailable` on status page | Run `scripts/setup_whisper.ps1`, check `NAI_WHISPER_CLI_PATH` / `NAI_WHISPER_MODEL_PATH`, then call `/api/v1/health/stt`. If the detail is a large non-zero exit code (for example `3236495362`), check `Microsoft-Windows-CodeIntegrity/Operational` — Smart App Control can block the unsigned `ggml-base.dll`. This is a host policy, not a model error; text chat remains usable and no STT capability is claimed. |
+| `.ps1` will not run on this system | Use the `scripts\start_local.cmd` wrapper or `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ...`; no system-wide execution policy change is needed. |
+| Status page returns HTTP 500 after `npm run build` | A production build rewrites `.next` chunks used by `next dev`. Restart the frontend (for example `scripts\start_local.cmd -Stop` then `scripts\start_local.cmd`) before browsing again. |
 | `NotAllowedError` on Speak | Grant microphone permission in the browser; embedded verification browser could not be granted permission |
 | Upload rejected as 415/422 | Use 16-bit PCM WAV, not compressed audio; keep it under 30 s / 12 MB |
 | Production refuses to start | Set `NAI_AI_PROVIDER=ollama`, `NAI_STT_PROVIDER=whisper_cpp`, and a real `NAI_SECRET_KEY` |

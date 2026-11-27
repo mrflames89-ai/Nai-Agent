@@ -1,6 +1,6 @@
 # NAI — Test Report
 
-_Last updated 2026-11-25 after Phase 6 wake-word discovery, fail-closed interfaces, and the live chat SQLite lock fix._
+_Last updated 2026-11-27 after real-provider local deployment, launcher lifecycle verification, and a fresh 12/12 live Ollama integration run._
 
 No result below is claimed unless the command was actually executed on this host.
 
@@ -17,7 +17,7 @@ No result below is claimed unless the command was actually executed on this host
 | Node.js | 22.23.4 |
 | npm / npx | 10.9.9 (use `npm.cmd` / `npx.cmd`) |
 | Ollama | v0.40.18 installed at `%LOCALAPPDATA%\Programs\Ollama\ollama.exe`; loopback API healthy |
-| whisper.cpp | b5907 Windows CPU x64; `whisper-cli.exe` reports version 1.9.6 |
+| whisper.cpp | b5907 Windows CPU x64 installed; CLI reported version 1.9.6 at install time, but Smart App Control now blocks the unsigned `ggml-base.dll` on this host (see deployment section) |
 | Docker | Not installed |
 | ffmpeg | Not installed |
 | git-lfs | Installed |
@@ -104,6 +104,31 @@ No browser console errors were observed. **This does not satisfy Sprint 2 accept
 Commands: `npm.cmd run typecheck` and `npm.cmd run build`.
 
 Result: typecheck clean; build succeeded with Next.js 15.5.29. Eleven static pages were generated, including `/admin` and `/tasks` alongside `/`, `/_not-found`, `/chat`, `/login`, `/register`, `/settings`, and `/status`. No application console errors were observed in the final Phase 2, Phase 3, Phase 7, Phase 8, or Phase 9 browser flows. The Phase 7 settings page was rechecked after replacing native dialogs; no `prompt()` error remained in the final inline-edit flow. Earlier deliberate non-admin 403 probes during Phase 9 verification are recorded as deliberate probes, not application faults.
+
+## Local deployment verification (executed 2026-11-27)
+
+Commands:
+
+```powershell
+.\scripts\start_local.cmd
+.\scripts\start_local.cmd -Status
+.\scripts\start_local.cmd -Stop
+```
+
+`scripts/start_local.ps1` starts the backend on `127.0.0.1:8000` with `NAI_AI_PROVIDER=ollama` and `NAI_STT_PROVIDER=whisper_cpp`, and the Next.js dev client on `127.0.0.1:3000` via Node directly (not the npm wrapper). It starts only listeners that are missing, writes logs/PIDs to git-ignored `logs/`, and prints live health. The `.cmd` wrapper avoids a system execution-policy change.
+
+| Check | Result |
+| --- | --- |
+| Launcher lifecycle | `-Stop` terminated the full uvicorn and Next.js process trees (three processes each); a clean start re-established both listeners; `-Status` reported all endpoints |
+| `scripts/live_integration_check.py` with real `qwen3:4b` | **12/12 passed, `failed=0`** (`reports/live_integration.json`), including registration, real chat, multi-turn context, long response, history, 401/404/422 paths, and WebSocket streaming |
+| Health endpoints in browser | `/api/v1/health`, `/health/ai`, `/health/stt`, `/health/wake-word` all 200; no console errors |
+| Status page | Gateway Online, Database ok, AI provider ollama OK; speech generation, speech recognition, and wake word reported Unavailable |
+| Footer | Honest wording verified after edit; stale "speech recognition are active" claim absent |
+| `npm.cmd run typecheck` / `npm.cmd run build` | Clean / succeeded with 11 static pages after the footer change |
+
+Smart App Control on this host blocks the unsigned `third_party/whispercpp/bin/ggml-base.dll`: `whisper-cli.exe --version` exits `-1058471934` (`0xC0E90002`), STT health reports `whisper.cpp version check exited 3236495362`, and Code Integrity Events 3077/3033 reference policy `{0283ac0f-fff1-49ae-ada1-8a933130cad6}` with `VerifiedAndReputablePolicyState=1`. The current user is not an administrator, so this host policy cannot be changed here. Earlier STT acceptance runs remain valid historical evidence; live STT is unavailable in this deployment and no speech-recognition capability is claimed. See `reports/browser_deployment.json`.
+
+Note: running `npm.cmd run build` while `next dev` is live overwrites the dev server's `.next` chunks and produces HTTP 500 until the frontend is restarted. The final browser check was performed after that restart.
 
 ## Installed dependency versions observed
 

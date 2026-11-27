@@ -14,7 +14,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Header />
         <main className="mx-auto max-w-6xl px-4 py-10">{children}</main>
         <footer className="mx-auto max-w-6xl px-4 pb-10 text-xs text-muted">
-          NAI 0.1.0 — local text and speech recognition are active; speech generation is not verified.
+          NAI 0.1.0 — private local assistant; live capability status is shown on the Status page.
         </footer>
       </body>
     </html>

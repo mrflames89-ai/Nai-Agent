@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-24T20:18:34.615309+00:00",
+  "generated_at": "2026-11-27T17:22:06.002437+00:00",
   "model": "qwen3:4b",
   "results": [
     {
@@ -35,7 +35,7 @@
     {
       "check": "long_response",
       "passed": true,
-      "detail": "HTTP 200, 987 chars"
+      "detail": "HTTP 200, 981 chars"
     },
     {
       "check": "conversation_history",
@@ -60,7 +60,7 @@
     {
       "check": "websocket_streaming",
       "passed": true,
-      "detail": "{\"event_count\": 20, \"token_events\": 19, \"final_type\": \"done\", \"final_content\": \"Hello! I'm here to help with anything you need. How can I assist you today?\"}"
+      "detail": "{\"event_count\": 10, \"token_events\": 9, \"final_type\": \"done\", \"final_content\": \"Hello! How can I assist you today?\"}"
     }
   ]
 }

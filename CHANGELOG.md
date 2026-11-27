@@ -1,5 +1,30 @@
 # NAI — Changelog
 
+## 2026-11-27
+
+### Local deployment (completed phases; ready for manual testing)
+
+#### Added
+
+- `scripts/start_local.ps1` and `scripts/start_local.cmd`: one-command loopback deployment with `NAI_AI_PROVIDER=ollama` and `NAI_STT_PROVIDER=whisper_cpp`, `-Status`/`-Stop` modes, full process-tree shutdown, live health output, and logs/PIDs under git-ignored `logs/`. The `.cmd` wrapper avoids changing the system execution policy; mock providers are never enabled.
+- `reports/browser_deployment.json`: live Status page rows, four 200 health endpoints, no console errors, honest footer, and the host Smart App Control limitation.
+
+#### Changed
+
+- README and `docs/development/SETUP.md` now lead with the launcher and document the Smart App Control STT block.
+- Footer no longer claims speech recognition is active; it points to the Status page for live capability state.
+
+#### Verified
+
+- Launcher lifecycle: `-Stop` terminated both uvicorn and Next.js process trees; a clean start re-established both listeners; `-Status` reported all endpoints.
+- `scripts/live_integration_check.py` with real `qwen3:4b`: **12/12 passed, `failed=0`**, including streaming and error paths (`reports/live_integration.json`).
+- `npm.cmd run typecheck` clean and `npm.cmd run build` succeeded (11 static pages) after the footer change; production build was run while `next dev` was live, so the dev server was restarted before the final browser check.
+
+#### Known limitations
+
+- Speech recognition is `unavailable` in this deployment: Smart App Control blocks unsigned `third_party/whispercpp/bin/ggml-base.dll` (Code Integrity Events 3077/3033, `VerifiedAndReputablePolicyState=1`), and the session user is not an administrator. Text chat and all other completed phases work; no STT capability is claimed. Earlier STT acceptance evidence remains historical, not a live claim here.
+- Phase 4/6/11 blockers and the backlog are unchanged; nothing was trained, downloaded, or promoted in this pass.
+
 ## 2026-11-26
 
 ### Phase 6 — Wake word continuation (runtime and evidence tooling; acceptance still blocked)

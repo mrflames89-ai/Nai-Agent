@@ -1,6 +1,6 @@
 # NAI — Project Status
 
-_Last updated: 2026-11-26 after Phase 6 isolated wake runtime, evidence-first evaluator, browser status disclosure, and the pure-Python SQLAlchemy fix._
+_Last updated: 2026-11-27 after real-provider local deployment, launcher lifecycle verification, and a fresh 12/12 live Ollama integration run._
 
 ## Current phase
 
@@ -26,6 +26,10 @@ _Last updated: 2026-11-26 after Phase 6 isolated wake runtime, evidence-first ev
 
 Phase 9 multi-user controls are implemented and accepted: server-side admin bootstrap, role-gated user listing/updating, self-modification protection, session listing/revocation, current-session protection, explicit Bearer-token precedence over a stale cookie, 58 passing backend/runtime tests, frontend typecheck/build, and browser verification with mock providers. No inference was under test; the mock configuration is recorded in `reports/browser_phase9.json`. Earlier Phase 7, Phase 8, and Phase 3 acceptances remain valid with their documented limitations.
 
+## Local deployment (ready for manual testing)
+
+`.\scripts\start_local.cmd` starts the backend (`127.0.0.1:8000`, real `ollama` + `whisper_cpp` providers) and web client (`127.0.0.1:3000`), prints live health, and supports `-Status` and `-Stop`. Open `http://127.0.0.1:3000` and register an account. Text chat with `qwen3:4b` is verified live; speech recognition reports `unavailable` because this host's Smart App Control blocks the unsigned whisper.cpp DLL, and no TTS or wake-word capability is claimed. See `reports/browser_deployment.json` and `TEST_REPORT.md`.
+
 ## Completed
 
 - Hardware, OS, GPU, and tool inspection recorded in `docs/environment/ENVIRONMENT.md`.
@@ -49,6 +53,7 @@ Phase 9 multi-user controls are implemented and accepted: server-side admin boot
 - Phase 6: discovery-first wake-word contract with disabled/fail-closed providers, configuration and health exposure, authenticated metadata-only WAV evaluation API, and honest docs. An isolated Python 3.11.9 runtime (`.venv-wakeword/`) pins `numpy==1.26.4`/`onnxruntime==1.32.0`/`openwakeword==0.6.0`; the runtime-aware readiness diagnostic now reports **4** capability blockers. The local evaluator requires a pinned model hash and real positive/negative WAVs and fails closed. No detector, model, audio, activation, or false-alarm result is claimed. See `docs/wake_word/WAKE_WORD_DISCOVERY.md`, `docs/wake_word/WAKE_WORD_EVALUATION.md`, and `reports/wake_word_readiness.json`.
 - Live chat reliability: user messages are committed before local LLM generation so a second request cannot hit a SQLite `database is locked` error; two concurrent real Ollama chats passed.
 - Tests: **92 passed, 1 warning in 22.65s**; from `frontend/`, Next.js typecheck clean and production build succeeded with 11 static pages. See `TEST_REPORT.md`.
+- Local deployment: one-command launcher with real providers, loopback binding, honest health output, and full process-tree shutdown; browser verification recorded in `reports/browser_deployment.json`. Stale footer claim about active speech recognition removed.
 
 ## In progress
 
@@ -71,11 +76,13 @@ Phase 9 multi-user controls are implemented and accepted: server-side admin boot
 6. **Docker unavailable.** `docker-compose.yml` and Dockerfile are templates, not verified on this host.
 7. **NaijaVox-2.0 smoke failed acceptance.** Local strict WER is 0.7652 over ten samples and CPU RTF is 5.23×–17.94×; the model is integrity-verified only, and no Nigerian-language ASR route is enabled.
 8. **Wake word has no model or audio evidence.** The isolated Python 3.11 runtime is installed and imports cleanly, but openWakeWord has no `hey nai` model and pretrained weights are English-only/CC BY-NC-SA 4.0. Four capability blockers (provider `none`, no model, no activation test, no false-alarm measurement) are recorded in `reports/wake_word_readiness.json`. The backend's Python 3.15 still has no `onnxruntime` wheel, so detection stays fail-closed there by design.
+9. **Host Smart App Control blocks live speech recognition.** Unsigned `third_party/whispercpp/bin/ggml-base.dll` is blocked (Code Integrity Events 3077/3033, `VerifiedAndReputablePolicyState=1`); `whisper-cli.exe --version` exits `-1058471934` and STT health reports `unavailable`. The session user is not an administrator, so the policy cannot be changed here. Text chat and all other completed phases remain testable; no live STT capability is claimed.
 
 ## Latest working build
 
 - Backend/runtime tests: `.\.venv\Scripts\python.exe -m pytest backend/tests nai-runtime/text_to_speech/tests nai-runtime/task_engine/tests -q` → **92 passed, 1 warning in 22.65s**.
-- Live backend checks: `scripts/live_integration_check.py` → **12/12 passed** with `NAI_AI_PROVIDER=ollama`.
+- Live backend checks: `scripts/live_integration_check.py` → **12/12 passed, `failed=0`** with `NAI_AI_PROVIDER=ollama`; re-run on 2026-11-27 against the deployed stack.
+- Launcher lifecycle: `-Stop` killed both full service trees and a clean start re-established both listeners; status/health output matched the API and browser.
 - Live STT checks: `scripts/live_stt_check.py` → **11/11 passed** with `NAI_STT_PROVIDER=whisper_cpp`.
 - STT evaluation: `scripts/evaluate_stt.py --model base.en --model small.en` → base.en WER 8.1% / RTF 0.592; small.en WER 8.94% / RTF 2.352.
 - Phase 11 local smoke: `scripts/evaluate_nigerian_asr.py` → `COMPLETED_SMOKE`, 10/10 hashed publisher samples, strict WER 0.7652, RTF 5.23×–17.94× on CPU float16; acceptance failed, no route promoted. See `reports/naijavox_evaluation.json`.
@@ -87,7 +94,7 @@ Phase 9 multi-user controls are implemented and accepted: server-side admin boot
 - Phase 7 browser flow: settings retention save, memory create/inline-edit/delete, disabled-memory controls, purge, clear, unauthenticated 401, and second-user isolation.
 - Phase 8 browser flow: tool catalog, immediate calculation, staged reminder, cancel, explicit confirm, unauthenticated 401, second-user isolation, and no application console errors.
 - Phase 9 browser flow: bootstrap admin role, role-gated Admin link, user list, self-controls disabled, role/access updates, non-admin 403, session list/revoke, revoked token 401, and no final-flow console errors.
-- Text chat and speech recognition respond end-to-end through real local providers; voice generation is intentionally disabled.
+- Text chat responds end-to-end through the real local provider. Speech recognition was verified historically with real local whisper.cpp, but is `unavailable` in the current deployment because the host blocks the unsigned DLL; voice generation is intentionally disabled.
 
 ## Next milestone
 

@@ -1,0 +1,38 @@
+{
+  "generated_at": "2026-11-27T17:21:38.4147199Z",
+  "purpose": "Browser verification of the locally deployed app, footer wording, and honest capability disclosure.",
+  "footer_verified": "NAI 0.1.0 — private local assistant; live capability status is shown on the Status page.",
+  "stale_footer_claim_present": false,
+  "frontend_checks": {
+    "typecheck": "npm.cmd run typecheck: passed",
+    "production_build": "npm.cmd run build: passed (11/11 static pages)",
+    "note": "The production build was run while the dev server was live; it overwrote dev .next chunks, so the frontend was restarted and the browser check re-run afterwards."
+  },
+  "url": "http://127.0.0.1:3000/status",
+  "backend": "http://127.0.0.1:8000",
+  "providers": {
+    "ai": "ollama/qwen3:4b",
+    "stt": "whisper_cpp/base.en (unavailable on this host)",
+    "wake_word": "none"
+  },
+  "observed_rows": {
+    "Gateway": "Online / OK",
+    "Database": "ok / OK",
+    "AI provider": "ollama / OK",
+    "Speech generation": "Sesame CSM not verified (SESAME-03) / Unavailable",
+    "Speech recognition": "whisper_cpp/base.en — whisper.cpp version check exited 3236495362 / Unavailable",
+    "Wake word": "DISABLED — Wake word detection is disabled; no activation has been tested. / Unavailable"
+  },
+  "health_requests": [
+    "/api/v1/health: 200",
+    "/api/v1/health/ai: 200",
+    "/api/v1/health/stt: 200",
+    "/api/v1/health/wake-word: 200"
+  ],
+  "console_errors": [],
+  "host_limitation": {
+    "detail": "Microsoft-Windows-CodeIntegrity/Operational Event 3077/3033 shows Smart App Control blocking unsigned third_party/whispercpp/bin/ggml-base.dll (VerifiedAndReputablePolicyState=1). The running user is not an administrator, so the policy cannot be changed from this session.",
+    "impact": "Speech recognition is unavailable; text chat and all other completed phases work. No STT capability is claimed."
+  },
+  "capability_claimed": false
+}

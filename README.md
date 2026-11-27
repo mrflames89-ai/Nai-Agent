@@ -28,30 +28,43 @@ NAI is a locally hosted, privacy-focused AI assistant. The long-term goal is a n
 | `reports/` | measured JSON evidence from executed checks |
 | `tests/` | Cross-cutting test suites |
 
-## Quick start (development)
+## Quick start (local deployment)
 
-See [`docs/development/SETUP.md`](docs/development/SETUP.md) for full instructions.
+Prerequisites: `.venv` with backend dependencies, `frontend/node_modules`, Ollama
+running with `qwen3:4b` pulled, and optional whisper.cpp runtime/models. Then:
 
 ```powershell
-# 1. Python environment and backend dependencies
+.\scripts\start_local.cmd
+```
+
+Open `http://127.0.0.1:3000` and register an account. The launcher starts the
+backend on `127.0.0.1:8000` with `NAI_AI_PROVIDER=ollama` and
+`NAI_STT_PROVIDER=whisper_cpp`, starts the web client on `127.0.0.1:3000`, starts
+only services that are not already listening, and prints live health. Logs and
+PID files are written to the git-ignored `logs/` directory. Use
+`.\scripts\start_local.cmd -Status` to check and `-Stop` to stop services started
+by the launcher. The `.cmd` wrapper avoids changing the system execution policy.
+
+See [`docs/development/SETUP.md`](docs/development/SETUP.md) for manual setup.
+
+```powershell
+# Manual setup from scratch
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
 Copy-Item .env.example .env
-
-# 2. Optional: install verified local whisper.cpp runtime and English models
 .\scripts\setup_whisper.ps1
-
-# 3. Text assistant with the deterministic local test provider (no Ollama needed)
-$env:NAI_AI_PROVIDER = "mock"
-.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --app-dir . --reload --port 8000
-
-# 4. Web client
 cd frontend
 npm.cmd install
-npm.cmd run dev
+cd ..
+.\scripts\start_local.cmd
 ```
 
-For real local generation, install Ollama, pull `qwen3:4b`, and set `NAI_AI_PROVIDER=ollama`. Speech recognition defaults to `NAI_STT_PROVIDER=whisper_cpp`; `mock` is for automated tests only and `none` disables it. Production rejects both mock providers. Keep Ollama and whisper.cpp server-side/loopback only.
+`mock` providers are for automated tests only and are never enabled by the
+launcher; production rejects them. Keep Ollama and whisper.cpp server-side and
+loopback-only. If the Status page shows `Speech recognition: unavailable`, the
+host may be blocking the unsigned whisper.cpp DLL; text chat and the other
+completed phases still work, and no speech recognition capability is claimed in
+that state.
 
 The browser records microphone audio with MediaRecorder, decodes and resamples it to 16 kHz mono WAV, and posts it to `POST /api/v1/speech/transcribe`. Uploads are authenticated and limited to 16-bit PCM WAV, 30 seconds, and 12 MB. Raw audio is never persisted; only metadata is audited. The embedded verification browser denied OS microphone permission, so that flow was verified with a synthetic local speech stream through the real recording pipeline.
 
