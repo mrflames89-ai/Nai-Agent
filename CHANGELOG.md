@@ -1,5 +1,28 @@
 # NAI — Changelog
 
+## 2026-11-29
+
+### NAI-019 bounded live load/concurrency probe
+
+#### Added
+
+- `scripts/live_load_check.py`: real-provider preflight, bounded authenticated chat load, observed in-flight concurrency, psutil CPU/RAM sampling, and a JSON report. It refuses to run unless the backend reports `ollama` and Ollama confirms the exact model tag; requests are capped at 20 and concurrency at 5.
+- `reports/live_load_check.json` with the executed 2026-11-29 evidence.
+
+#### Changed
+
+- `TEST_REPORT.md`, `PROJECT_STATUS.md`, `TASK_BOARD.md`, `ROADMAP.md`, `DECISIONS.md`, and README record the bounded load result and its limits. NAI-019 is closed as a bounded CPU probe, not a production capacity certification.
+
+#### Verified
+
+- Real loopback stack: backend `ollama` / `qwen3:4b`, Ollama `/api/tags`, 6/6 authenticated chats HTTP 200, provider `ollama` on every response, observed max in flight 3/3, 0 failures.
+- 204 psutil samples: peak system CPU 86.0%, system RAM 95.9%, backend RSS 56.88 MB / CPU 11.5%, Ollama RSS 3258.27 MB / summed CPU 710.9%. No GPU was reported.
+- Acceptance 6/6 checks passed; no mock provider, external inference, tokens, passwords, emails, or private prompts in the report.
+
+#### Known limitations
+
+- CPU-only host, 6 requests, concurrency 3, mean latency 63.63 s and near-saturated RAM. No SLA, production capacity, GPU, or higher-concurrency claim is made.
+
 ## 2026-11-27
 
 ### Local deployment (completed phases; ready for manual testing)
@@ -41,7 +64,7 @@
 
 #### Verified
 
-- Full suite **153 passed, 1 warning in 21.65s**; PowerShell scripts pass parser checks; evaluator and service import cleanly in the backend venv without torch.
+- Full suite **153 passed, 1 warning in 21.00s**; PowerShell scripts pass parser checks; evaluator and service import cleanly in the backend venv without torch.
 - Gate tests confirm generation is refused with missing/invalid evidence, mismatched commit, unverified generation, or missing hash.
 - Adapter tests confirm loopback enforcement, fail-closed factory/health, token sent but never exposed, and WAV/error handling.
 

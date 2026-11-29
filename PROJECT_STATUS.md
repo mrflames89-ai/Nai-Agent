@@ -54,7 +54,8 @@ Phase 9 multi-user controls are implemented and accepted: server-side admin boot
 - Live chat reliability: user messages are committed before local LLM generation so a second request cannot hit a SQLite `database is locked` error; two concurrent real Ollama chats passed.
 - Phase 4 infrastructure: isolated Python 3.10/CUDA setup, real-audio evidence gate, loopback-only Sesame service, backend HTTP adapter, and authenticated `/api/v1/tts/synthesize`; documented for a teammate's CUDA laptop in `docs/sesame/SESAME_DEPLOYMENT.md`. Generation remains fail-closed until real evidence exists.
 - Phase 10 coverage fixes: validated all positive runtime limits and added real tests for STT 429/503 and pending-task cap paths that were previously claimed without tests.
-- Tests: **153 passed, 1 warning in 21.65s**; from `frontend/`, Next.js typecheck clean and production build succeeded with 11 static pages. See `TEST_REPORT.md`.
+- NAI-019 bounded live load probe: `scripts/live_load_check.py` confirmed real `ollama` / `qwen3:4b`, completed 6/6 authenticated chats at concurrency 3 with 204 psutil samples and 6/6 acceptance checks; `reports/live_load_check.json`. CPU-only result, not an SLA.
+- Tests: **153 passed, 1 warning in 21.00s**; from `frontend/`, Next.js typecheck clean and production build succeeded with 11 static pages. See `TEST_REPORT.md`.
 - Local deployment: one-command launcher with real providers, loopback binding, honest health output, and full process-tree shutdown; browser verification recorded in `reports/browser_deployment.json`. Stale footer claim about active speech recognition removed.
 
 ## In progress
@@ -66,7 +67,7 @@ Phase 9 multi-user controls are implemented and accepted: server-side admin boot
 ## Pending
 
 - Sesame standalone example run and resource measurement.
-- Complete voice pipeline, wake word, automatic LLM-driven tool planning, performance/load testing, Nigerian language integration, IoT/robotics.
+- Complete voice pipeline, wake word, automatic LLM-driven tool planning, Nigerian language integration, IoT/robotics, and higher-concurrency capacity testing beyond the bounded CPU probe.
 
 ## Blockers
 
@@ -82,7 +83,7 @@ Phase 9 multi-user controls are implemented and accepted: server-side admin boot
 
 ## Latest working build
 
-- Backend/runtime tests: `.\.venv\Scripts\python.exe -m pytest backend/tests nai-runtime/text_to_speech/tests nai-runtime/task_engine/tests -q` → **153 passed, 1 warning in 21.65s**.
+- Backend/runtime tests: `.\.venv\Scripts\python.exe -m pytest backend/tests nai-runtime/text_to_speech/tests nai-runtime/task_engine/tests -q` → **153 passed, 1 warning in 21.00s**.
 - Live backend checks: `scripts/live_integration_check.py` → **12/12 passed, `failed=0`** with `NAI_AI_PROVIDER=ollama`; re-run on 2026-11-27 against the deployed stack.
 - Launcher lifecycle: `-Stop` killed both full service trees and a clean start re-established both listeners; status/health output matched the API and browser.
 - Live STT checks: `scripts/live_stt_check.py` → **11/11 passed** with `NAI_STT_PROVIDER=whisper_cpp`.

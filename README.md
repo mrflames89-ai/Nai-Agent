@@ -66,6 +66,14 @@ host may be blocking the unsigned whisper.cpp DLL; text chat and the other
 completed phases still work, and no speech recognition capability is claimed in
 that state.
 
+A bounded real-provider load probe is available after the launcher is running:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/live_load_check.py
+```
+
+It refuses to run unless the backend confirms `ollama` and Ollama confirms the exact model tag, then sends six authenticated chats at concurrency three and records latency plus psutil CPU/RAM in `reports/live_load_check.json`. It is a CPU-bound smoke measurement, not an SLA. See `TEST_REPORT.md`.
+
 The browser records microphone audio with MediaRecorder, decodes and resamples it to 16 kHz mono WAV, and posts it to `POST /api/v1/speech/transcribe`. Uploads are authenticated and limited to 16-bit PCM WAV, 30 seconds, and 12 MB. Raw audio is never persisted; only metadata is audited. The embedded verification browser denied OS microphone permission, so that flow was verified with a synthetic local speech stream through the real recording pipeline.
 
 Phase 7 adds authenticated per-user settings and memory endpoints with retention controls. Users can disable memory writes, set a retention window, add/edit/delete entries, purge expired entries, and clear all their own memories. Every query is ownership-scoped; audit records contain IDs, types, counts, and changed field names, never memory content. See `docs/api/API.md` and `reports/browser_phase7.json`.

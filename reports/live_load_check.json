@@ -1,0 +1,2029 @@
+{
+  "generated_at": "2026-11-29T12:07:46.501747+00:00",
+  "purpose": "Bounded live load/concurrency evidence for real local Ollama inference",
+  "provider": "ollama",
+  "mock_used": false,
+  "external_inference_used": false,
+  "notes": [
+    "A short generic prompt is used; no private or user-supplied text is sent.",
+    "Pass/fail covers delivery, provider identity, and bounded concurrency only.",
+    "This is not an SLA, quality evaluation, or production capacity certification."
+  ],
+  "environment": {
+    "python": "3.15.1",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_count": 14,
+    "gpu": {
+      "available": false,
+      "reason": "nvidia-smi not found; no NVIDIA/CUDA GPU reported on this host"
+    }
+  },
+  "configuration": {
+    "api_base": "http://127.0.0.1:8000",
+    "ollama_base": "http://127.0.0.1:11434",
+    "model": "qwen3:4b",
+    "requested_requests": 6,
+    "requested_concurrency": 3,
+    "timeout_seconds": 240.0,
+    "prompt_chars": 33
+  },
+  "preflight": {
+    "backend_health_ai_status": 200,
+    "backend_health_ai": {
+      "provider": "ollama",
+      "available": true,
+      "detail": "Ollama reachable; model qwen3:4b is present.",
+      "model": "qwen3:4b"
+    },
+    "backend_ollama_confirmed": true,
+    "ollama_tags_status": 200,
+    "ollama_models": [
+      "qwen3:4b"
+    ],
+    "requested_model_present": true,
+    "registration_status": 201
+  },
+  "load": {
+    "completed": 6,
+    "succeeded": 6,
+    "failed": 0,
+    "wall_seconds": 114.248,
+    "requests_per_second": 0.053,
+    "planned_concurrency": 3,
+    "observed_max_in_flight": 3,
+    "latency_ms": {
+      "min": 14029.2,
+      "mean": 63625.43,
+      "p50": 74734.1,
+      "p95": 114195.6,
+      "max": 114195.6
+    },
+    "per_request": [
+      {
+        "index": 1,
+        "ok": true,
+        "http_status": 200,
+        "latency_ms": 50328.4,
+        "provider": "ollama",
+        "model_reported": "qwen3:4b",
+        "content_chars": 13,
+        "content_prefix": "LOAD CHECK OK",
+        "conversation_created": true,
+        "error": null
+      },
+      {
+        "index": 2,
+        "ok": true,
+        "http_status": 200,
+        "latency_ms": 14029.2,
+        "provider": "ollama",
+        "model_reported": "qwen3:4b",
+        "content_chars": 13,
+        "content_prefix": "LOAD CHECK OK",
+        "conversation_created": true,
+        "error": null
+      },
+      {
+        "index": 3,
+        "ok": true,
+        "http_status": 200,
+        "latency_ms": 33963.7,
+        "provider": "ollama",
+        "model_reported": "qwen3:4b",
+        "content_chars": 13,
+        "content_prefix": "LOAD CHECK OK",
+        "conversation_created": true,
+        "error": null
+      },
+      {
+        "index": 4,
+        "ok": true,
+        "http_status": 200,
+        "latency_ms": 74734.1,
+        "provider": "ollama",
+        "model_reported": "qwen3:4b",
+        "content_chars": 13,
+        "content_prefix": "LOAD CHECK OK",
+        "conversation_created": true,
+        "error": null
+      },
+      {
+        "index": 5,
+        "ok": true,
+        "http_status": 200,
+        "latency_ms": 94501.6,
+        "provider": "ollama",
+        "model_reported": "qwen3:4b",
+        "content_chars": 13,
+        "content_prefix": "LOAD CHECK OK",
+        "conversation_created": true,
+        "error": null
+      },
+      {
+        "index": 6,
+        "ok": true,
+        "http_status": 200,
+        "latency_ms": 114195.6,
+        "provider": "ollama",
+        "model_reported": "qwen3:4b",
+        "content_chars": 13,
+        "content_prefix": "LOAD CHECK OK",
+        "conversation_created": true,
+        "error": null
+      }
+    ],
+    "failures": []
+  },
+  "resources": {
+    "sampler": "psutil",
+    "sample_interval_seconds": 0.5,
+    "samples": 204,
+    "duration_seconds": 114.18,
+    "backend_pid": 24028,
+    "ollama_pids": [
+      10344,
+      19940,
+      20476
+    ],
+    "peak_system_cpu_percent": 86.0,
+    "peak_system_memory_percent": 95.9,
+    "peak_backend_rss_mb": 56.88,
+    "peak_backend_cpu_percent": 11.5,
+    "peak_ollama_rss_mb": 3258.27,
+    "peak_ollama_cpu_percent": 710.9,
+    "raw_samples": [
+      {
+        "t_seconds": 0.0,
+        "system_cpu_percent": 0.0,
+        "system_memory_percent": 95.7,
+        "ollama_rss_mb": 3094.09,
+        "ollama_cpu_percent": 0.0,
+        "backend_rss_mb": 56.47,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 0.56,
+        "system_cpu_percent": 65.0,
+        "system_memory_percent": 95.9,
+        "ollama_rss_mb": 3132.56,
+        "ollama_cpu_percent": 533.9,
+        "backend_rss_mb": 56.88,
+        "backend_cpu_percent": 11.5
+      },
+      {
+        "t_seconds": 1.09,
+        "system_cpu_percent": 77.8,
+        "system_memory_percent": 95.2,
+        "ollama_rss_mb": 3132.56,
+        "ollama_cpu_percent": 631.5,
+        "backend_rss_mb": 56.34,
+        "backend_cpu_percent": 2.9
+      },
+      {
+        "t_seconds": 1.63,
+        "system_cpu_percent": 71.2,
+        "system_memory_percent": 94.6,
+        "ollama_rss_mb": 3132.56,
+        "ollama_cpu_percent": 635.5,
+        "backend_rss_mb": 56.34,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 2.18,
+        "system_cpu_percent": 62.0,
+        "system_memory_percent": 94.3,
+        "ollama_rss_mb": 3132.51,
+        "ollama_cpu_percent": 685.6,
+        "backend_rss_mb": 56.07,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 2.71,
+        "system_cpu_percent": 61.0,
+        "system_memory_percent": 94.3,
+        "ollama_rss_mb": 3132.51,
+        "ollama_cpu_percent": 685.8,
+        "backend_rss_mb": 56.07,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 3.25,
+        "system_cpu_percent": 66.6,
+        "system_memory_percent": 94.4,
+        "ollama_rss_mb": 3132.58,
+        "ollama_cpu_percent": 689.0,
+        "backend_rss_mb": 56.07,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 3.78,
+        "system_cpu_percent": 61.7,
+        "system_memory_percent": 94.4,
+        "ollama_rss_mb": 3132.58,
+        "ollama_cpu_percent": 703.8,
+        "backend_rss_mb": 56.07,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 4.32,
+        "system_cpu_percent": 60.8,
+        "system_memory_percent": 94.4,
+        "ollama_rss_mb": 3132.58,
+        "ollama_cpu_percent": 688.6,
+        "backend_rss_mb": 56.07,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 4.86,
+        "system_cpu_percent": 64.9,
+        "system_memory_percent": 94.4,
+        "ollama_rss_mb": 3132.58,
+        "ollama_cpu_percent": 669.7,
+        "backend_rss_mb": 56.07,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 5.39,
+        "system_cpu_percent": 75.3,
+        "system_memory_percent": 94.6,
+        "ollama_rss_mb": 3132.58,
+        "ollama_cpu_percent": 657.7,
+        "backend_rss_mb": 56.07,
+        "backend_cpu_percent": 2.9
+      },
+      {
+        "t_seconds": 5.92,
+        "system_cpu_percent": 72.9,
+        "system_memory_percent": 94.4,
+        "ollama_rss_mb": 3132.23,
+        "ollama_cpu_percent": 664.0,
+        "backend_rss_mb": 56.07,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 6.46,
+        "system_cpu_percent": 75.4,
+        "system_memory_percent": 93.8,
+        "ollama_rss_mb": 3132.23,
+        "ollama_cpu_percent": 608.5,
+        "backend_rss_mb": 55.07,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 6.99,
+        "system_cpu_percent": 63.2,
+        "system_memory_percent": 93.8,
+        "ollama_rss_mb": 3132.23,
+        "ollama_cpu_percent": 667.5,
+        "backend_rss_mb": 55.07,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 7.53,
+        "system_cpu_percent": 68.4,
+        "system_memory_percent": 93.8,
+        "ollama_rss_mb": 3132.23,
+        "ollama_cpu_percent": 701.2,
+        "backend_rss_mb": 55.07,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 8.08,
+        "system_cpu_percent": 61.6,
+        "system_memory_percent": 93.8,
+        "ollama_rss_mb": 3132.23,
+        "ollama_cpu_percent": 687.8,
+        "backend_rss_mb": 55.07,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 8.63,
+        "system_cpu_percent": 64.9,
+        "system_memory_percent": 93.5,
+        "ollama_rss_mb": 3132.23,
+        "ollama_cpu_percent": 686.9,
+        "backend_rss_mb": 55.16,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 9.17,
+        "system_cpu_percent": 77.2,
+        "system_memory_percent": 93.7,
+        "ollama_rss_mb": 3132.5,
+        "ollama_cpu_percent": 555.7,
+        "backend_rss_mb": 55.16,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 9.77,
+        "system_cpu_percent": 74.2,
+        "system_memory_percent": 93.7,
+        "ollama_rss_mb": 3132.51,
+        "ollama_cpu_percent": 690.4,
+        "backend_rss_mb": 55.16,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 10.33,
+        "system_cpu_percent": 77.4,
+        "system_memory_percent": 93.7,
+        "ollama_rss_mb": 3132.51,
+        "ollama_cpu_percent": 644.6,
+        "backend_rss_mb": 55.16,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 10.89,
+        "system_cpu_percent": 74.2,
+        "system_memory_percent": 93.8,
+        "ollama_rss_mb": 3132.51,
+        "ollama_cpu_percent": 662.1,
+        "backend_rss_mb": 55.16,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 11.43,
+        "system_cpu_percent": 76.9,
+        "system_memory_percent": 93.9,
+        "ollama_rss_mb": 3132.51,
+        "ollama_cpu_percent": 645.8,
+        "backend_rss_mb": 55.16,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 12.01,
+        "system_cpu_percent": 79.2,
+        "system_memory_percent": 94.3,
+        "ollama_rss_mb": 3132.51,
+        "ollama_cpu_percent": 562.3,
+        "backend_rss_mb": 55.16,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 12.79,
+        "system_cpu_percent": 78.2,
+        "system_memory_percent": 94.1,
+        "ollama_rss_mb": 3132.51,
+        "ollama_cpu_percent": 646.5,
+        "backend_rss_mb": 55.16,
+        "backend_cpu_percent": 2.8
+      },
+      {
+        "t_seconds": 13.34,
+        "system_cpu_percent": 68.3,
+        "system_memory_percent": 94.1,
+        "ollama_rss_mb": 3132.51,
+        "ollama_cpu_percent": 662.4,
+        "backend_rss_mb": 55.16,
+        "backend_cpu_percent": 2.8
+      },
+      {
+        "t_seconds": 13.89,
+        "system_cpu_percent": 67.3,
+        "system_memory_percent": 93.9,
+        "ollama_rss_mb": 3132.51,
+        "ollama_cpu_percent": 689.0,
+        "backend_rss_mb": 55.16,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 14.45,
+        "system_cpu_percent": 67.2,
+        "system_memory_percent": 94.0,
+        "ollama_rss_mb": 3159.55,
+        "ollama_cpu_percent": 706.0,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 8.5
+      },
+      {
+        "t_seconds": 14.99,
+        "system_cpu_percent": 63.8,
+        "system_memory_percent": 93.9,
+        "ollama_rss_mb": 3159.55,
+        "ollama_cpu_percent": 655.9,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 15.55,
+        "system_cpu_percent": 64.8,
+        "system_memory_percent": 93.9,
+        "ollama_rss_mb": 3159.55,
+        "ollama_cpu_percent": 674.0,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 16.1,
+        "system_cpu_percent": 67.2,
+        "system_memory_percent": 94.1,
+        "ollama_rss_mb": 3159.55,
+        "ollama_cpu_percent": 659.6,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 16.69,
+        "system_cpu_percent": 77.4,
+        "system_memory_percent": 94.6,
+        "ollama_rss_mb": 3159.55,
+        "ollama_cpu_percent": 647.5,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 17.35,
+        "system_cpu_percent": 72.5,
+        "system_memory_percent": 94.7,
+        "ollama_rss_mb": 3159.55,
+        "ollama_cpu_percent": 675.2,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 17.9,
+        "system_cpu_percent": 69.4,
+        "system_memory_percent": 94.7,
+        "ollama_rss_mb": 3159.55,
+        "ollama_cpu_percent": 700.5,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 18.45,
+        "system_cpu_percent": 69.5,
+        "system_memory_percent": 94.6,
+        "ollama_rss_mb": 3158.85,
+        "ollama_cpu_percent": 652.0,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 19.0,
+        "system_cpu_percent": 74.2,
+        "system_memory_percent": 93.8,
+        "ollama_rss_mb": 3158.85,
+        "ollama_cpu_percent": 649.2,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 19.55,
+        "system_cpu_percent": 84.7,
+        "system_memory_percent": 94.1,
+        "ollama_rss_mb": 3158.85,
+        "ollama_cpu_percent": 534.0,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 20.1,
+        "system_cpu_percent": 77.8,
+        "system_memory_percent": 94.4,
+        "ollama_rss_mb": 3158.85,
+        "ollama_cpu_percent": 651.7,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 20.65,
+        "system_cpu_percent": 76.5,
+        "system_memory_percent": 94.0,
+        "ollama_rss_mb": 3158.85,
+        "ollama_cpu_percent": 660.4,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 21.22,
+        "system_cpu_percent": 81.2,
+        "system_memory_percent": 94.0,
+        "ollama_rss_mb": 3158.85,
+        "ollama_cpu_percent": 558.5,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 21.77,
+        "system_cpu_percent": 81.3,
+        "system_memory_percent": 94.2,
+        "ollama_rss_mb": 3158.86,
+        "ollama_cpu_percent": 605.3,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 22.4,
+        "system_cpu_percent": 77.4,
+        "system_memory_percent": 94.1,
+        "ollama_rss_mb": 3158.87,
+        "ollama_cpu_percent": 669.9,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 22.94,
+        "system_cpu_percent": 68.6,
+        "system_memory_percent": 94.2,
+        "ollama_rss_mb": 3158.87,
+        "ollama_cpu_percent": 637.0,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 23.49,
+        "system_cpu_percent": 85.3,
+        "system_memory_percent": 94.3,
+        "ollama_rss_mb": 3158.87,
+        "ollama_cpu_percent": 477.0,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 24.04,
+        "system_cpu_percent": 76.3,
+        "system_memory_percent": 94.5,
+        "ollama_rss_mb": 3158.87,
+        "ollama_cpu_percent": 647.0,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 24.59,
+        "system_cpu_percent": 72.9,
+        "system_memory_percent": 94.4,
+        "ollama_rss_mb": 3158.87,
+        "ollama_cpu_percent": 675.7,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 8.6
+      },
+      {
+        "t_seconds": 25.14,
+        "system_cpu_percent": 63.6,
+        "system_memory_percent": 94.4,
+        "ollama_rss_mb": 3158.87,
+        "ollama_cpu_percent": 684.5,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 25.69,
+        "system_cpu_percent": 63.7,
+        "system_memory_percent": 94.1,
+        "ollama_rss_mb": 3158.89,
+        "ollama_cpu_percent": 695.2,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 26.24,
+        "system_cpu_percent": 59.7,
+        "system_memory_percent": 94.1,
+        "ollama_rss_mb": 3158.89,
+        "ollama_cpu_percent": 697.0,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 26.79,
+        "system_cpu_percent": 62.7,
+        "system_memory_percent": 94.1,
+        "ollama_rss_mb": 3158.89,
+        "ollama_cpu_percent": 685.8,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 27.34,
+        "system_cpu_percent": 65.7,
+        "system_memory_percent": 94.4,
+        "ollama_rss_mb": 3158.89,
+        "ollama_cpu_percent": 674.0,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 27.89,
+        "system_cpu_percent": 68.5,
+        "system_memory_percent": 94.3,
+        "ollama_rss_mb": 3158.89,
+        "ollama_cpu_percent": 675.0,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 28.44,
+        "system_cpu_percent": 67.8,
+        "system_memory_percent": 94.4,
+        "ollama_rss_mb": 3158.89,
+        "ollama_cpu_percent": 676.4,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 28.99,
+        "system_cpu_percent": 66.0,
+        "system_memory_percent": 94.5,
+        "ollama_rss_mb": 3158.89,
+        "ollama_cpu_percent": 671.5,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 29.54,
+        "system_cpu_percent": 69.7,
+        "system_memory_percent": 94.1,
+        "ollama_rss_mb": 3158.9,
+        "ollama_cpu_percent": 667.1,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 30.09,
+        "system_cpu_percent": 83.6,
+        "system_memory_percent": 94.3,
+        "ollama_rss_mb": 3158.78,
+        "ollama_cpu_percent": 562.0,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 30.64,
+        "system_cpu_percent": 82.9,
+        "system_memory_percent": 94.1,
+        "ollama_rss_mb": 3158.79,
+        "ollama_cpu_percent": 554.8,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 31.19,
+        "system_cpu_percent": 85.6,
+        "system_memory_percent": 94.0,
+        "ollama_rss_mb": 3158.79,
+        "ollama_cpu_percent": 466.3,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 31.77,
+        "system_cpu_percent": 78.6,
+        "system_memory_percent": 93.8,
+        "ollama_rss_mb": 3158.79,
+        "ollama_cpu_percent": 654.5,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 32.33,
+        "system_cpu_percent": 78.7,
+        "system_memory_percent": 93.9,
+        "ollama_rss_mb": 3158.79,
+        "ollama_cpu_percent": 577.3,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 32.89,
+        "system_cpu_percent": 73.1,
+        "system_memory_percent": 94.3,
+        "ollama_rss_mb": 3158.79,
+        "ollama_cpu_percent": 672.0,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 33.46,
+        "system_cpu_percent": 78.8,
+        "system_memory_percent": 94.5,
+        "ollama_rss_mb": 3158.79,
+        "ollama_cpu_percent": 583.4,
+        "backend_rss_mb": 55.26,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 34.01,
+        "system_cpu_percent": 73.6,
+        "system_memory_percent": 94.8,
+        "ollama_rss_mb": 3158.83,
+        "ollama_cpu_percent": 697.8,
+        "backend_rss_mb": 55.27,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 34.55,
+        "system_cpu_percent": 76.6,
+        "system_memory_percent": 94.6,
+        "ollama_rss_mb": 3191.54,
+        "ollama_cpu_percent": 635.7,
+        "backend_rss_mb": 48.8,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 35.1,
+        "system_cpu_percent": 75.1,
+        "system_memory_percent": 94.0,
+        "ollama_rss_mb": 3191.54,
+        "ollama_cpu_percent": 646.2,
+        "backend_rss_mb": 48.8,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 35.65,
+        "system_cpu_percent": 78.5,
+        "system_memory_percent": 93.4,
+        "ollama_rss_mb": 3191.54,
+        "ollama_cpu_percent": 644.4,
+        "backend_rss_mb": 48.8,
+        "backend_cpu_percent": 2.8
+      },
+      {
+        "t_seconds": 36.21,
+        "system_cpu_percent": 65.1,
+        "system_memory_percent": 93.4,
+        "ollama_rss_mb": 3191.55,
+        "ollama_cpu_percent": 672.3,
+        "backend_rss_mb": 48.8,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 36.76,
+        "system_cpu_percent": 62.9,
+        "system_memory_percent": 93.6,
+        "ollama_rss_mb": 3191.55,
+        "ollama_cpu_percent": 703.3,
+        "backend_rss_mb": 48.8,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 37.31,
+        "system_cpu_percent": 63.0,
+        "system_memory_percent": 93.6,
+        "ollama_rss_mb": 3191.55,
+        "ollama_cpu_percent": 676.6,
+        "backend_rss_mb": 48.8,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 37.87,
+        "system_cpu_percent": 61.9,
+        "system_memory_percent": 93.6,
+        "ollama_rss_mb": 3191.55,
+        "ollama_cpu_percent": 660.0,
+        "backend_rss_mb": 48.8,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 38.46,
+        "system_cpu_percent": 62.7,
+        "system_memory_percent": 93.6,
+        "ollama_rss_mb": 3191.55,
+        "ollama_cpu_percent": 699.2,
+        "backend_rss_mb": 48.82,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 39.01,
+        "system_cpu_percent": 61.6,
+        "system_memory_percent": 93.6,
+        "ollama_rss_mb": 3191.55,
+        "ollama_cpu_percent": 691.1,
+        "backend_rss_mb": 48.82,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 39.56,
+        "system_cpu_percent": 63.6,
+        "system_memory_percent": 93.5,
+        "ollama_rss_mb": 3191.75,
+        "ollama_cpu_percent": 672.0,
+        "backend_rss_mb": 48.82,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 40.1,
+        "system_cpu_percent": 66.7,
+        "system_memory_percent": 93.4,
+        "ollama_rss_mb": 3191.75,
+        "ollama_cpu_percent": 674.1,
+        "backend_rss_mb": 48.82,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 40.67,
+        "system_cpu_percent": 79.2,
+        "system_memory_percent": 93.5,
+        "ollama_rss_mb": 3191.75,
+        "ollama_cpu_percent": 536.7,
+        "backend_rss_mb": 48.82,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 41.4,
+        "system_cpu_percent": 81.0,
+        "system_memory_percent": 93.6,
+        "ollama_rss_mb": 3191.75,
+        "ollama_cpu_percent": 629.5,
+        "backend_rss_mb": 48.82,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 41.96,
+        "system_cpu_percent": 71.5,
+        "system_memory_percent": 93.5,
+        "ollama_rss_mb": 3191.75,
+        "ollama_cpu_percent": 685.3,
+        "backend_rss_mb": 48.82,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 42.52,
+        "system_cpu_percent": 70.4,
+        "system_memory_percent": 93.6,
+        "ollama_rss_mb": 3191.75,
+        "ollama_cpu_percent": 631.8,
+        "backend_rss_mb": 48.82,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 43.09,
+        "system_cpu_percent": 79.0,
+        "system_memory_percent": 93.8,
+        "ollama_rss_mb": 3191.75,
+        "ollama_cpu_percent": 635.8,
+        "backend_rss_mb": 48.82,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 43.67,
+        "system_cpu_percent": 75.3,
+        "system_memory_percent": 94.4,
+        "ollama_rss_mb": 3191.91,
+        "ollama_cpu_percent": 664.1,
+        "backend_rss_mb": 48.82,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 44.23,
+        "system_cpu_percent": 64.9,
+        "system_memory_percent": 94.4,
+        "ollama_rss_mb": 3191.91,
+        "ollama_cpu_percent": 669.3,
+        "backend_rss_mb": 48.82,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 44.78,
+        "system_cpu_percent": 68.8,
+        "system_memory_percent": 94.4,
+        "ollama_rss_mb": 3191.91,
+        "ollama_cpu_percent": 658.6,
+        "backend_rss_mb": 48.82,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 45.32,
+        "system_cpu_percent": 77.0,
+        "system_memory_percent": 94.3,
+        "ollama_rss_mb": 3191.91,
+        "ollama_cpu_percent": 677.7,
+        "backend_rss_mb": 48.82,
+        "backend_cpu_percent": 2.8
+      },
+      {
+        "t_seconds": 45.89,
+        "system_cpu_percent": 75.6,
+        "system_memory_percent": 94.1,
+        "ollama_rss_mb": 3191.66,
+        "ollama_cpu_percent": 627.6,
+        "backend_rss_mb": 48.82,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 46.43,
+        "system_cpu_percent": 78.4,
+        "system_memory_percent": 93.6,
+        "ollama_rss_mb": 3191.66,
+        "ollama_cpu_percent": 574.3,
+        "backend_rss_mb": 48.77,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 46.99,
+        "system_cpu_percent": 69.2,
+        "system_memory_percent": 93.4,
+        "ollama_rss_mb": 3191.66,
+        "ollama_cpu_percent": 662.7,
+        "backend_rss_mb": 48.77,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 47.54,
+        "system_cpu_percent": 62.1,
+        "system_memory_percent": 93.5,
+        "ollama_rss_mb": 3191.66,
+        "ollama_cpu_percent": 690.4,
+        "backend_rss_mb": 48.77,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 48.09,
+        "system_cpu_percent": 61.1,
+        "system_memory_percent": 93.5,
+        "ollama_rss_mb": 3191.7,
+        "ollama_cpu_percent": 688.7,
+        "backend_rss_mb": 48.77,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 48.64,
+        "system_cpu_percent": 62.3,
+        "system_memory_percent": 93.5,
+        "ollama_rss_mb": 3191.7,
+        "ollama_cpu_percent": 695.5,
+        "backend_rss_mb": 48.77,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 49.19,
+        "system_cpu_percent": 65.4,
+        "system_memory_percent": 93.6,
+        "ollama_rss_mb": 3191.7,
+        "ollama_cpu_percent": 695.8,
+        "backend_rss_mb": 48.77,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 49.75,
+        "system_cpu_percent": 62.6,
+        "system_memory_percent": 93.3,
+        "ollama_rss_mb": 3191.7,
+        "ollama_cpu_percent": 688.6,
+        "backend_rss_mb": 48.77,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 50.3,
+        "system_cpu_percent": 61.1,
+        "system_memory_percent": 93.2,
+        "ollama_rss_mb": 3191.7,
+        "ollama_cpu_percent": 686.9,
+        "backend_rss_mb": 48.77,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 50.85,
+        "system_cpu_percent": 75.1,
+        "system_memory_percent": 93.0,
+        "ollama_rss_mb": 3220.83,
+        "ollama_cpu_percent": 666.9,
+        "backend_rss_mb": 48.92,
+        "backend_cpu_percent": 8.4
+      },
+      {
+        "t_seconds": 51.41,
+        "system_cpu_percent": 79.1,
+        "system_memory_percent": 93.2,
+        "ollama_rss_mb": 3220.83,
+        "ollama_cpu_percent": 505.7,
+        "backend_rss_mb": 48.92,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 52.2,
+        "system_cpu_percent": 78.8,
+        "system_memory_percent": 93.5,
+        "ollama_rss_mb": 3220.83,
+        "ollama_cpu_percent": 631.8,
+        "backend_rss_mb": 48.92,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 52.77,
+        "system_cpu_percent": 75.7,
+        "system_memory_percent": 93.9,
+        "ollama_rss_mb": 3220.83,
+        "ollama_cpu_percent": 587.7,
+        "backend_rss_mb": 48.92,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 53.34,
+        "system_cpu_percent": 75.0,
+        "system_memory_percent": 93.9,
+        "ollama_rss_mb": 3220.83,
+        "ollama_cpu_percent": 690.6,
+        "backend_rss_mb": 48.92,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 53.9,
+        "system_cpu_percent": 78.5,
+        "system_memory_percent": 93.9,
+        "ollama_rss_mb": 3220.83,
+        "ollama_cpu_percent": 548.1,
+        "backend_rss_mb": 48.92,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 54.48,
+        "system_cpu_percent": 81.2,
+        "system_memory_percent": 94.1,
+        "ollama_rss_mb": 3220.83,
+        "ollama_cpu_percent": 628.5,
+        "backend_rss_mb": 48.92,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 55.04,
+        "system_cpu_percent": 73.9,
+        "system_memory_percent": 94.7,
+        "ollama_rss_mb": 3220.83,
+        "ollama_cpu_percent": 657.8,
+        "backend_rss_mb": 48.92,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 55.62,
+        "system_cpu_percent": 77.7,
+        "system_memory_percent": 95.0,
+        "ollama_rss_mb": 3220.83,
+        "ollama_cpu_percent": 576.6,
+        "backend_rss_mb": 48.92,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 56.26,
+        "system_cpu_percent": 86.0,
+        "system_memory_percent": 95.2,
+        "ollama_rss_mb": 3220.83,
+        "ollama_cpu_percent": 515.8,
+        "backend_rss_mb": 48.92,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 56.89,
+        "system_cpu_percent": 77.4,
+        "system_memory_percent": 95.2,
+        "ollama_rss_mb": 3220.55,
+        "ollama_cpu_percent": 635.6,
+        "backend_rss_mb": 48.92,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 57.45,
+        "system_cpu_percent": 85.5,
+        "system_memory_percent": 94.9,
+        "ollama_rss_mb": 3220.55,
+        "ollama_cpu_percent": 483.0,
+        "backend_rss_mb": 48.45,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 58.01,
+        "system_cpu_percent": 83.4,
+        "system_memory_percent": 94.4,
+        "ollama_rss_mb": 3220.55,
+        "ollama_cpu_percent": 516.0,
+        "backend_rss_mb": 48.45,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 58.61,
+        "system_cpu_percent": 85.0,
+        "system_memory_percent": 94.0,
+        "ollama_rss_mb": 3220.55,
+        "ollama_cpu_percent": 591.6,
+        "backend_rss_mb": 48.45,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 59.16,
+        "system_cpu_percent": 78.7,
+        "system_memory_percent": 93.8,
+        "ollama_rss_mb": 3220.55,
+        "ollama_cpu_percent": 586.9,
+        "backend_rss_mb": 48.45,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 59.72,
+        "system_cpu_percent": 72.9,
+        "system_memory_percent": 93.9,
+        "ollama_rss_mb": 3220.55,
+        "ollama_cpu_percent": 669.6,
+        "backend_rss_mb": 48.45,
+        "backend_cpu_percent": 2.8
+      },
+      {
+        "t_seconds": 60.27,
+        "system_cpu_percent": 65.0,
+        "system_memory_percent": 94.0,
+        "ollama_rss_mb": 3220.55,
+        "ollama_cpu_percent": 673.4,
+        "backend_rss_mb": 48.45,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 60.82,
+        "system_cpu_percent": 60.8,
+        "system_memory_percent": 93.9,
+        "ollama_rss_mb": 3220.55,
+        "ollama_cpu_percent": 710.9,
+        "backend_rss_mb": 48.45,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 61.37,
+        "system_cpu_percent": 65.4,
+        "system_memory_percent": 93.7,
+        "ollama_rss_mb": 3220.55,
+        "ollama_cpu_percent": 672.5,
+        "backend_rss_mb": 48.45,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 61.93,
+        "system_cpu_percent": 83.3,
+        "system_memory_percent": 93.8,
+        "ollama_rss_mb": 3220.55,
+        "ollama_cpu_percent": 540.5,
+        "backend_rss_mb": 48.45,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 62.5,
+        "system_cpu_percent": 76.7,
+        "system_memory_percent": 93.5,
+        "ollama_rss_mb": 3220.55,
+        "ollama_cpu_percent": 637.1,
+        "backend_rss_mb": 48.45,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 63.05,
+        "system_cpu_percent": 72.6,
+        "system_memory_percent": 93.7,
+        "ollama_rss_mb": 3220.55,
+        "ollama_cpu_percent": 671.8,
+        "backend_rss_mb": 48.45,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 63.62,
+        "system_cpu_percent": 79.8,
+        "system_memory_percent": 93.5,
+        "ollama_rss_mb": 3220.55,
+        "ollama_cpu_percent": 618.0,
+        "backend_rss_mb": 48.45,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 64.16,
+        "system_cpu_percent": 77.6,
+        "system_memory_percent": 93.7,
+        "ollama_rss_mb": 3220.56,
+        "ollama_cpu_percent": 596.3,
+        "backend_rss_mb": 48.45,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 64.76,
+        "system_cpu_percent": 77.0,
+        "system_memory_percent": 93.5,
+        "ollama_rss_mb": 3220.56,
+        "ollama_cpu_percent": 643.3,
+        "backend_rss_mb": 48.45,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 65.31,
+        "system_cpu_percent": 68.2,
+        "system_memory_percent": 93.5,
+        "ollama_rss_mb": 3220.56,
+        "ollama_cpu_percent": 675.8,
+        "backend_rss_mb": 48.45,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 65.86,
+        "system_cpu_percent": 72.7,
+        "system_memory_percent": 93.7,
+        "ollama_rss_mb": 3220.56,
+        "ollama_cpu_percent": 678.7,
+        "backend_rss_mb": 48.45,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 66.41,
+        "system_cpu_percent": 65.3,
+        "system_memory_percent": 93.6,
+        "ollama_rss_mb": 3220.56,
+        "ollama_cpu_percent": 658.6,
+        "backend_rss_mb": 48.45,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 66.95,
+        "system_cpu_percent": 64.2,
+        "system_memory_percent": 93.5,
+        "ollama_rss_mb": 3220.56,
+        "ollama_cpu_percent": 676.4,
+        "backend_rss_mb": 48.45,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 67.5,
+        "system_cpu_percent": 62.2,
+        "system_memory_percent": 93.5,
+        "ollama_rss_mb": 3220.56,
+        "ollama_cpu_percent": 691.5,
+        "backend_rss_mb": 48.45,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 68.05,
+        "system_cpu_percent": 59.6,
+        "system_memory_percent": 93.4,
+        "ollama_rss_mb": 3220.56,
+        "ollama_cpu_percent": 692.0,
+        "backend_rss_mb": 48.45,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 68.61,
+        "system_cpu_percent": 68.6,
+        "system_memory_percent": 93.4,
+        "ollama_rss_mb": 3220.56,
+        "ollama_cpu_percent": 646.3,
+        "backend_rss_mb": 48.57,
+        "backend_cpu_percent": 2.8
+      },
+      {
+        "t_seconds": 69.16,
+        "system_cpu_percent": 63.8,
+        "system_memory_percent": 93.4,
+        "ollama_rss_mb": 3220.77,
+        "ollama_cpu_percent": 687.4,
+        "backend_rss_mb": 48.57,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 69.71,
+        "system_cpu_percent": 66.6,
+        "system_memory_percent": 93.5,
+        "ollama_rss_mb": 3220.77,
+        "ollama_cpu_percent": 702.4,
+        "backend_rss_mb": 48.57,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 70.26,
+        "system_cpu_percent": 63.6,
+        "system_memory_percent": 93.5,
+        "ollama_rss_mb": 3220.77,
+        "ollama_cpu_percent": 665.3,
+        "backend_rss_mb": 48.57,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 70.81,
+        "system_cpu_percent": 79.2,
+        "system_memory_percent": 93.5,
+        "ollama_rss_mb": 3220.77,
+        "ollama_cpu_percent": 561.4,
+        "backend_rss_mb": 48.57,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 71.36,
+        "system_cpu_percent": 60.9,
+        "system_memory_percent": 93.3,
+        "ollama_rss_mb": 3220.77,
+        "ollama_cpu_percent": 686.6,
+        "backend_rss_mb": 48.57,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 71.91,
+        "system_cpu_percent": 68.6,
+        "system_memory_percent": 93.1,
+        "ollama_rss_mb": 3220.77,
+        "ollama_cpu_percent": 690.8,
+        "backend_rss_mb": 48.57,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 72.46,
+        "system_cpu_percent": 75.1,
+        "system_memory_percent": 93.2,
+        "ollama_rss_mb": 3220.77,
+        "ollama_cpu_percent": 672.3,
+        "backend_rss_mb": 48.57,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 73.01,
+        "system_cpu_percent": 75.7,
+        "system_memory_percent": 93.3,
+        "ollama_rss_mb": 3220.77,
+        "ollama_cpu_percent": 637.5,
+        "backend_rss_mb": 48.57,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 73.58,
+        "system_cpu_percent": 79.5,
+        "system_memory_percent": 93.3,
+        "ollama_rss_mb": 3220.77,
+        "ollama_cpu_percent": 529.3,
+        "backend_rss_mb": 48.57,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 74.13,
+        "system_cpu_percent": 74.2,
+        "system_memory_percent": 93.2,
+        "ollama_rss_mb": 3220.77,
+        "ollama_cpu_percent": 634.5,
+        "backend_rss_mb": 48.57,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 74.68,
+        "system_cpu_percent": 75.4,
+        "system_memory_percent": 93.2,
+        "ollama_rss_mb": 3220.77,
+        "ollama_cpu_percent": 642.5,
+        "backend_rss_mb": 48.57,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 75.23,
+        "system_cpu_percent": 76.6,
+        "system_memory_percent": 93.7,
+        "ollama_rss_mb": 3257.92,
+        "ollama_cpu_percent": 640.7,
+        "backend_rss_mb": 48.6,
+        "backend_cpu_percent": 2.9
+      },
+      {
+        "t_seconds": 75.78,
+        "system_cpu_percent": 67.1,
+        "system_memory_percent": 93.7,
+        "ollama_rss_mb": 3257.92,
+        "ollama_cpu_percent": 676.5,
+        "backend_rss_mb": 48.6,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 76.33,
+        "system_cpu_percent": 66.7,
+        "system_memory_percent": 93.7,
+        "ollama_rss_mb": 3257.92,
+        "ollama_cpu_percent": 677.3,
+        "backend_rss_mb": 48.6,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 76.89,
+        "system_cpu_percent": 69.4,
+        "system_memory_percent": 93.7,
+        "ollama_rss_mb": 3258.27,
+        "ollama_cpu_percent": 675.5,
+        "backend_rss_mb": 48.6,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 77.44,
+        "system_cpu_percent": 72.7,
+        "system_memory_percent": 94.1,
+        "ollama_rss_mb": 3258.27,
+        "ollama_cpu_percent": 694.3,
+        "backend_rss_mb": 48.6,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 77.99,
+        "system_cpu_percent": 74.6,
+        "system_memory_percent": 94.1,
+        "ollama_rss_mb": 3258.27,
+        "ollama_cpu_percent": 669.8,
+        "backend_rss_mb": 48.6,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 78.55,
+        "system_cpu_percent": 76.7,
+        "system_memory_percent": 93.1,
+        "ollama_rss_mb": 3091.85,
+        "ollama_cpu_percent": 651.3,
+        "backend_rss_mb": 48.6,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 79.1,
+        "system_cpu_percent": 73.4,
+        "system_memory_percent": 92.9,
+        "ollama_rss_mb": 3091.85,
+        "ollama_cpu_percent": 578.6,
+        "backend_rss_mb": 48.6,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 79.66,
+        "system_cpu_percent": 66.5,
+        "system_memory_percent": 93.2,
+        "ollama_rss_mb": 3091.85,
+        "ollama_cpu_percent": 661.7,
+        "backend_rss_mb": 48.6,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 80.21,
+        "system_cpu_percent": 62.0,
+        "system_memory_percent": 93.1,
+        "ollama_rss_mb": 3091.85,
+        "ollama_cpu_percent": 709.3,
+        "backend_rss_mb": 48.6,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 80.76,
+        "system_cpu_percent": 70.5,
+        "system_memory_percent": 93.1,
+        "ollama_rss_mb": 3091.86,
+        "ollama_cpu_percent": 661.9,
+        "backend_rss_mb": 48.6,
+        "backend_cpu_percent": 5.7
+      },
+      {
+        "t_seconds": 81.31,
+        "system_cpu_percent": 66.2,
+        "system_memory_percent": 93.1,
+        "ollama_rss_mb": 3091.87,
+        "ollama_cpu_percent": 694.4,
+        "backend_rss_mb": 48.6,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 81.86,
+        "system_cpu_percent": 67.2,
+        "system_memory_percent": 93.1,
+        "ollama_rss_mb": 3091.87,
+        "ollama_cpu_percent": 692.9,
+        "backend_rss_mb": 48.6,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 82.41,
+        "system_cpu_percent": 71.2,
+        "system_memory_percent": 92.8,
+        "ollama_rss_mb": 3091.88,
+        "ollama_cpu_percent": 536.9,
+        "backend_rss_mb": 48.6,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 83.34,
+        "system_cpu_percent": 82.3,
+        "system_memory_percent": 93.3,
+        "ollama_rss_mb": 3091.88,
+        "ollama_cpu_percent": 570.9,
+        "backend_rss_mb": 48.6,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 83.91,
+        "system_cpu_percent": 76.0,
+        "system_memory_percent": 93.3,
+        "ollama_rss_mb": 3091.88,
+        "ollama_cpu_percent": 644.5,
+        "backend_rss_mb": 48.6,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 84.46,
+        "system_cpu_percent": 74.8,
+        "system_memory_percent": 93.3,
+        "ollama_rss_mb": 3091.88,
+        "ollama_cpu_percent": 633.3,
+        "backend_rss_mb": 48.6,
+        "backend_cpu_percent": 2.8
+      },
+      {
+        "t_seconds": 85.02,
+        "system_cpu_percent": 74.3,
+        "system_memory_percent": 93.4,
+        "ollama_rss_mb": 3091.88,
+        "ollama_cpu_percent": 654.7,
+        "backend_rss_mb": 48.6,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 85.58,
+        "system_cpu_percent": 77.7,
+        "system_memory_percent": 93.6,
+        "ollama_rss_mb": 3091.88,
+        "ollama_cpu_percent": 654.6,
+        "backend_rss_mb": 48.6,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 86.13,
+        "system_cpu_percent": 66.9,
+        "system_memory_percent": 93.6,
+        "ollama_rss_mb": 3091.89,
+        "ollama_cpu_percent": 660.4,
+        "backend_rss_mb": 48.6,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 86.68,
+        "system_cpu_percent": 63.8,
+        "system_memory_percent": 93.4,
+        "ollama_rss_mb": 3091.89,
+        "ollama_cpu_percent": 684.6,
+        "backend_rss_mb": 48.6,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 87.24,
+        "system_cpu_percent": 62.5,
+        "system_memory_percent": 93.5,
+        "ollama_rss_mb": 3091.9,
+        "ollama_cpu_percent": 694.5,
+        "backend_rss_mb": 48.6,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 87.79,
+        "system_cpu_percent": 65.4,
+        "system_memory_percent": 93.5,
+        "ollama_rss_mb": 3091.91,
+        "ollama_cpu_percent": 684.8,
+        "backend_rss_mb": 48.6,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 88.34,
+        "system_cpu_percent": 63.4,
+        "system_memory_percent": 93.5,
+        "ollama_rss_mb": 3091.91,
+        "ollama_cpu_percent": 682.0,
+        "backend_rss_mb": 48.6,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 88.88,
+        "system_cpu_percent": 61.4,
+        "system_memory_percent": 93.5,
+        "ollama_rss_mb": 3091.91,
+        "ollama_cpu_percent": 684.3,
+        "backend_rss_mb": 48.6,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 89.44,
+        "system_cpu_percent": 65.3,
+        "system_memory_percent": 93.4,
+        "ollama_rss_mb": 3091.91,
+        "ollama_cpu_percent": 652.0,
+        "backend_rss_mb": 48.6,
+        "backend_cpu_percent": 2.9
+      },
+      {
+        "t_seconds": 89.99,
+        "system_cpu_percent": 60.0,
+        "system_memory_percent": 93.4,
+        "ollama_rss_mb": 3091.92,
+        "ollama_cpu_percent": 691.6,
+        "backend_rss_mb": 48.6,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 90.53,
+        "system_cpu_percent": 59.1,
+        "system_memory_percent": 93.3,
+        "ollama_rss_mb": 3091.93,
+        "ollama_cpu_percent": 690.6,
+        "backend_rss_mb": 48.61,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 91.09,
+        "system_cpu_percent": 66.1,
+        "system_memory_percent": 93.3,
+        "ollama_rss_mb": 3091.93,
+        "ollama_cpu_percent": 700.8,
+        "backend_rss_mb": 48.61,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 91.64,
+        "system_cpu_percent": 67.0,
+        "system_memory_percent": 93.4,
+        "ollama_rss_mb": 3091.94,
+        "ollama_cpu_percent": 677.9,
+        "backend_rss_mb": 48.61,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 92.19,
+        "system_cpu_percent": 60.8,
+        "system_memory_percent": 93.3,
+        "ollama_rss_mb": 3091.94,
+        "ollama_cpu_percent": 690.3,
+        "backend_rss_mb": 48.61,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 92.74,
+        "system_cpu_percent": 67.2,
+        "system_memory_percent": 92.9,
+        "ollama_rss_mb": 3091.94,
+        "ollama_cpu_percent": 697.0,
+        "backend_rss_mb": 48.61,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 93.31,
+        "system_cpu_percent": 82.9,
+        "system_memory_percent": 93.4,
+        "ollama_rss_mb": 3091.94,
+        "ollama_cpu_percent": 478.6,
+        "backend_rss_mb": 48.61,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 93.94,
+        "system_cpu_percent": 84.7,
+        "system_memory_percent": 93.7,
+        "ollama_rss_mb": 3091.94,
+        "ollama_cpu_percent": 568.2,
+        "backend_rss_mb": 48.61,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 94.5,
+        "system_cpu_percent": 83.8,
+        "system_memory_percent": 94.0,
+        "ollama_rss_mb": 3091.94,
+        "ollama_cpu_percent": 606.7,
+        "backend_rss_mb": 48.61,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 95.07,
+        "system_cpu_percent": 84.0,
+        "system_memory_percent": 94.2,
+        "ollama_rss_mb": 3125.42,
+        "ollama_cpu_percent": 594.9,
+        "backend_rss_mb": 48.62,
+        "backend_cpu_percent": 2.6
+      },
+      {
+        "t_seconds": 95.66,
+        "system_cpu_percent": 82.2,
+        "system_memory_percent": 94.1,
+        "ollama_rss_mb": 3125.42,
+        "ollama_cpu_percent": 591.1,
+        "backend_rss_mb": 48.62,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 96.23,
+        "system_cpu_percent": 84.4,
+        "system_memory_percent": 93.2,
+        "ollama_rss_mb": 2936.23,
+        "ollama_cpu_percent": 562.1,
+        "backend_rss_mb": 48.62,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 96.78,
+        "system_cpu_percent": 73.9,
+        "system_memory_percent": 93.2,
+        "ollama_rss_mb": 2936.23,
+        "ollama_cpu_percent": 631.6,
+        "backend_rss_mb": 48.62,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 97.34,
+        "system_cpu_percent": 66.3,
+        "system_memory_percent": 93.2,
+        "ollama_rss_mb": 2936.23,
+        "ollama_cpu_percent": 660.8,
+        "backend_rss_mb": 48.62,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 97.88,
+        "system_cpu_percent": 70.7,
+        "system_memory_percent": 93.2,
+        "ollama_rss_mb": 2936.23,
+        "ollama_cpu_percent": 633.7,
+        "backend_rss_mb": 48.62,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 98.44,
+        "system_cpu_percent": 70.2,
+        "system_memory_percent": 93.2,
+        "ollama_rss_mb": 2936.23,
+        "ollama_cpu_percent": 668.2,
+        "backend_rss_mb": 48.62,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 98.98,
+        "system_cpu_percent": 65.9,
+        "system_memory_percent": 93.3,
+        "ollama_rss_mb": 2936.23,
+        "ollama_cpu_percent": 685.2,
+        "backend_rss_mb": 48.68,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 99.53,
+        "system_cpu_percent": 68.4,
+        "system_memory_percent": 93.3,
+        "ollama_rss_mb": 2936.36,
+        "ollama_cpu_percent": 704.5,
+        "backend_rss_mb": 48.68,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 100.08,
+        "system_cpu_percent": 65.7,
+        "system_memory_percent": 93.3,
+        "ollama_rss_mb": 2936.36,
+        "ollama_cpu_percent": 675.2,
+        "backend_rss_mb": 48.68,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 100.63,
+        "system_cpu_percent": 62.1,
+        "system_memory_percent": 93.4,
+        "ollama_rss_mb": 2936.36,
+        "ollama_cpu_percent": 685.7,
+        "backend_rss_mb": 48.68,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 101.18,
+        "system_cpu_percent": 62.2,
+        "system_memory_percent": 93.4,
+        "ollama_rss_mb": 2936.36,
+        "ollama_cpu_percent": 678.5,
+        "backend_rss_mb": 48.68,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 101.74,
+        "system_cpu_percent": 67.8,
+        "system_memory_percent": 93.4,
+        "ollama_rss_mb": 2936.36,
+        "ollama_cpu_percent": 617.6,
+        "backend_rss_mb": 48.68,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 102.49,
+        "system_cpu_percent": 69.4,
+        "system_memory_percent": 92.9,
+        "ollama_rss_mb": 2936.36,
+        "ollama_cpu_percent": 658.4,
+        "backend_rss_mb": 48.68,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 103.04,
+        "system_cpu_percent": 63.6,
+        "system_memory_percent": 92.6,
+        "ollama_rss_mb": 2936.36,
+        "ollama_cpu_percent": 691.0,
+        "backend_rss_mb": 48.68,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 103.59,
+        "system_cpu_percent": 72.9,
+        "system_memory_percent": 92.8,
+        "ollama_rss_mb": 2936.36,
+        "ollama_cpu_percent": 656.1,
+        "backend_rss_mb": 48.68,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 104.17,
+        "system_cpu_percent": 81.6,
+        "system_memory_percent": 92.7,
+        "ollama_rss_mb": 2936.36,
+        "ollama_cpu_percent": 635.1,
+        "backend_rss_mb": 48.68,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 104.73,
+        "system_cpu_percent": 77.5,
+        "system_memory_percent": 92.7,
+        "ollama_rss_mb": 2936.36,
+        "ollama_cpu_percent": 610.0,
+        "backend_rss_mb": 48.68,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 105.28,
+        "system_cpu_percent": 72.0,
+        "system_memory_percent": 92.8,
+        "ollama_rss_mb": 2936.66,
+        "ollama_cpu_percent": 682.7,
+        "backend_rss_mb": 48.68,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 105.85,
+        "system_cpu_percent": 83.4,
+        "system_memory_percent": 93.0,
+        "ollama_rss_mb": 2936.66,
+        "ollama_cpu_percent": 592.5,
+        "backend_rss_mb": 48.68,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 106.43,
+        "system_cpu_percent": 78.6,
+        "system_memory_percent": 93.5,
+        "ollama_rss_mb": 2936.67,
+        "ollama_cpu_percent": 635.1,
+        "backend_rss_mb": 48.68,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 107.0,
+        "system_cpu_percent": 68.1,
+        "system_memory_percent": 93.6,
+        "ollama_rss_mb": 2936.68,
+        "ollama_cpu_percent": 697.2,
+        "backend_rss_mb": 48.68,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 107.55,
+        "system_cpu_percent": 64.8,
+        "system_memory_percent": 93.2,
+        "ollama_rss_mb": 2936.69,
+        "ollama_cpu_percent": 688.8,
+        "backend_rss_mb": 48.68,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 108.1,
+        "system_cpu_percent": 61.3,
+        "system_memory_percent": 93.2,
+        "ollama_rss_mb": 2936.69,
+        "ollama_cpu_percent": 682.8,
+        "backend_rss_mb": 48.68,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 108.66,
+        "system_cpu_percent": 61.9,
+        "system_memory_percent": 93.2,
+        "ollama_rss_mb": 2936.69,
+        "ollama_cpu_percent": 706.2,
+        "backend_rss_mb": 48.68,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 109.21,
+        "system_cpu_percent": 60.9,
+        "system_memory_percent": 93.1,
+        "ollama_rss_mb": 2936.7,
+        "ollama_cpu_percent": 691.9,
+        "backend_rss_mb": 48.68,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 109.76,
+        "system_cpu_percent": 68.6,
+        "system_memory_percent": 93.0,
+        "ollama_rss_mb": 2936.7,
+        "ollama_cpu_percent": 687.7,
+        "backend_rss_mb": 48.68,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 110.31,
+        "system_cpu_percent": 64.0,
+        "system_memory_percent": 92.9,
+        "ollama_rss_mb": 2936.7,
+        "ollama_cpu_percent": 684.4,
+        "backend_rss_mb": 48.68,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 110.86,
+        "system_cpu_percent": 61.7,
+        "system_memory_percent": 92.9,
+        "ollama_rss_mb": 2936.7,
+        "ollama_cpu_percent": 700.4,
+        "backend_rss_mb": 48.68,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 111.42,
+        "system_cpu_percent": 64.4,
+        "system_memory_percent": 92.9,
+        "ollama_rss_mb": 2936.7,
+        "ollama_cpu_percent": 677.6,
+        "backend_rss_mb": 48.68,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 111.96,
+        "system_cpu_percent": 67.5,
+        "system_memory_percent": 92.8,
+        "ollama_rss_mb": 2936.7,
+        "ollama_cpu_percent": 673.4,
+        "backend_rss_mb": 48.68,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 112.53,
+        "system_cpu_percent": 76.5,
+        "system_memory_percent": 93.1,
+        "ollama_rss_mb": 2936.71,
+        "ollama_cpu_percent": 661.0,
+        "backend_rss_mb": 48.69,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 113.07,
+        "system_cpu_percent": 65.8,
+        "system_memory_percent": 93.1,
+        "ollama_rss_mb": 2936.72,
+        "ollama_cpu_percent": 692.7,
+        "backend_rss_mb": 48.69,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 113.62,
+        "system_cpu_percent": 66.6,
+        "system_memory_percent": 92.8,
+        "ollama_rss_mb": 2936.72,
+        "ollama_cpu_percent": 669.1,
+        "backend_rss_mb": 48.69,
+        "backend_cpu_percent": 0.0
+      },
+      {
+        "t_seconds": 114.18,
+        "system_cpu_percent": 82.4,
+        "system_memory_percent": 92.8,
+        "ollama_rss_mb": 2936.77,
+        "ollama_cpu_percent": 527.4,
+        "backend_rss_mb": 48.7,
+        "backend_cpu_percent": 2.5
+      }
+    ]
+  },
+  "acceptance": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "real_provider_preflight",
+        "passed": true,
+        "detail": "backend ollama=True, model_present=True"
+      },
+      {
+        "name": "all_requests_succeeded",
+        "passed": true,
+        "detail": "6/6 succeeded, 0 failed"
+      },
+      {
+        "name": "provider_ollama_every_response",
+        "passed": true,
+        "detail": "6/6"
+      },
+      {
+        "name": "nonempty_content_every_response",
+        "passed": true,
+        "detail": "6/6"
+      },
+      {
+        "name": "bounded_concurrency_respected",
+        "passed": true,
+        "detail": "observed max in flight 3, limit 3"
+      },
+      {
+        "name": "resource_samples_collected",
+        "passed": true,
+        "detail": "204 psutil samples"
+      }
+    ]
+  },
+  "blockers": []
+}

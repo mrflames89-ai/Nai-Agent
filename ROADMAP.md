@@ -14,7 +14,7 @@ Phases are deliberately incremental. A phase is not complete until its acceptanc
 | 7 | Memory | Phases 1 + 2 | Per-user memory store/retrieve, permissions, retention controls | COMPLETED (verified 2026-11-25) |
 | 8 | Task Execution | Phase 7 | Allow-listed tools only; confirmation for sensitive actions | COMPLETED (verified 2026-11-25) |
 | 9 | Multi-User | Phase 2 | Roles, isolation tests, session protection | COMPLETED (verified 2026-11-25) |
-| 10 | Performance | Phase 5 | Queue, concurrency limits, load tests, resource monitoring | BACKLOG |
+| 10 | Performance | Phase 5 | Queue, concurrency limits, load tests, resource monitoring | COMPLETED (bounded real-provider probe recorded 2026-11-29; production capacity/SLA not claimed) |
 | 11 | Nigerian Languages | Phase 5 | Independent STT/NLU/TTS evaluation per language | IN PROGRESS — discovery, secure manager, and real 10-sample smoke complete; smoke failed WER/latency acceptance; English baseline preserved; TTS blocked |
 | 12 | IoT and Robotics | Phase 10, device security | MQTT/ESP32, authz, command history, emergency stop | BACKLOG |
 

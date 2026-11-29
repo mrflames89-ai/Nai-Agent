@@ -41,7 +41,7 @@ Status values: BACKLOG · TODO · IN PROGRESS · IN REVIEW · TESTING · BLOCKED
 | NAI-038 | Admin roles and bootstrap | AI agent | High | 9 | COMPLETED | NAI-006 | Server-only bootstrap from `NAI_BOOTSTRAP_ADMIN_EMAILS`; `require_admin`; self-modification 409; role enforcement tests |
 | NAI-039 | Session listing and revocation | AI agent | High | 9 | COMPLETED | NAI-038 | `GET/DELETE /api/v1/auth/sessions`; current session protected; revoked token returns 401 |
 | NAI-040 | Admin UI and Phase 9 verification | AI agent | High | 9 | COMPLETED | NAI-038, NAI-039 | `/admin` page, role-gated header link, settings session controls, 58 tests, typecheck/build, `reports/browser_phase9.json` |
-| NAI-019 | Load/concurrency testing | Team | — | 10 | IN PROGRESS | Phase 5 | Coverage gaps closed by NAI-053; bounded live load probe and resource evidence still to record |
+| NAI-019 | Load/concurrency testing | Team | — | 10 | COMPLETED | Phase 5, NAI-053 | `scripts/live_load_check.py`: real-provider preflight, 6/6 Ollama chats at concurrency 3, 204 psutil samples, 6/6 acceptance checks; `reports/live_load_check.json`; bounded CPU probe, not an SLA |
 | NAI-041 | Phase 11 model discovery and comparison | AI agent | High | 11 | COMPLETED | Phase 5 | Primary-source discovery with licences, gaps, and explicit rejections in `docs/models/` |
 | NAI-042 | Allow-listed secure model manager and CLI | AI agent | High | 11 | COMPLETED | NAI-041 | Pinned URL/SHA-256 plan, progress, disk/limit checks, removal, isolated no-shell load/unload, manager tests |
 | NAI-043 | Language routing and honest status APIs | AI agent | High | 11 | COMPLETED | NAI-042 | `/languages`, `/models`, `/health/tts`, metadata-only code-switch analysis, 83 backend/runtime tests |

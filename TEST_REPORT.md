@@ -1,6 +1,6 @@
 # NAI — Test Report
 
-_Last updated 2026-11-27 after real-provider local deployment, launcher lifecycle verification, and a fresh 12/12 live Ollama integration run._
+_Last updated 2026-11-29 after a bounded real-provider load/concurrency probe with psutil resource evidence._
 
 No result below is claimed unless the command was actually executed on this host.
 
@@ -55,7 +55,7 @@ Command:
 .\.venv\Scripts\python.exe -m pytest backend/tests nai-runtime/text_to_speech/tests nai-runtime/task_engine/tests -q
 ```
 
-Result: **153 passed, 1 warning in 21.65s** on the latest run (2026-11-27, after Phase 10 coverage fixes and Sesame infrastructure). Earlier runs were 92 passed (Phase 6 final), 83 passed (Phase 11), 58 passed (Phase 9), 54 passed (Phase 8), 43 passed (Phase 7), 35 passed (Phase 4 readiness), 22 passed after production guards, and 33 passed after Phase 3 STT tests.
+Result: **153 passed, 1 warning in 21.00s** on the latest run (2026-11-29 rerun after the bounded load probe; originally 2026-11-27 after Phase 10 coverage fixes and Sesame infrastructure). Earlier runs were 92 passed (Phase 6 final), 83 passed (Phase 11), 58 passed (Phase 9), 54 passed (Phase 8), 43 passed (Phase 7), 35 passed (Phase 4 readiness), 22 passed after production guards, and 33 passed after Phase 3 STT tests.
 
 The warning is a `StarletteDeprecationWarning` recommending `httpx2` for `TestClient`; it did not affect results.
 
@@ -105,6 +105,28 @@ Commands: `npm.cmd run typecheck` and `npm.cmd run build`.
 
 Result: typecheck clean; build succeeded with Next.js 15.5.29. Eleven static pages were generated, including `/admin` and `/tasks` alongside `/`, `/_not-found`, `/chat`, `/login`, `/register`, `/settings`, and `/status`. No application console errors were observed in the final Phase 2, Phase 3, Phase 7, Phase 8, or Phase 9 browser flows. The Phase 7 settings page was rechecked after replacing native dialogs; no `prompt()` error remained in the final inline-edit flow. Earlier deliberate non-admin 403 probes during Phase 9 verification are recorded as deliberate probes, not application faults.
 
+## Bounded live load/concurrency probe (executed 2026-11-29)
+
+Command:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/live_load_check.py --requests 6 --concurrency 3 --timeout-seconds 240
+```
+
+Report: `reports/live_load_check.json`, generated `2026-11-29T12:07:46+00:00`. Acceptance: **6/6 checks passed, failed=0**.
+
+| Measure | Result |
+| --- | --- |
+| Preflight | Backend `/health/ai` confirmed `ollama`, `available=true`, exact model `qwen3:4b`; Ollama `/api/tags` contained `qwen3:4b` |
+| Requests | 6 authenticated `POST /api/v1/chat` calls, 6 HTTP 200, provider `ollama` on every response, 0 failures |
+| Concurrency | Planned 3, observed maximum in flight 3 |
+| Wall time / throughput | 114.248 s, 0.053 successful requests/s |
+| Latency | min 14.03 s, mean 63.63 s, p50 74.73 s, p95/max 114.20 s |
+| Resources | 204 psutil samples; peak system CPU 86.0%, system RAM 95.9%; backend 56.88 MB RSS / 11.5% CPU; Ollama 3258.27 MB RSS / 710.9% summed CPU |
+| GPU | Unavailable (`nvidia-smi` not found); this is a CPU-only result |
+
+The probe refuses to run without the real-provider preflight, caps requests at 20 and concurrency at 5, and never uses a mock provider or external inference API. It stores no password, token, email, or private prompt text. These numbers are evidence that the bounded load completed under the configured limit; they are **not** an SLA, quality score, or production capacity certification. The high latency and near-saturated RAM show this host is not a good capacity target for concurrent 4B inference.
+
 ## Phase 10 coverage fixes and Sesame infrastructure tests (executed 2026-11-27)
 
 | Check | Result |
@@ -116,7 +138,7 @@ Result: typecheck clean; build succeeded with Next.js 15.5.29. Eleven static pag
 | Sesame evidence gate | 7 tests: missing/invalid evidence, commit mismatch, unverified generation, missing audio hash, valid evidence, WAV duration/RMS helpers |
 | Sesame HTTP adapter | Mocked transport tests: loopback-only URL enforcement, fail-closed factory, health passthrough/failure, bearer token sent but never exposed, WAV/non-WAV/error synthesis paths |
 | TTS endpoint | 401 anonymous, 503 with the default disabled provider, 422 empty text |
-| Full suite | **153 passed, 1 warning in 21.65s** |
+| Full suite | **153 passed, 1 warning in 21.00s** |
 
 No CUDA device, Python 3.10, HF token, weights, or generated audio were used. The Sesame tests are gate/adapter/endpoint tests with mocked transports, not generation evidence. SESAME-02/03 remain BLOCKED on this host; see `docs/sesame/SESAME_DEPLOYMENT.md`.
 
@@ -391,6 +413,6 @@ Full evidence: `reports/browser_phase9.json`. The backend ran with `NAI_AI_PROVI
 - Sesame CSM official example, generated audio, latency/RAM/GPU, and the complete audible voice loop.
 - PostgreSQL deployment and Docker Compose (Docker not installed).
 - Automatic LLM-driven tool selection from conversation text and prompt-injection resistance for such a planner (not enabled).
-- Load/concurrency tests, Nigerian-language acceptance evaluation (only a candidate smoke test is available), and device/IoT integration.
+- Higher-concurrency or GPU-backed capacity testing beyond the bounded probe above, Nigerian-language acceptance evaluation (only a candidate smoke test is available), and device/IoT integration.
 - Automatic language identification and any Nigerian-language TTS output.
 - Wake-word activation, false-alarm rate, latency, and any `hey nai` model evaluation (the isolated runtime is ready; a pinned model and real positive/negative audio remain unavailable).
